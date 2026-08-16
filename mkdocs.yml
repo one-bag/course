@@ -1,0 +1,178 @@
+site_name: ONE-BAG 2026
+site_description: >-
+  ONE-BAG 2026, Bacterial Genomics for One Health. Four days of hands-on
+  bacterial genomics: reads and QC, assembly, annotation and pan-genome,
+  typing, AMR and phylogenetics.
+site_author: Paula Ruiz-Rodriguez
+# Update site_url once the site is published.
+site_url: https://one-bag.github.io/course/
+
+repo_url: https://github.com/one-bag/course
+repo_name: one-bag/course
+edit_uri: edit/main/docs/
+copyright: >-
+  ONE-BAG 2026, funded by the European One Health Association.
+  Hosted at I&sup2;SysBio, University of Valencia-CSIC.
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  language: en
+  font:
+    text: IBM Plex Sans
+    code: IBM Plex Mono
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    # Six groups of a handful of pages each. Shown as always-open sections
+    # rather than hidden behind header tabs: somebody in the middle of practical
+    # 2 should see the whole week without a click, because knowing what is
+    # coming is half of what a course timetable is for.
+    - navigation.sections
+    - navigation.tracking
+    - navigation.top
+    - navigation.footer
+    # A breadcrumb above each page title, so somebody arriving from search
+    # knows whether they are in the programme or in the logistics.
+    - navigation.path
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.code.select
+    - content.tooltips
+    - content.action.edit
+    - content.action.view
+    - toc.follow
+
+  # Three states rather than two: the site follows the reader's system setting
+  # until they choose otherwise, and their choice is remembered.
+  palette:
+    - media: "(prefers-color-scheme)"
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: white
+      accent: blue
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: blue
+      toggle:
+        icon: material/brightness-auto
+        name: Follow the system setting
+
+plugins:
+  - search
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.smartsymbols
+  # Every session and every deliverable is a box to tick. Material's custom
+  # checkbox draws an unticked box as a grey circle with a check mark inside it,
+  # which on a page where nothing is done yet reads as a page where everything
+  # is. Plain checkboxes are an empty square until somebody ticks them.
+  - pymdownx.tasklist:
+      custom_checkbox: false
+
+extra_css:
+  - assets/extra.css
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/one-bag/course
+      name: The course repository
+    - icon: material/web
+      link: https://github.com/one-bag/website
+      name: The public course website
+
+# Under `mkdocs build --strict`, which is what CI runs, these turn a link to a
+# page or a heading that does not exist into a failure. Renaming a session is
+# then caught here instead of by a trainer following a dead link the week
+# before the course.
+validation:
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
+# The site is the course, so the course is the sidebar: what to do before you
+# arrive, then one entry per session in the order they are taught, then the
+# pages you look things up in. The trainers' own planning sits at the bottom,
+# under its own heading, because a participant should not have to scroll past
+# it to reach Monday morning.
+nav:
+  - Home: index.md
+  - Before you arrive:
+      - What to bring: before/laptop.md
+      - Your analysis machine: before/machine.md
+      - The data: before/data.md
+  - "Day 1: Reads, QC and SNPs":
+      - The day: day-1/index.md
+      - "1.1 Understanding raw reads and QC": day-1/theory-1.md
+      - "1.2 Raw read QC and read processing": day-1/practical-1.md
+      - "1.3 Core genome and reference-based SNPs": day-1/theory-2.md
+      - "1.4 SNP calling and SNP alignment": day-1/practical-2.md
+  - "Day 2: Assembly and its quality":
+      - The day: day-2/index.md
+      - "2.1 De novo assembly and assembly quality": day-2/theory-3.md
+      - "2.2 Assembly and quality evaluation": day-2/practical-3.md
+      - "2.3 Assembly case studies": day-2/theory-4.md
+      - "2.4 Reading and rescuing assembly output": day-2/practical-4.md
+  - "Day 3: Annotation and pan-genome":
+      - The day: day-3/index.md
+      - "3.1 Core, accessory and pan-genome": day-3/theory-5.md
+      - "3.2 Annotation and pan-genome calculation": day-3/practical-5.md
+      - "3.3 Aligning assemblies": day-3/theory-6.md
+      - "3.4 Outbreak case studies": day-3/practical-6.md
+  - "Day 4: Typing, AMR and trees":
+      - The day: day-4/index.md
+      - "4.1 MLST, cgMLST, AMR and plasmids": day-4/theory-7.md
+      - "4.2 Typing, AMR and plasmid annotation": day-4/practical-7.md
+      - "4.3 Phylogenetic trees": day-4/theory-8.md
+      - "4.4 Tree building and visualisation": day-4/practical-8.md
+  - Reference:
+      - The week at a glance: reference/programme-overview.md
+      - Tools used on the course: reference/tools.md
+      - Glossary: reference/glossary.md
+      - Troubleshooting: reference/troubleshooting.md
+      - Where to go next: reference/next-steps.md
+  - For trainers:
+      - Who does what: trainers/owners.md
+      - Milestones: trainers/milestones.md
+      - Delivery checklist: trainers/checklist.md
+      - How a session is built: trainers/how-a-session-is-built.md
+      - Session template: trainers/session-template.md
+      - Venue and catering: trainers/logistics/venue.md
+      - Participants: trainers/logistics/participants.md
+      - After the course: trainers/logistics/after.md
