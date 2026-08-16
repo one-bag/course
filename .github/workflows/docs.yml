@@ -1,0 +1,77 @@
+name: Docs
+
+# Build the Material for MkDocs site and hand it to GitHub Pages.
+#
+# The build runs on pull requests too, without publishing, so a broken link or a
+# renamed page is caught in review rather than after it lands. Publishing happens
+# only from the default branch.
+#
+# Before the first push to main, set Settings, Pages, Source to GitHub Actions.
+# Without that the deploy step fails. On a free plan the repository also has to
+# be public for Pages to serve it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - ".github/workflows/docs.yml"
+  pull_request:
+    paths:
+      - "docs/**"
+      - "mkdocs.yml"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+# Read the repository to build it. The deploy job asks for what it needs on its
+# own, rather than every step in the file holding the right to publish.
+permissions:
+  contents: read
+
+# One deployment at a time, and never cancel one halfway: an interrupted publish
+# leaves the site in whatever state it reached.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Install build dependencies
+        run: pip install -r docs/requirements.txt
+      # --strict turns a link to a page or a heading that does not exist into a
+      # failure, so a renamed session is caught here rather than by a trainer
+      # following a dead link the week before the course.
+      - name: Build, strictly
+        run: mkdocs build --strict
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # Only this job can publish, and only it holds the rights to do so.
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
