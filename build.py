@@ -5,7 +5,6 @@
     python3 build.py --serve    build, then serve it on http://127.0.0.1:8000
     python3 build.py --all      build with every session open, to read them all
     python3 build.py --date 2026-12-16    build the site as it is on that day
-    python3 build.py --artifact  build artifact/, the same site as flat files (see below)
 
 Three things make the site:
 
@@ -17,12 +16,6 @@ Three things make the site:
 A practical whose guide is in guides/ (see sync_guides.py) is built from that
 guide, with the converter the guide was tested with.
 
---artifact is the edition for a viewer that shows one folder of files and
-nothing else: every page is a file at the top (day-1-practical-2.html), the
-typefaces are inside the stylesheet, and index.html is a frame that holds the
-pages and remembers which one is open. Such a viewer cannot offer a file to
-download, so that edition names the slides of a talk without carrying them.
-
 The look and the behaviour live in theme/ and the drawings in art.py. There is
 no framework and no template engine: one HTML shell is filled in for every
 page, so what you see in this file is what gets published. A link to a page or
@@ -33,7 +26,6 @@ built site and checks every link and every #anchor in it.
 from __future__ import annotations
 
 import argparse
-import base64
 import csv
 import datetime as dt
 import hashlib
@@ -65,11 +57,11 @@ SESSIONS = ROOT / "sessions"
 THEME = ROOT / "theme"
 GUIDES = ROOT / "guides"
 OUT = ROOT / "site"
-FLAT_OUT = ROOT / "artifact"
 SLIDES = ROOT / "slides"
-DATA = ROOT / "data"       # the tables of strains, written by strains.py      # the decks of sessions/, drawn as pictures by slides.py
+DATA = ROOT / "data"       # the tables of strains, written by strains.py
+LIGHT = ROOT / "light"     # lighter copies of the heavy pictures of the guides, written by pictures.py      # the decks of sessions/, drawn as pictures by slides.py
 
-THEME_FILES = ["style.css", "app.js", "favicon.svg", "logo.svg", "logo-full.svg", "logo-full-dark.svg",
+THEME_FILES = ["style.css", "app.js", "favicon.svg", "logo.svg", "logo-full.svg", "logo-full-dark.svg", "card.png",
                "fonts/fira-sans-400.woff2", "fonts/fira-sans-500.woff2",
                "fonts/fira-mono-500.woff2", "fonts/source-serif-700.woff2",
                "fonts/Fira-OFL.txt", "fonts/SourceSerif4-OFL.md"]
@@ -247,13 +239,15 @@ class LinkRewriter(Treeprocessor):
                         continue
                     site_path = found.relative_to(DOCS if DOCS in found.parents else ROOT).as_posix()
                     b.linked.append(found)
-                    if b.flat:   # a viewer of files may not take a name with spaces in it
-                        site_path = re.sub(r"[^A-Za-z0-9._/-]+", "-", site_path)
-                        if b.assets.get(site_path, found) != found:
-                            b.errors.append(f"{where}: two files would be published as {site_path}")
                     b.assets[site_path] = found
                     new = quote(rel(page.url, site_path))
                     if el.tag == "img":
+                        light = b.lighter(found)
+                        if light:   # the page shows the lighter copy; a click opens the picture itself
+                            light_path = light.relative_to(ROOT).as_posix()
+                            b.assets[light_path] = light
+                            el.set("data-full", new)
+                            new = quote(rel(page.url, light_path))
                         size = image_size(found)
                         if size:
                             el.set("width", str(size[0]))
@@ -306,13 +300,13 @@ OTHERS = {"cow": ("1 cow", "{n} cattle"), "sheep": ("1 sheep", "{n} sheep"),
           "river": ("1 from river water", "{n} from river water"),
           "unknown": ("1 with no record", "{n} with no record")}
 BARE_IMG = re.compile(r'(<a\b[^>]*>\s*)?(<img\b[^>]*\bsrc="([^"]+)"[^>]*>)')
+FULL = re.compile(r'\bdata-full="([^"]+)"')     # a picture shown as a lighter copy: where the picture itself is
 
 
 class Builder:
-    def __init__(self, cfg: dict, today: str = "", open_all: bool = False, flat: bool = False):
+    def __init__(self, cfg: dict, today: str = "", open_all: bool = False):
         self.cfg = cfg
-        self.flat = flat                         # every page a file at the top, see --artifact
-        self.out = FLAT_OUT if flat else OUT
+        self.out = OUT
         # the date in Valencia, which decides the sessions that are open
         self.today = today or (dt.datetime.now(dt.timezone.utc) + dt.timedelta(
             hours=int(cfg["site"]["utc_offset"][:3]))).date().isoformat()
@@ -325,7 +319,7 @@ class Builder:
         self.assets: dict[str, Path] = {}       # site path -> the file to copy there
         self.generated: dict[str, bytes] = {}   # site path -> a file made here, such as a zip
         self.downloads: set[str] = set()        # the site paths offered as files to keep
-        self.packs: dict[str, list] = {}        # flat edition: a zip the reader's browser makes -> its files
+        self._light: dict | None = None         # light/pictures.json, read once
         self.linked: list[Path] = []            # what the Markdown being read shows or links to
         self.by_source: dict[Path, Page] = {}   # a Markdown file -> the page built from it
         self.current: Page | None = None
@@ -382,13 +376,10 @@ class Builder:
             if p.file:
                 p.url = url_of(p.file)
                 self.by_source[(DOCS / p.file).resolve()] = p
-        if self.flat:
-            for p in pages:
-                p.url = (p.url.strip("/").replace("/", "-") or "home") + ".html"
         return pages
 
     def part_url(self, page: Page, k: int) -> str:
-        return f"{page.url[:-5]}-part-{k}.html" if self.flat else f"{page.url}part-{k}/"
+        return f"{page.url}part-{k}/"
 
     # -- Markdown, from docs/ or from a session folder -------------------------
 
@@ -428,7 +419,8 @@ class Builder:
             body = re.sub(r"<code>([^<]*)</code>", lambda m: "<code>" + m.group(1).replace("``", "") + "</code>", body)
         # a picture on its own opens larger on a click
         body = BARE_IMG.sub(lambda m: m.group(0) if m.group(1) else
-                            f'<a class="shot__open" href="{m.group(3)}">{m.group(2)}</a>', body)
+                            f'<a class="shot__open" href="{FULL.search(m.group(2)).group(1) if FULL.search(m.group(2)) else m.group(3)}">'
+                            f'{m.group(2)}</a>', body)
         return title, body
 
     def toc_of_markdown(self) -> list:
@@ -575,22 +567,32 @@ class Builder:
         page.body = (nav + f'<h2 class="part-title" id="part">{page.part_title}</h2>'
                      + page.material + self.folder_box(page) + page.body)
 
+    def lighter(self, picture: Path) -> Path | None:
+        """The lighter copy pictures.py made of a heavy picture, if it is still
+        the copy of this very file."""
+        if self._light is None:
+            index = LIGHT / "pictures.json"
+            self._light = json.loads(index.read_text(encoding="utf-8")) if index.is_file() else {}
+        was = self._light.get(picture.relative_to(ROOT).as_posix()) if ROOT in picture.parents else None
+        if not was or not was.get("light"):
+            return None
+        copy = ROOT / was["light"]
+        if not copy.is_file() or hashlib.md5(picture.read_bytes()).hexdigest() != was["md5"]:
+            self.notes.append(f"{picture.relative_to(ROOT).as_posix()} has changed since its lighter copy "
+                              "was made. Run python3 pictures.py")
+            return None
+        return copy
+
     # -- the original files of a session, to keep ---------------------------------
 
     def original(self, page: Page, site_path: str, label: str, name: str,
                  source: Path | None = None, data: bytes | None = None,
                  entries: list[tuple[str, Path]] | None = None) -> str:
         """One file as its author made it, offered to download under its own name.
-        With entries it is a zip of those files: built here, or, in the flat
-        edition, by the reader's browser from the files already there."""
-        if self.flat:   # a viewer of files may not take a name with spaces in it
-            site_path = re.sub(r"[^A-Za-z0-9._/-]+", "-", site_path)
+        With entries it is a zip of those files, built here."""
         if source is not None:
             self.assets[site_path] = source
             size = source.stat().st_size
-        elif entries is not None and self.flat:
-            self.packs[site_path] = entries
-            size = sum(f.stat().st_size for _, f in entries)
         else:
             data = data if data is not None else self.packed(entries)
             self.generated[site_path] = data
@@ -598,11 +600,7 @@ class Builder:
         self.downloads.add(site_path)
         kind = FILE_KINDS.get(Path(name).suffix.lower(), Path(name).suffix.lstrip(".").upper())
         url = quote(rel(page.url, site_path))
-        # in the flat edition the frame that holds the page saves the file, see frame()
-        if self.flat:
-            how = f'href="#" data-save-url="{quote(site_path)}" data-save="{html.escape(name)}"'
-        else:
-            how = f'href="{url}" download="{html.escape(name)}"'
+        how = f'href="{url}" download="{html.escape(name)}"'
         return (f'<a class="dl" {how}>{art.icon("download")}'
                 f'<span><b>{label}</b><small>{html.escape(name)} &middot; {kind}, {human_size(size)}</small></span></a>')
 
@@ -686,22 +684,19 @@ class Builder:
         shown in the page, from the pictures slides.py drew of them."""
         code = page.session["id"]
         folder = SESSIONS / code
-        items, named, views, used = [], [], [], {}
+        items, views, used = [], [], {}
         for f in decks:
             what = "Notes" if "note" in f.stem.lower() else "Slides"
             kind = DECKS[f.suffix.lower()]
-            servable = f.suffix.lower() == ".pdf"   # a viewer of files serves a PDF, not a PowerPoint file
-            lost = (f'{html.escape(f.name)} ({kind}, {human_size(f.stat().st_size)})'
-                    if self.flat and not servable else "")
+            shown = f.suffix.lower() == ".pdf"   # a browser shows a PDF in the page, not a PowerPoint file
             got = self.drawn(f) if page.part == 0 else None
 
             def offer(label: str) -> list[str]:
-                return [] if lost else [self.original(page, f.relative_to(ROOT).as_posix(), label, f.name, source=f)]
+                return [self.original(page, f.relative_to(ROOT).as_posix(), label, f.name, source=f)]
 
             if not got:
                 items += offer(what)
-                named += [lost] if lost else []
-                if servable and not self.flat and not views and page.part == 0:
+                if shown and not views and page.part == 0:
                     url = quote(rel(page.url, f.relative_to(ROOT).as_posix()))
                     views.append(f'<div class="slides__view"><iframe src="{url}#view=FitH" loading="lazy" '
                                  f'title="{what} of {html.escape(page.name)}"></iframe></div>')
@@ -713,9 +708,6 @@ class Builder:
                 mine.append(self.original(page, f"{d.relative_to(ROOT).as_posix()}/{info['pdf']}",
                                           f"PDF, {human_size(made.stat().st_size)}", info["pdf"], source=made))
             files = f'<div class="dls">{"".join(mine)}</div>'
-            if lost:
-                files += (f'<p class="material__note"><strong>{lost}</strong> is on the course site. '
-                          'This preview cannot hand out a file of that kind.</p>')
             used[what] = used.get(what, 0) + 1
             anchor = what.lower() + ("" if used[what] == 1 else "-" + "abcdefgh"[used[what] - 1])
             view, found = self.deck(page, f, what, anchor, d, info, files)
@@ -732,13 +724,8 @@ class Builder:
             items.append(self.original(page, f"sessions/{code}/ONE-BAG_2026_{code}.zip",
                                        f"{what}, in one file", f"ONE-BAG_2026_{code}.zip",
                                        entries=entries))
-        note = ""
-        if named:
-            note = ('<p class="material__note"><strong>' + " and ".join(named) + '.</strong> '
-                    'This preview cannot hand out a file of that kind. The course site has it.</p>')
         files = f'<div class="dls">{"".join(items)}</div>' if items else ""
-        block = (f'<div class="material"><p class="material__t">Original files</p>{files}{note}</div>'
-                 if files or note else "")
+        block = f'<div class="material"><p class="material__t">Original files</p>{files}</div>' if files else ""
         return block + "".join(views)
 
     def guide_material(self, page: Page) -> str:
@@ -1372,29 +1359,30 @@ class Builder:
             data = (self.data_js().encode("utf-8") if name == "data.js"
                     else (THEME / name).read_bytes())
             self._prints[name] = hashlib.sha1(data).hexdigest()[:8]
-        if self.flat:   # a file viewer takes a file name and nothing after it
-            return rel(page.url, f"assets/{name}")
         return rel(page.url, f"assets/{name}") + "?v=" + self._prints[name]
 
     def shell(self, page: Page) -> str:
         site = self.cfg["site"]
         root = rel(page.url, "")
         home = rel(page.url, self.pages[0].url)
-        preload = "" if self.flat else (
+        preload = (
             f'<link rel="preload" href="{rel(page.url, "assets/fonts/")}fira-sans-400.woff2" as="font" type="font/woff2" crossorigin>\n'
             f'<link rel="preload" href="{rel(page.url, "assets/fonts/")}source-serif-700.woff2" as="font" type="font/woff2" crossorigin>\n')
-        # in the flat edition a page tells the frame that holds it which page it is,
-        # and a link to another site opens outside the frame
-        framed = ('<script>try{parent.postMessage({obPage:"' + page.url[:-5] + '"},"*");}catch(e){}'
-                  'document.querySelectorAll(\'a[href^="http"]\').forEach(function(a){a.target="_blank";a.rel="noopener";});'
-                  'document.querySelectorAll("a[data-save]").forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();'
-                  'var s=a.querySelector("small");if(s&&!a.dataset.was)a.dataset.was=s.textContent;if(s)s.textContent="Preparing the file...";'
-                  'parent.postMessage({obSave:{url:a.dataset.saveUrl,name:a.dataset.save}},"*");});});'
-                  'window.addEventListener("message",function(e){var r=e.data&&e.data.obSaved;if(!r)return;'
-                  'document.querySelectorAll("a[data-save]").forEach(function(a){if(a.dataset.saveUrl!==r.url)return;var s=a.querySelector("small");if(!s)return;'
-                  's.textContent=r.ok?"Saved":r.why;setTimeout(function(){s.textContent=a.dataset.was;},4000);});});</script>\n'
-                  ) if self.flat else ""
         title = site["title"] if page.kind == "home" else f'{page.title} | {site["title"]}'
+        described = site["tagline"] + ". " + site["lead"]
+        # what a chat or a social network shows of a link to this page: its title, a line and the card
+        base = site.get("url", "").rstrip("/")
+        shared = "" if not base else (
+            f'<link rel="canonical" href="{base}/{page.url}">\n'
+            '<meta property="og:type" content="website">\n'
+            f'<meta property="og:site_name" content="{html.escape(site["title"])}">\n'
+            f'<meta property="og:title" content="{html.escape(title)}">\n'
+            f'<meta property="og:description" content="{html.escape(described)}">\n'
+            f'<meta property="og:url" content="{base}/{page.url}">\n'
+            f'<meta property="og:image" content="{base}/assets/card.png">\n'
+            '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            f'<meta property="og:image:alt" content="{html.escape(site["title"] + ". " + site["tagline"] + ". " + site["headline"])}">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n')
         header = self.home_header(page) if page.kind == "home" else self.header(page)
         rail = "" if page.kind == "home" else self.rail(page)
         trainers = page.section.get("trainers")
@@ -1418,8 +1406,8 @@ class Builder:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<meta name="description" content="{html.escape(site["tagline"] + ". " + site["lead"])}">
-<link rel="icon" href="{rel(page.url, "assets/favicon.svg")}" type="image/svg+xml">
+<meta name="description" content="{html.escape(described)}">
+{shared}<link rel="icon" href="{rel(page.url, "assets/favicon.svg")}" type="image/svg+xml">
 {preload}<link rel="stylesheet" href="{self.asset(page, "style.css")}">
 <script>(function(){{var t=null;try{{t=localStorage.getItem("ob-theme");}}catch(e){{}}document.documentElement.dataset.theme=t==="dark"?"dark":"light";}})();</script>
 </head>
@@ -1473,7 +1461,7 @@ class Builder:
 </div>
 <script src="{self.asset(page, "data.js")}"></script>
 <script src="{self.asset(page, "app.js")}"></script>
-{framed}</body>
+</body>
 </html>
 '''
 
@@ -1531,15 +1519,7 @@ class Builder:
             shutil.rmtree(out)
         (out / "assets" / "fonts").mkdir(parents=True)
         for name in THEME_FILES:
-            if self.flat and name.endswith(".woff2"):
-                continue   # inside the stylesheet, below; their licence texts still go beside it
             shutil.copy2(THEME / name, out / "assets" / name)
-        if self.flat:
-            # the typefaces go inside the stylesheet: a viewer of files may not serve them apart
-            css = (THEME / "style.css").read_text(encoding="utf-8")
-            css = re.sub(r'url\("fonts/([^"]+\.woff2)"\)', lambda m: 'url("data:font/woff2;base64,'
-                         + base64.b64encode((THEME / "fonts" / m.group(1)).read_bytes()).decode("ascii") + '")', css)
-            (out / "assets" / "style.css").write_text(css, encoding="utf-8")
         (out / "assets" / "data.js").write_text(self.data_js(), encoding="utf-8")
         for site_path, src in sorted(self.assets.items()):
             dest = out / site_path
@@ -1550,14 +1530,11 @@ class Builder:
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(data)
         for page in self.pages:
-            dest = out / page.url if self.flat else out / page.url / "index.html"
+            dest = out / page.url / "index.html"
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(self.shell(page), encoding="utf-8")
-        if self.flat:
-            (out / "index.html").write_text(self.frame(), encoding="utf-8")
-        else:
-            self.not_found()
-            (out / ".nojekyll").write_text("", encoding="utf-8")
+        self.not_found()
+        (out / ".nojekyll").write_text("", encoding="utf-8")
 
         sessions = [p for p in self.pages if p.session and not p.part]
         print(f"built {len(self.pages)} pages into {self.out.relative_to(ROOT)}/ as of {self.today}"
@@ -1570,100 +1547,6 @@ class Builder:
             print(f"  {label}: {', '.join(ids) or 'none'}")
         for note in dict.fromkeys(self.notes):
             print(f"  note: {note}")
-
-    def frame(self) -> str:
-        """index.html of the flat edition: one frame that holds the pages. It opens
-        the page named after the # of the address, and writes there the page the
-        reader is on, so a copied link comes back to the same page."""
-        site = self.cfg["site"]
-        names = json.dumps({p.url[:-5]: 1 for p in self.pages}, separators=(",", ":"))
-        files = json.dumps({quote(f): 1 for f in sorted(self.downloads)}, separators=(",", ":"))
-        # each zip, as the files of this edition that go in it and the name each one has inside
-        where = {src.resolve(): site_path for site_path, src in self.assets.items()}
-        packs = json.dumps({quote(z): [[name, quote(where[src.resolve()])] for name, src in sorted(entries)]
-                            for z, entries in sorted(self.packs.items())}, ensure_ascii=False, separators=(",", ":"))
-        return f'''<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(site["title"])} course site</title>
-<meta name="claude:search" content="The teaching site of a four-day course on bacterial genomics. A reader opens a day, then a talk or a practical, and follows the guide of a practical command by command, with a search, a list of sections beside the page, and a light and a dark theme. White pages with thin lines in navy, sky, lime and orange, and a small drawing for each stop of the week. A course website, a workshop handbook, a set of lab guides.">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<style>html,body{{margin:0;height:100%;background:#fff}}iframe{{display:block;width:100%;height:100vh;height:100dvh;border:0}}</style>
-</head>
-<body data-artifact-frame>
-<iframe id="page" title="{html.escape(site["title"])} course site" src="home.html"></iframe>
-<script>
-(function () {{
-  var frame = document.getElementById("page"), PAGES = {names}, FILES = {files}, PACKS = {packs}, current = "home";
-  function wanted() {{ var h = location.hash.replace(/^#/, ""); return PAGES[h] ? h : ""; }}
-  function show(name) {{ if (name && name !== current) {{ current = name; frame.src = name + ".html"; }} }}
-  show(wanted());
-  window.addEventListener("hashchange", function () {{ show(wanted()); }});
-  // a page says which one it is when it loads: the address follows the reader
-  window.addEventListener("message", function (e) {{
-    var name = e.data && e.data.obPage;
-    if (e.source !== frame.contentWindow || typeof name !== "string" || !PAGES[name]) return;
-    current = name;
-    if (location.hash.replace(/^#/, "") !== name) {{ try {{ location.replace("#" + name); }} catch (err) {{}} }}
-  }});
-  // A zip, written here because this viewer serves no zip: the files as they
-  // are, not compressed, each with its checksum, then the list of them.
-  var CRC = (function () {{ var t = [], c, n, k; for (n = 0; n < 256; n++) {{ c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }} return t; }})();
-  function crc32(u8) {{ var c = 0xFFFFFFFF, i; for (i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }}
-  function zip(files) {{
-    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
-    var time = (9 << 11) | (30 << 5), date = ((2026 - 1980) << 9) | (12 << 5) | 14;
-    files.forEach(function (f) {{
-      var name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
-      var h = new DataView(new ArrayBuffer(30));
-      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
-      h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
-      h.setUint32(18, size, true); h.setUint32(22, size, true); h.setUint16(26, name.length, true);
-      parts.push(new Uint8Array(h.buffer), name, f.data);
-      var c = new DataView(new ArrayBuffer(46));
-      c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
-      c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
-      c.setUint32(20, size, true); c.setUint32(24, size, true); c.setUint16(28, name.length, true); c.setUint32(42, offset, true);
-      central.push(new Uint8Array(c.buffer), name);
-      offset += 30 + name.length + size;
-    }});
-    var e = new DataView(new ArrayBuffer(22)), csize = central.reduce(function (a, b) {{ return a + b.length; }}, 0);
-    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
-    e.setUint32(12, csize, true); e.setUint32(16, offset, true);
-    return new Blob(parts.concat(central, [new Uint8Array(e.buffer)]));
-  }}
-  window.obZip = zip;   // so the packing can be checked from outside
-  // A page asks for one of its original files: this frame is the one that can
-  // hand a file to the reader, and only a file the site offers.
-  var WHY = {{declined: "Not saved: you said no", rate_limited: "Wait a moment and try again",
-             too_large: "This file is too large to save here", host_unavailable: "This app cannot save files: open it in a browser"}};
-  window.addEventListener("message", function (e) {{
-    var ask = e.data && e.data.obSave;
-    if (e.source !== frame.contentWindow || !ask || !FILES[ask.url] || typeof ask.name !== "string") return;
-    function reply(ok, why) {{ e.source.postMessage({{obSaved: {{url: ask.url, ok: ok, why: why || ""}}}}, "*"); }}
-    var saver = (window.claude && window.claude.use) ? window.claude.use("downloads") : Promise.resolve(null);
-    function get(url) {{ return fetch(url).then(function (r) {{ if (!r.ok) throw {{code: "missing"}}; return r.arrayBuffer(); }}); }}
-    var file = PACKS[ask.url]
-      ? Promise.all(PACKS[ask.url].map(function (m) {{ return get(m[1]).then(function (b) {{ return {{name: m[0], data: new Uint8Array(b)}}; }}); }})).then(zip)
-      : get(ask.url).then(function (b) {{ return new Blob([b]); }});
-    Promise.all([saver, file])
-      .then(function (got) {{
-        if (got[0]) return got[0].save({{filename: ask.name, data: got[1]}});
-        // outside claude.ai there is nothing to ask: the browser saves it
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(got[1]); a.download = ask.name;
-        document.body.appendChild(a); a.click(); a.remove();
-      }})
-      .then(function () {{ reply(true); }},
-            function (err) {{ reply(false, WHY[err && err.code] || "This view cannot save files"); }});
-  }});
-}})();
-</script>
-</body>
-</html>
-'''
 
     def not_found(self) -> None:
         """GitHub Pages serves 404.html at any depth, so its links are absolute
@@ -1704,14 +1587,12 @@ def main() -> None:
     ap.add_argument("--serve", action="store_true", help="serve site/ after building")
     ap.add_argument("--all", action="store_true",
                     help="show every session, also the ones whose day has not come (never for the public site)")
-    ap.add_argument("--artifact", action="store_true",
-                    help="build artifact/ instead of site/: flat files for a viewer of one folder")
     ap.add_argument("--date", default="", metavar="YYYY-MM-DD",
                     help="build the site as it is on that day (default: today in Valencia)")
     args = ap.parse_args()
     if args.date:
         dt.date.fromisoformat(args.date)
-    Builder(load_config(), today=args.date, open_all=args.all, flat=args.artifact).build()
+    Builder(load_config(), today=args.date, open_all=args.all).build()
     if args.serve:
         serve()
 

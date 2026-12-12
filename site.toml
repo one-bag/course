@@ -7,6 +7,8 @@
 
 [site]
 title = "ONE-BAG 2026"
+# where the site is published: the address a shared link and its picture need in full
+url = "https://one-bag.github.io/course/"
 tagline = "Bacterial Genomics for One Health"
 headline = "The course, session by session"
 lead = "Four days, sixteen sessions, one course server. The slides, the notes and every command of the practicals are on this site."
