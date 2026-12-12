@@ -59,7 +59,7 @@ sessions/P3/images/GA1.png
 * From the shared Drive folder: `python3 import_drive.py Presentaciones.zip`
   copies what every session folder of the Drive holds into these folders.
 
-Then build the site, see the README at the top of the repository.
+Then build the site, see MAINTAINING.md at the top of the repository.
 
 A session whose material names what an earlier practical asks the room to find
 out can stay closed until its own day: `opens` in `site.toml`.

@@ -94,7 +94,8 @@ def main() -> int:
     authored = {f for f in SITE.rglob("*.html") if "data-authored=" in f.read_text(encoding="utf-8")}
     sources = [*ROOT.glob("docs/**/*.md"), *ROOT.glob("guides/**/*.md"), *ROOT.glob("theme/*.*"),
                ROOT / "site.toml", ROOT / "build.py", ROOT / "art.py", ROOT / "sync_guides.py",
-               ROOT / "import_drive.py", ROOT / "README.md", ROOT / "sessions" / "README.md",
+               ROOT / "import_drive.py", ROOT / "README.md", ROOT / "MAINTAINING.md",
+               ROOT / "strains.py", ROOT / "sessions" / "README.md",
                *(f for f in SITE.rglob("*.html") if f not in authored)]
     for f in sources:
         if not f.is_file() or f.suffix in {".woff2", ".svg", ".png"}:
