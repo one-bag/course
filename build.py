@@ -61,7 +61,7 @@ SLIDES = ROOT / "slides"
 DATA = ROOT / "data"       # the tables of strains, written by strains.py
 LIGHT = ROOT / "light"     # lighter copies of the heavy pictures of the guides, written by pictures.py      # the decks of sessions/, drawn as pictures by slides.py
 
-THEME_FILES = ["style.css", "app.js", "favicon.svg", "logo.svg", "logo-full.svg", "logo-full-dark.svg",
+THEME_FILES = ["style.css", "app.js", "favicon.svg", "logo.svg", "logo-full.svg", "logo-full-dark.svg", "card.png",
                "fonts/fira-sans-400.woff2", "fonts/fira-sans-500.woff2",
                "fonts/fira-mono-500.woff2", "fonts/source-serif-700.woff2",
                "fonts/Fira-OFL.txt", "fonts/SourceSerif4-OFL.md"]
@@ -1369,6 +1369,20 @@ class Builder:
             f'<link rel="preload" href="{rel(page.url, "assets/fonts/")}fira-sans-400.woff2" as="font" type="font/woff2" crossorigin>\n'
             f'<link rel="preload" href="{rel(page.url, "assets/fonts/")}source-serif-700.woff2" as="font" type="font/woff2" crossorigin>\n')
         title = site["title"] if page.kind == "home" else f'{page.title} | {site["title"]}'
+        described = site["tagline"] + ". " + site["lead"]
+        # what a chat or a social network shows of a link to this page: its title, a line and the card
+        base = site.get("url", "").rstrip("/")
+        shared = "" if not base else (
+            f'<link rel="canonical" href="{base}/{page.url}">\n'
+            '<meta property="og:type" content="website">\n'
+            f'<meta property="og:site_name" content="{html.escape(site["title"])}">\n'
+            f'<meta property="og:title" content="{html.escape(title)}">\n'
+            f'<meta property="og:description" content="{html.escape(described)}">\n'
+            f'<meta property="og:url" content="{base}/{page.url}">\n'
+            f'<meta property="og:image" content="{base}/assets/card.png">\n'
+            '<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            f'<meta property="og:image:alt" content="{html.escape(site["title"] + ". " + site["tagline"] + ". " + site["headline"])}">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n')
         header = self.home_header(page) if page.kind == "home" else self.header(page)
         rail = "" if page.kind == "home" else self.rail(page)
         trainers = page.section.get("trainers")
@@ -1392,8 +1406,8 @@ class Builder:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<meta name="description" content="{html.escape(site["tagline"] + ". " + site["lead"])}">
-<link rel="icon" href="{rel(page.url, "assets/favicon.svg")}" type="image/svg+xml">
+<meta name="description" content="{html.escape(described)}">
+{shared}<link rel="icon" href="{rel(page.url, "assets/favicon.svg")}" type="image/svg+xml">
 {preload}<link rel="stylesheet" href="{self.asset(page, "style.css")}">
 <script>(function(){{var t=null;try{{t=localStorage.getItem("ob-theme");}}catch(e){{}}document.documentElement.dataset.theme=t==="dark"?"dark":"light";}})();</script>
 </head>

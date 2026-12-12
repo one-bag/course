@@ -115,6 +115,7 @@ data/              those tables, as text and as Excel
 slides.py          draws the slides and the notes of sessions/ as pictures, into slides/
 slides/            those pictures, kept so that the site builds without PowerPoint
 pictures.py        makes a lighter copy of the heavy pictures of the guides, into light/
+card.py            draws theme/card.png, the picture a shared link to the site shows
 light/             those copies
 sync_guides.py     brings the guides of practicals 5, 6 and 8 in from the practicals folder
 check_site.py      every link and every #section in site/ must exist
@@ -214,6 +215,11 @@ reads out, its eyes follow the pointer on the home page, and it jumps when
 pressed; on a session that is not up yet it rocks while reads are packed into
 it; on a page that does not exist it sleeps. A reader who asked their system for
 less motion sees it still.
+
+A link to the site that is shared in a chat shows a picture, `theme/card.png`:
+the logo, the headline and the bag. `python3 card.py` draws it again from
+`site.toml`. It needs Google Chrome and Pillow; the picture is kept in the
+repository.
 
 During the course the home page shows which session is on and how long is left.
 To see it on any other day, add `?now=2026-12-16T11:40` to the address.
