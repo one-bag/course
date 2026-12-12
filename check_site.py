@@ -17,6 +17,7 @@ the network, and a slow site is not a broken course.
 from __future__ import annotations
 
 import sys
+import re
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -24,6 +25,8 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "site")
 EM_DASH = chr(0x2014)
+# "Edit this page on GitHub": what follows the branch must be a file of this repository
+EDIT = re.compile(r"^https://github\.com/[^/]+/[^/]+/edit/[^/]+/(.+)$")
 
 
 class Page(HTMLParser):
@@ -75,6 +78,13 @@ def main() -> int:
         if p.h1 != 1:
             problems.append(f"{rel}: {p.h1} h1 headings, expected one")
         for attr, href in p.links:
+            edit = EDIT.match(href)
+            if edit:
+                checked += 1
+                if not (ROOT / unquote(edit.group(1))).is_file():
+                    problems.append(f"{rel}: its edit link goes to {unquote(edit.group(1))}, "
+                                    "which is not in the repository")
+                continue
             target = target_file(f, href)
             if target is None:
                 continue

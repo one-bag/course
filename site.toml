@@ -21,7 +21,7 @@ last_day = "2026-12-17"
 # Valencia in December is on Central European Time.
 utc_offset = "+01:00"
 repo = "https://github.com/one-bag/course"
-edit = "https://github.com/one-bag/course/edit/main/docs/"
+edit = "https://github.com/one-bag/course/edit/main/"
 website = "https://github.com/one-bag/website"
 footer = "ONE-BAG 2026, funded by the European One Health Association. Hosted at I2SysBio, University of Valencia-CSIC."
 
