@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import csv
 import datetime as dt
 import hashlib
 import html
@@ -65,7 +66,8 @@ THEME = ROOT / "theme"
 GUIDES = ROOT / "guides"
 OUT = ROOT / "site"
 FLAT_OUT = ROOT / "artifact"
-SLIDES = ROOT / "slides"      # the decks of sessions/, drawn as pictures by slides.py
+SLIDES = ROOT / "slides"
+DATA = ROOT / "data"       # the tables of strains, written by strains.py      # the decks of sessions/, drawn as pictures by slides.py
 
 THEME_FILES = ["style.css", "app.js", "favicon.svg", "logo.svg", "logo-full.svg", "logo-full-dark.svg",
                "fonts/fira-sans-400.woff2", "fonts/fira-sans-500.woff2",
@@ -74,7 +76,7 @@ THEME_FILES = ["style.css", "app.js", "favicon.svg", "logo.svg", "logo-full.svg"
 
 DECKS = {".pptx": "PowerPoint", ".ppt": "PowerPoint", ".pdf": "PDF", ".key": "Keynote",
          ".odp": "OpenDocument"}
-FILE_KINDS = {".md": "Markdown", ".html": "HTML", ".zip": "ZIP", **DECKS}
+FILE_KINDS = {".md": "Markdown", ".html": "HTML", ".zip": "ZIP", ".xlsx": "Excel", ".tsv": "TSV", **DECKS}
 MINUTES = {"theory": 75, "practical": 105}
 KIND = {"T": "theory", "P": "practical"}
 # what a page written by a trainer must not carry: it would run in the reader's browser
@@ -297,7 +299,12 @@ def make_markdown(builder) -> markdown.Markdown:
 # ------------------------------------------------------------------ build --
 
 OWNER = re.compile(r'<span class="ob-owner(?P<cls>[^"]*)">(?P<who>[^<]+)</span>')
-STORY_LINE = re.compile(r"^!\[(?P<alt>[^\]]*)\]\((?P<src>img/story_(?P<name>[a-z]+)\.png)\)\s*$", re.M)
+# how a strain that is not from a person is drawn, and said: one, several
+HOSTS = {"Homo sapiens": "person", "Bos taurus": "cow", "Ovis aries": "sheep", "Apis mellifera": "bee"}
+OTHERS = {"cow": ("1 cow", "{n} cattle"), "sheep": ("1 sheep", "{n} sheep"),
+          "bee": ("1 honey bee", "{n} honey bees"), "bowl": ("1 from pet food", "{n} from pet food"),
+          "river": ("1 from river water", "{n} from river water"),
+          "unknown": ("1 with no record", "{n} with no record")}
 BARE_IMG = re.compile(r'(<a\b[^>]*>\s*)?(<img\b[^>]*\bsrc="([^"]+)"[^>]*>)')
 
 
@@ -457,8 +464,10 @@ class Builder:
         body = body.replace('<div class="ob-trainers"></div>', self.trainer_cards())
         body = body.replace('<div class="ob-daybar"></div>', self.daybar())
         body = body.replace('<div class="ob-start"></div>', self.start_cards(page))
-        body = re.sub(r'<div class="ob-story" data-story="([a-z]+)"></div>',
-                      lambda s: self.story(page, s.group(1)), body)
+        body = re.sub(r'<div class="ob-problem" data-organism="([a-z]+)"></div>',
+                      lambda s: self.problem(page, s.group(1)), body)
+        body = re.sub(r'<div class="ob-strains" data-organism="([a-z]+)"></div>',
+                      lambda s: self.strains(page, s.group(1)), body)
         page.search = self.search_of(page.title, body)
         page.body = body
 
@@ -876,13 +885,142 @@ class Builder:
                                 searchable(inner)[:1400]))
         return "".join(out)
 
-    def story(self, page: Page, name: str) -> str:
-        """One of the two drawings of the week, with the words the guide gives it."""
-        text = (GUIDES / "p5" / "guide.md").read_text(encoding="utf-8")
-        for m in STORY_LINE.finditer(text):
-            if m.group("name") == name:
-                return self.guide_image(page, "p5", m.group("alt"), m.group("src"))
-        sys.exit(f"{page.file}: guides/p5/guide.md has no drawing story_{name}.png")
+    # -- the page "The data": the two problems and the strains --------------------
+
+    def strain_rows(self, name: str) -> list[dict]:
+        path = DATA / f"ONE-BAG_{name}_strains.tsv"
+        if not path.is_file():
+            sys.exit(f"data/{path.name} is not there. Run python3 strains.py on the shared folder.")
+        with path.open(encoding="utf-8", newline="") as f:
+            return list(csv.DictReader(f, delimiter="\t"))
+
+    @staticmethod
+    def drawn_as(row: dict) -> str:
+        """What a strain is drawn as in a problem: a person, an animal, or where it was found."""
+        host, source = row.get("host", ""), row.get("isolation_source", "").lower()
+        if host in HOSTS:
+            return HOSTS[host]
+        if not host and "pet food" in source:
+            return "bowl"
+        if not host and "water" in source:
+            return "river"
+        if not host and not source:
+            return "unknown"
+        sys.exit(f"The data: no drawing for {row.get('strain')} (host {host or 'none'}, source {source or 'none'})")
+
+    @staticmethod
+    def counted(kinds: list[str]) -> str:
+        """'2 cattle and 2 sheep': the animals and sources of a scene, in words."""
+        said = [(OTHERS[k][1].format(n=kinds.count(k)) if kinds.count(k) > 1 else OTHERS[k][0])
+                for k in dict.fromkeys(kinds)]
+        return said[0] if len(said) == 1 else ", ".join(said[:-1]) + " and " + said[-1]
+
+    def problem(self, page: Page, name: str) -> str:
+        """The problem of one organism in three steps, counted from its table:
+        where the samples come from, what reaches the lab, what to find out."""
+        rows = self.strain_rows(name)
+        if name == "tuberculosis":
+            cases = [r for r in rows if r["set"].startswith("case")]
+            people = [r for r in cases if self.drawn_as(r) == "person"]
+            others = sorted((self.drawn_as(r) for r in cases if self.drawn_as(r) != "person"),
+                            key=list(OTHERS).index)
+            sources = (("Human health", f"<b>{len(people)}</b> human cases", "", art.scene_people(len(people))),
+                       ("Animal health", f"<b>{len(others)}</b> animal cases", self.counted(others),
+                        art.scene_others(others, barn=True)))
+            lab = (art.scene_lab(plasmids=False), f"<b>{len(cases)}</b> genomes to investigate",
+                   f"and <b>{len(rows) - len(cases)}</b> reference genomes of known lineage")
+            asks = (("linked", "Are there ongoing outbreaks?"),
+                    ("resistant", "Is antimicrobial resistance circulating?"))
+            label, org = "The tuberculosis problem", "Tuberculosis"
+        elif name == "efaecium":
+            people = [r for r in rows if self.drawn_as(r) == "person"]
+            others = sorted((self.drawn_as(r) for r in rows if self.drawn_as(r) != "person"),
+                            key=list(OTHERS).index)
+            years = sorted(int(r["year"]) for r in rows if r["year"])
+            sources = (("Human health", f"<b>{len(people)}</b> human isolates", "", art.scene_people(len(people))),
+                       ("Animals, food and the environment", f"<b>{len(others)}</b> isolates",
+                        self.counted(others), art.scene_others(others, barn=False)))
+            lab = (art.scene_lab(plasmids=True), f"<b>{len(rows)}</b> complete genomes",
+                   f"each with a chromosome and its plasmids, isolated from {years[0]} to {years[-1]}")
+            asks = (("different", "What makes each strain different?"),
+                    ("travels", "Do resistance genes travel between strains?"))
+            label, org = "The Enterococcus faecium problem", "<i>Enterococcus faecium</i>"
+        else:
+            sys.exit(f"{page.file}: no problem is drawn for {name}")
+        step = '<p class="problem__k"><b>{n}</b>{text}{tag}</p>'
+        one = "".join(
+            f'<div class="source"><p class="source__where">{where}</p>{scene}'
+            f'<p class="source__n">{count}</p>' + (f'<p class="source__what">{what}</p>' if what else "") + "</div>"
+            for where, count, what, scene in sources)
+        two = f'{lab[0]}<p class="problem__big">{lab[1]}</p><p class="problem__and">{lab[2]}</p>'
+        three = "".join(f'<div class="ask">{art.question(pic)}<p>{html.escape(text)}</p></div>' for pic, text in asks)
+        return (f'<div class="problem problem--{name}" role="group" aria-label="{label}">'
+                f'<p class="problem__org">{art.organism(name)}<span>{org}</span></p><div class="problem__steps">'
+                f'<section class="problem__step problem__step--from">{step.format(n=1, text="Where the samples come from", tag="")}{one}</section>'
+                f'<section class="problem__step problem__step--lab">'
+                + step.format(n=2, text="What reaches the lab", tag='<span class="here">You are here</span>')
+                + f'{two}</section>'
+                f'<section class="problem__step problem__step--ask">{step.format(n=3, text="What you have to find out", tag="")}{three}</section>'
+                "</div></div>")
+
+    def strains(self, page: Page, name: str) -> str:
+        """The table of the strains of one organism, with a filter and the files to keep."""
+        rows = self.strain_rows(name)
+        italic = lambda text: f"<i>{html.escape(text)}</i>" if text else ""
+        code = lambda text: f"<code>{html.escape(text)}</code>" if text else ""
+        small = lambda text: f" <small>{html.escape(text)}</small>" if text else ""
+        if name == "tuberculosis":
+            head = ("Strain", "Set", "Lineage", "Host", "Year", "Run", "Reads")
+            layout = {"PE": "paired-end", "SE": "single-end"}
+            body, sets = [], {}
+            for r in rows:
+                key = "case" if r["set"].startswith("case") else "reference"
+                sets[key] = sets.get(key, 0) + 1
+                lineage = (html.escape(r["lineage"]) + small(r["sublineage"]) if key == "reference"
+                           else '<span class="na">to find out</span>')
+                cells = (f'<th scope="row">{html.escape(r["strain"])}</th>',
+                         f'<td><span class="set set--{key}">{key}</span></td>',
+                         f"<td>{lineage}</td>", f'<td>{italic(r["host"])}</td>',
+                         f'<td>{html.escape(r["year"])}</td>',
+                         f'<td>{code(r["run"])}</td>', f'<td>{layout.get(r["layout"], html.escape(r["layout"]))}</td>')
+                body.append(f'<tr data-set="{key}">' + "".join(cells) + "</tr>")
+            picks = ('<div class="strains__sets" role="group" aria-label="Which strains to show">'
+                     f'<button type="button" class="pick is-on" data-set="" aria-pressed="true">All <b>{len(rows)}</b></button>'
+                     f'<button type="button" class="pick pick--case" data-set="case" aria-pressed="false">Cases to investigate <b>{sets.get("case", 0)}</b></button>'
+                     f'<button type="button" class="pick pick--reference" data-set="reference" aria-pressed="false">Reference strains <b>{sets.get("reference", 0)}</b></button>'
+                     "</div>")
+            what, hint = "The tuberculosis sequences", "Filter by strain, host, year or run"
+        elif name == "efaecium":
+            head = ("ID", "Strain", "Host", "Source", "Year", "Clade", "ST", "Run", "Platform",
+                    "Assembly", "Contigs", "Length")
+            body = []
+            for r in rows:
+                length = f'{int(r["assembly_length_bp"]) / 1e6:.2f} Mb' if r["assembly_length_bp"] else ""
+                cells = (f'<th scope="row">{html.escape(r["id"])}</th>', f'<td>{html.escape(r["strain"])}</td>',
+                         f'<td>{italic(r["host"])}</td>', f'<td>{html.escape(r["isolation_source"])}</td>',
+                         f'<td>{html.escape(r["year"])}</td>', f'<td>{html.escape(r["clade"])}</td>',
+                         f'<td>{html.escape(r["ST"])}</td>', f'<td>{code(r["run"])}</td>',
+                         f'<td>{html.escape(r["platform"])}</td>', f'<td>{code(r["assembly_accession"])}</td>',
+                         f'<td>{html.escape(r["assembly_contigs"])}</td>', f"<td>{length}</td>")
+                body.append("<tr>" + "".join(cells) + "</tr>")
+            picks = ""
+            what, hint = "The Enterococcus faecium sequences", "Filter by strain, host, source or run"
+        else:
+            sys.exit(f"{page.file}: there is no table of strains for {name}")
+        files = "".join(
+            self.original(page, f"data/ONE-BAG_{name}_strains{ext}", label, f"ONE-BAG_{name}_strains{ext}",
+                          source=DATA / f"ONE-BAG_{name}_strains{ext}")
+            for ext, label in ((".xlsx", "The table, as Excel"), (".tsv", "The table, as text"))
+            if (DATA / f"ONE-BAG_{name}_strains{ext}").is_file())
+        return (f'<div class="strains" data-strains data-n="{len(rows)}">'
+                f'<div class="strains__bar">{picks}'
+                f'<label class="strains__find">{art.icon("search")}'
+                f'<input type="search" placeholder="{hint}" aria-label="Filter the table" autocomplete="off" spellcheck="false"></label></div>'
+                f'<div class="table-wrap strains__wrap" tabindex="0" role="region" aria-label="{what}">'
+                '<table class="strains__table"><thead><tr>' + "".join(f'<th scope="col">{h}</th>' for h in head)
+                + "</tr></thead><tbody>" + "".join(body) + "</tbody></table></div>"
+                f'<p class="strains__count" aria-live="polite">{len(rows)} strains</p>'
+                f'<div class="dls">{files}</div></div>')
 
     # -- small pieces --------------------------------------------------------
 

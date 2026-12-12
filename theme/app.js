@@ -295,6 +295,33 @@
     });
   });
 
+  // ------------------------------------------------- the tables of strains ---
+  // Show one set of strains, or only the rows that hold what is typed.
+  $$("[data-strains]").forEach(function (box) {
+    var rows = $$("tbody tr", box), find = $("input", box), count = $(".strains__count", box);
+    var picks = $$(".pick", box), set = "";
+    function show() {
+      var q = (find ? find.value : "").trim().toLowerCase(), n = 0;
+      rows.forEach(function (tr) {
+        var ok = (!set || tr.dataset.set === set) && (!q || tr.textContent.toLowerCase().indexOf(q) > -1);
+        tr.hidden = !ok;
+        if (ok) n++;
+      });
+      count.textContent = n === rows.length ? n + " strains" : n + " of " + rows.length + " strains";
+    }
+    picks.forEach(function (b) {
+      b.addEventListener("click", function () {
+        set = b.dataset.set;
+        picks.forEach(function (p) {
+          p.classList.toggle("is-on", p === b);
+          p.setAttribute("aria-pressed", p === b ? "true" : "false");
+        });
+        show();
+      });
+    });
+    if (find) find.addEventListener("input", show);
+  });
+
   // ----------------------------------------------------------- the bag ---
   // Press the bag and it jumps, with a wink. On the home page its eyes follow
   // the pointer. Nothing moves for a reader who asked for no motion.

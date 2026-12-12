@@ -310,3 +310,212 @@ def bag(mood: str = "happy", cls: str = "", label: str | None = None) -> str:
     body = ('<ellipse class="bag__shadow" cx="70" cy="144.800" rx="31" ry="3.300"/>'
             '<g class="bag__all">' + edge + _bag_shapes(mood) + '</g>')
     return _svg(_BAG_VIEW, body, f"bag bag--{mood} {cls}".strip(), label)
+
+
+# ------------------------------------------------------------ the problems --
+# The two problems of the week, drawn for the page "The data": where the
+# samples come from, what reaches the lab, and what the room has to find out.
+# Every figure in a scene is one case or one isolate, so a drawing counts what
+# the table under it lists. The words stay outside the drawings, as text.
+
+def _at(x: float, y: float, inner: str) -> str:
+    return f'<g transform="translate({x:g} {y:g})">{inner}</g>'
+
+
+def _pic(view: str, body: str, cls: str = "") -> str:
+    return _svg(view, body, f"pic {cls}".strip())
+
+
+# One person, 28 by 32, standing on the bottom edge.
+_PERSON = ('<path class="o fo" d="M2 31.500c0-8.800 5.200-14 12-14s12 5.200 12 14z"/>'
+           '<circle class="o fo2" cx="14" cy="9.200" r="6.700"/>')
+
+# A hospital, 64 by 76.
+_HOSPITAL = ('<rect class="o fp" x="8" y="20" width="48" height="56"/>'
+             '<rect class="o fb" x="4" y="13.500" width="56" height="8.500" rx="2"/>'
+             '<rect class="o fs2" x="12.500" y="28" width="7.500" height="8.500" rx="1"/>'
+             '<rect class="o fs2" x="44" y="28" width="7.500" height="8.500" rx="1"/>'
+             '<rect class="o fs2" x="12.500" y="42" width="7.500" height="8.500" rx="1"/>'
+             '<rect class="o fs2" x="44" y="42" width="7.500" height="8.500" rx="1"/>'
+             '<rect class="o fo" x="23" y="27" width="18" height="18" rx="3.500"/>'
+             '<path class="fp" d="M30 30.500h4V34h3.500v4H34v3.500h-4V38h-3.500v-4H30z"/>'
+             '<rect class="o fs" x="25" y="55" width="14" height="21" rx="1.500"/>'
+             '<path class="o ln t" d="M32 55v21"/>')
+
+# A barn, 72 by 70.
+_BARN = ('<path class="o fod" d="M8 70V37l10-16.500 18-9 18 9L64 37v33z"/>'
+         '<path class="o ln rf" d="M4 39l12.500-20 19.500-10 19.500 10L68 39"/>'
+         '<circle class="o fp" cx="36" cy="27.500" r="5"/>'
+         '<rect class="o fp" x="24" y="42" width="24" height="28"/>'
+         '<path class="o ln t" d="M24 42l24 28M48 42L24 70"/>')
+
+# A cow, 64 by 46, facing left.
+_COW = ('<path class="o ln" d="M58 15.500c5.500 1.500 6.800 8.500 4 13.500"/>'
+        '<path class="fn" d="M60.300 28l3.600 1.400-2.600 4z"/>'
+        '<rect class="o fp" x="16.500" y="28" width="6.500" height="17.500" rx="2"/>'
+        '<rect class="o fp" x="25.500" y="28" width="6.500" height="17.500" rx="2"/>'
+        '<rect class="o fp" x="44" y="28" width="6.500" height="17.500" rx="2"/>'
+        '<rect class="o fp" x="52.500" y="28" width="6.500" height="17.500" rx="2"/>'
+        '<path class="fn" d="M16.500 42.500h6.500v3h-6.500zM25.500 42.500H32v3h-6.500zM44 42.500h6.500v3H44zM52.500 42.500H59v3h-6.500z"/>'
+        '<rect class="o fp" x="12" y="9.500" width="48" height="25" rx="11.500"/>'
+        '<path class="fs" d="M31 12.200c4.500-1.600 9.500-.4 10.300 3.300.8 3.800-3.300 6.200-7.300 5.500-4.500-.8-6.300-6.500-3-8.800z"/>'
+        '<path class="fs" d="M48.500 21.500c3.200-1 6.300.6 6.300 3.800 0 3.300-3.300 5.200-6.500 4.500-3.300-.8-3.300-7.300.2-8.300z"/>'
+        '<ellipse class="o fp" cx="1.800" cy="9" rx="3.800" ry="2.300" transform="rotate(-24 1.800 9)"/>'
+        '<ellipse class="o fp" cx="19.200" cy="9" rx="3.800" ry="2.300" transform="rotate(24 19.200 9)"/>'
+        '<path class="o ln" d="M5.300 6.300C3.600 4.800 3.500 2.700 5 1M15.700 6.300C17.400 4.800 17.500 2.700 16 1"/>'
+        '<rect class="o fp" x="1" y="5.500" width="19" height="19.500" rx="7"/>'
+        '<ellipse class="o fo2" cx="10.500" cy="20.800" rx="7.600" ry="5"/>'
+        '<circle class="fn" cx="8" cy="20.800" r="1"/><circle class="fn" cx="13" cy="20.800" r="1"/>'
+        '<circle class="fn" cx="6.500" cy="12.300" r="1.350"/><circle class="fn" cx="14.500" cy="12.300" r="1.350"/>')
+
+# A sheep, 50 by 38, facing left.
+_SHEEP = ('<path class="o ln lg" d="M18 27v10M24 27v10M33 27v10M39 27v10"/>'
+          + "".join(f'<circle class="o fp" cx="{x}" cy="{y}" r="6.600"/>'
+                    for x, y in ((18.5, 12), (25.5, 8), (33, 7.5), (40, 11.5), (43, 18.5),
+                                 (39, 25), (31.5, 27), (24, 26.5), (18, 21.5)))
+          + '<ellipse class="fp" cx="30" cy="17.300" rx="13" ry="9.500"/>'
+          '<ellipse class="o fb" cx="3.200" cy="12.500" rx="3.700" ry="2" transform="rotate(28 3.200 12.500)"/>'
+          '<ellipse class="o fb" cx="15.800" cy="12.500" rx="3.700" ry="2" transform="rotate(-28 15.800 12.500)"/>'
+          '<ellipse class="o fb" cx="9.500" cy="16.500" rx="6" ry="7.600"/>'
+          '<circle class="o fp" cx="9.500" cy="8.800" r="3.700"/>'
+          '<circle class="fp" cx="7.400" cy="15.500" r="1.100"/><circle class="fp" cx="11.600" cy="15.500" r="1.100"/>')
+
+# A honey bee, 44 by 34.
+_BEE = ('<ellipse class="o fs2" cx="22" cy="9" rx="7.600" ry="6" transform="rotate(-18 22 9)"/>'
+        '<ellipse class="o fs2" cx="30.500" cy="10" rx="6.600" ry="5" transform="rotate(14 30.500 10)"/>'
+        '<path class="fn" d="M37 19.800l6 1.400-6 1.800z"/>'
+        '<ellipse class="o fo" cx="25" cy="21" rx="13" ry="8.600"/>'
+        '<path class="st" d="M22.200 13.400c-1.500 4.900-1.500 10.300 0 15.200M29.200 13.300c1.600 4.900 1.600 10.400 0 15.400"/>'
+        '<path class="o ln t" d="M9 15.200c-1-3-3-4.600-5.200-4.600M12.200 14.700c0-3 1.200-5 3.200-6"/>'
+        '<circle class="o fn" cx="11" cy="20.200" r="5.600"/>'
+        '<circle class="fp" cx="9.200" cy="19.300" r="1.250"/>')
+
+# A bowl of pet food, 40 by 30.
+_BOWL = ("".join(f'<circle class="o fod" cx="{x}" cy="{y}" r="3.500"/>'
+                 for x, y in ((12.5, 9), (20, 6.2), (27.5, 9), (16.2, 11.6), (23.8, 11.6)))
+         + '<path class="o fl" d="M4.500 13h31l-3.500 13.600a3 3 0 0 1-2.900 2.200H10.900A3 3 0 0 1 8 26.600z"/>'
+         '<path class="o fl2" d="M3 11.200h34a1.700 1.700 0 0 1 0 3.400H3a1.700 1.700 0 0 1 0-3.400z"/>'
+         '<ellipse class="fp" cx="20" cy="23.300" rx="3" ry="2.400"/>'
+         '<circle class="fp" cx="16.500" cy="19.700" r="1.150"/><circle class="fp" cx="20" cy="18.600" r="1.150"/>'
+         '<circle class="fp" cx="23.500" cy="19.700" r="1.150"/>')
+
+# River water, 52 by 30.
+_RIVER = ('<path class="w w1" d="M3 8c4.500-5 8.500 5 13 0s8.500 5 13 0 8.500 5 13 0c2.500-2.800 5-2.800 7-1"/>'
+          '<path class="w w2" d="M3 17c4.500-5 8.500 5 13 0s8.500 5 13 0 8.500 5 13 0c2.500-2.800 5-2.800 7-1"/>'
+          '<path class="w w1" d="M3 26c4.500-5 8.500 5 13 0s8.500 5 13 0 8.500 5 13 0c2.500-2.800 5-2.800 7-1"/>')
+
+# An isolate with no record of where it came from, 34 by 34.
+_UNKNOWN = ('<circle class="o ln dash" cx="17" cy="17" r="13.500"/>'
+            '<path class="o ln" d="M12.300 13.600c0-3.100 2.100-5.100 4.900-5.100 2.700 0 4.700 1.900 4.700 4.600 0 3.900-4.700 4-4.700 7.700"/>'
+            '<circle class="fn" cx="17.200" cy="25" r="1.600"/>')
+
+
+def _crowd(n: int, x: float, ground: float, per_row: int = 6) -> str:
+    """n people in rows, the back rows first and half a step aside."""
+    rows = [list(range(k, min(k + per_row, n))) for k in range(0, n, per_row)]
+    out = []
+    for depth in range(len(rows) - 1, -1, -1):
+        for i in range(len(rows[depth])):
+            out.append(_at(x + i * 33 + (16.5 if depth % 2 else 0), ground - 32 - depth * 21, _PERSON))
+    return "".join(out)
+
+
+def scene_people(n: int) -> str:
+    """Human health: a hospital and one figure for each case or isolate."""
+    ground = 100
+    body = (f'<path class="gr" d="M2 {ground}h336"/>' + _at(10, ground - 76, _HOSPITAL)
+            + _crowd(n, 108, ground))
+    return _pic("0 0 340 104", body)
+
+
+def scene_others(items: list[str], barn: bool) -> str:
+    """Animal health, or animals, food and the environment: one drawing for each
+    case or isolate. items names them: cow, sheep, bee, bowl, river, unknown."""
+    kinds = {"cow": (_COW, 64, 46), "sheep": (_SHEEP, 50, 38), "bee": (_BEE, 44, 34),
+             "bowl": (_BOWL, 40, 30), "river": (_RIVER, 52, 30), "unknown": (_UNKNOWN, 34, 34)}
+    ground = 100
+    left = 94 if barn else 14
+    widths = [kinds[k][1] for k in items]
+    gap = (336 - left - sum(widths)) / max(len(items), 1)
+    x = left + gap / 2
+    body = f'<path class="gr" d="M2 {ground}h336"/>' + (_at(10, ground - 70, _BARN) if barn else "")
+    for k in items:
+        art, w, h = kinds[k]
+        lift = 16 if k == "bee" else (3 if k in ("river", "unknown") else 0)   # the bee flies
+        body += _at(round(x, 1), ground - h - lift, art)
+        x += w + gap
+    return _pic("0 0 340 104", body)
+
+
+def scene_lab(plasmids: bool) -> str:
+    """The lab: the samples, the sequencer, and the genome on the screen. With
+    plasmids the genome is a chromosome and two small rings."""
+    tubes = "".join(
+        f'<path class="o fp" d="M{x} 32h10v34a5 5 0 0 1-10 0z"/>'
+        f'<path class="fl" d="M{x + 1.6} 49h6.800v17a3.400 3.400 0 0 1-6.800 0z"/>'
+        f'<rect class="o fb" x="{x - 1.5}" y="26.500" width="13" height="6.500" rx="2"/>'
+        for x in (12, 28, 44, 60))
+    genome = ('<circle class="g g1" cx="270" cy="43" r="8"/><circle class="g g2" cx="284.500" cy="37" r="3.200"/>'
+              '<circle class="g g2" cx="285.500" cy="48.500" r="2.400"/>' if plasmids
+              else '<circle class="g g1" cx="276" cy="43" r="10"/>')
+    body = (
+        '<path class="o ln" d="M6 76h70"/>' + tubes +
+        '<path class="o ln" d="M88 51h18m-6-6 6 6-6 6"/>'
+        '<rect class="o fbox" x="118" y="24" width="84" height="54" rx="8"/>'
+        '<rect class="fscr" x="126" y="32" width="48" height="27" rx="3"/>'
+        '<path class="r r-s" d="M131 39h22"/><path class="r r-l" d="M131 45.500h31"/><path class="r r-o" d="M131 52h16"/>'
+        '<circle class="fl" cx="188" cy="38.500" r="3.600"/><path class="slot" d="M180 62h15"/>'
+        '<path class="o ln" d="M212 51h18m-6-6 6 6-6 6"/>'
+        '<rect class="o fp" x="250" y="24" width="48" height="38" rx="4"/>'
+        '<path class="o ln" d="M274 62v9M264 72.500h20"/>' + genome)
+    return _pic("0 0 304 84", body, "pic--lab")
+
+
+def _mark(cx: float, cy: float) -> str:   # a small question mark
+    return (f'<g transform="translate({cx - 5:g} {cy - 8:g})"><path class="o ln" d="M1.500 4.600C1.500 2.300 3 1 5 1s3.500 1.300 3.500 3.300c0 2.900-3.500 3-3.500 5.800"/>'
+            '<circle class="fn" cx="5" cy="14" r="1.300"/></g>')
+
+
+QUESTIONS = {
+    # who is linked to whom: cases, and links that are still questions
+    "linked": ('<path class="o ln dash" d="M16 20l22-8M38 12l25 18M34 42l29-12M63 30l17 20"/>'
+               '<circle class="o fo" cx="16" cy="20" r="6.500"/><circle class="o fo" cx="38" cy="12" r="6.500"/>'
+               '<circle class="o fs" cx="34" cy="42" r="6.500"/><circle class="o fo" cx="63" cy="30" r="6.500"/>'
+               '<circle class="o fs" cx="80" cy="50" r="6.500"/><circle class="o fo" cx="84" cy="14" r="6.500"/>'
+               + _mark(52, 13) + _mark(50, 46)),
+    # a drug against a bacterium that carries a shield
+    "resistant": ('<g transform="rotate(-12 60 36)"><rect class="o fl2" x="34" y="25" width="54" height="23" rx="11.500"/>'
+                  '<path class="o ln t" d="M44 36.500c4-6 8 6 12 0s8 6 12 0 8 6 11 1"/></g>'
+                  '<path class="o fb" d="M38 16l10.500 3.500v9.500c0 6.500-4.200 11-10.500 13.500-6.300-2.500-10.500-7-10.500-13.500v-9.500z"/>'
+                  '<path class="o ln tick" d="M33 28.500l3.600 3.600 6.400-7"/>'
+                  '<g transform="rotate(32 14 22)"><path class="o fo" d="M3 22a7 7 0 0 1 7-7h4v14h-4a7 7 0 0 1-7-7z"/>'
+                  '<path class="o fp" d="M14 15h4a7 7 0 0 1 0 14h-4z"/></g>'
+                  '<path class="o ln t" d="M5 40l5-3M8 47l6-2"/>'),
+    # what strains share and what each one has of its own
+    "different": ('<circle class="o v v-s" cx="36" cy="24" r="19"/><circle class="o v v-l" cx="60" cy="24" r="19"/>'
+                  '<circle class="o v v-o" cx="48" cy="42" r="19"/>'
+                  '<circle class="o ln" cx="36" cy="24" r="19"/><circle class="o ln" cx="60" cy="24" r="19"/>'
+                  '<circle class="o ln" cx="48" cy="42" r="19"/>'),
+    # a gene on a plasmid that goes from one cell to another
+    "travels": ('<circle class="o fl2" cx="14" cy="38" r="11"/><circle class="o fl2" cx="33" cy="38" r="11"/>'
+                '<circle class="o fl2" cx="63" cy="38" r="11"/><circle class="o fl2" cx="82" cy="38" r="11"/>'
+                '<circle class="g g2" cx="33" cy="38" r="4.400"/><circle class="g g2 ghost" cx="63" cy="38" r="4.400"/>'
+                '<path class="o ln" d="M33 22c9-11 21-11 30 0m-1-8 1 8-8 0"/>'),
+}
+
+
+def question(name: str) -> str:
+    return _pic("0 0 96 64", QUESTIONS[name], "pic--ask")
+
+
+# The two organisms, each with its own drawing wherever its name heads a part.
+ORGANISMS = {
+    "tuberculosis": ('<rect class="o fo2" x="22" y="4" width="30" height="10" rx="5" transform="rotate(18 37 9)"/>'
+                     '<rect class="o fo" x="4" y="11" width="40" height="11" rx="5.500" transform="rotate(-12 24 16.500)"/>'),
+    "efaecium": "".join(f'<circle class="o fl2" cx="{x}" cy="{y}" r="6.300"/>'
+                        for x, y in ((8.5, 17), (19.5, 13.5), (33, 15.5), (44.5, 12))),
+}
+
+
+def organism(name: str) -> str:
+    return _pic("0 0 56 28", ORGANISMS[name], "pic--org")
