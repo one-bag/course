@@ -99,12 +99,12 @@ Theory sessions owe items 1 and 5. Practicals owe all five.
 - [ ] Bakta database downloaded to the machines, it is large
 - [ ] Dry run, timed
 
-**Theory 6, aligning assemblies.** Owner <span class="ob-owner">FC</span>
+**Theory 6, aligning assemblies.** Owner <span class="ob-owner">MC</span>
 
 - [ ] Slides
 - [ ] Dry run, timed
 
-**Practical 6, outbreak case studies.** Owner <span class="ob-owner">FC</span>
+**Practical 6, alignments.** Owner <span class="ob-owner">MC</span>
 
 - [ ] Exercise sheet
 - [ ] Dataset listed and frozen

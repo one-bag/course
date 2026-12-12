@@ -1,2 +1,4 @@
 # Pinned so the site CI builds and a laptop build produce the same pages.
-mkdocs-material==9.7.7
+markdown==3.10.2
+pymdown-extensions==11.0.1
+pygments==2.20.0

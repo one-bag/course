@@ -1,0 +1,381 @@
+# The course site: what goes in the menus, in what order, and the few words
+# that are not on any page (the home page and the one line per day).
+#
+# Every page listed here is a Markdown file under docs/. Adding a page means
+# writing the file and adding one line below; build.py refuses to build if a
+# page is listed and missing, or present and not listed.
+
+[site]
+title = "ONE-BAG 2026"
+tagline = "Bacterial Genomics for One Health"
+headline = "The course, session by session"
+lead = "Four days, sixteen sessions, one course server. The slides, the notes and every command of the practicals are on this site."
+hours = "09:30 to 17:30"
+count = "8 talks, 8 practicals"
+when = "14 to 17 December 2026"
+where = "I2SysBio, Paterna, Valencia"
+first_day = "2026-12-14"
+last_day = "2026-12-17"
+# Valencia in December is on Central European Time.
+utc_offset = "+01:00"
+repo = "https://github.com/one-bag/course"
+edit = "https://github.com/one-bag/course/edit/main/docs/"
+website = "https://github.com/one-bag/website"
+footer = "ONE-BAG 2026, funded by the European One Health Association. Hosted at I2SysBio, University of Valencia-CSIC."
+
+# The people who teach. Their initials appear on every session; the colour is
+# the colour of their badge, the one the public website gives each of them. Names and institutions as on the course slides.
+[[trainer]]
+initials = "VL"
+name = "Víctor Lorente Leal"
+where = "VISAVET, Complutense University of Madrid"
+colour = "#0d8fe3"
+
+[[trainer]]
+initials = "CS"
+name = "Carlos Serna Bernaldo"
+where = "VISAVET, Complutense University of Madrid"
+colour = "#5c8c0e"
+
+[[trainer]]
+initials = "FC"
+name = "Francesc Coll"
+where = "Institute of Biomedicine of Valencia, CSIC"
+colour = "#0155b7"
+
+[[trainer]]
+initials = "JS"
+name = "Juan Serrano"
+where = "Institute of Biomedicine of Valencia, CSIC"
+colour = "#54697f"
+
+[[trainer]]
+initials = "MC"
+name = "Mireia Coscollá Devís"
+where = "I2SysBio, CSIC and University of Valencia"
+colour = "#003575"
+
+[[trainer]]
+initials = "PR"
+name = "Paula Ruiz Rodríguez"
+where = "I2SysBio, CSIC and University of Valencia"
+colour = "#e06e06"
+
+# ------------------------------------------------------------------- stops --
+# The week has eight stops: a talk and the practical that follows it. A session
+# finds its stop by its number: T5 and P5 are stop 5. A stop has no name of its
+# own: the names are the ones of its two blocks.
+# art: the drawing of the stop, one of the names in art.py.
+# tools: as the course programme lists them, and for stops 6 and 8 as their
+# guides use them (MUMmer and RAxML-NG).
+
+[[stop]]
+n = 1
+day = 1
+art = "reads"
+tools = ["FastQC", "MultiQC", "nanoQC", "fastp", "Trimmomatic"]
+
+[[stop]]
+n = 2
+day = 1
+art = "snps"
+tools = ["Snippy", "snp-sites", "vSNP 3.0"]
+
+[[stop]]
+n = 3
+day = 2
+art = "assembly"
+tools = ["SPAdes", "Unicycler", "QUAST", "CheckM2", "BUSCO"]
+
+[[stop]]
+n = 4
+day = 2
+art = "graph"
+tools = ["Assembly graphs", "Contamination screening"]
+
+[[stop]]
+n = 5
+day = 3
+art = "pangenome"
+tools = ["Prokka", "Bakta", "Roary", "Panaroo"]
+
+[[stop]]
+n = 6
+day = 3
+art = "align"
+tools = ["Mauve", "MUMmer", "SKA2", "wfmash"]
+
+[[stop]]
+n = 7
+day = 4
+art = "typing"
+tools = ["mlst", "chewBBACA", "AMRFinderPlus", "ABRicate", "PlasmidFinder", "MOB-suite"]
+
+[[stop]]
+n = 8
+day = 4
+art = "tree"
+tools = ["RAxML-NG", "IQ-TREE", "iTOL", "Microreact"]
+
+# ---------------------------------------------------------------- sessions --
+# The sixteen sessions. A session has no page to write: it has a folder,
+# sessions/<id>/, and whatever is in that folder is its page.
+#
+#   a talk        sessions/T5/   slides and notes: .pptx .pdf .key .odp
+#   a practical   sessions/P1/   its guide as Markdown, with its pictures
+#
+# id:       T1 to T8, P1 to P8, the blocks of the programme: Theory 1 ... Practical 8.
+# title:    the name of the block in the programme. A guide that calls its practical
+#           by another name shows that name too, on its page.
+# folder:   the word a guide uses for the reader's own folder on the server.
+#           The site puts the name the reader types in its place, in every command.
+# parts:    the Markdown files of a practical with several, in the order to read them.
+#           Without it they go by name.
+# guide:    the practical is built from guides/<guide>/guide.md, see sync_guides.py.
+# opens:    the first day the site shows that session. A later practical names what
+#           an earlier one asks the room to find out, so its guide stays closed until
+#           its own day. python3 build.py --all shows everything, to read it before.
+# about:    one sentence on what the session does, shown while it has nothing else.
+
+[[session]]
+id = "T1"
+day = 1
+start = "09:30"
+end = "10:45"
+title = "Understanding raw reads and QC"
+trainers = ["VL", "CS"]
+
+[[session]]
+id = "P1"
+day = 1
+start = "11:15"
+end = "13:00"
+title = "Raw read QC and read processing"
+trainers = ["VL", "CS"]
+folder = "casebe"
+
+[[session]]
+id = "T2"
+day = 1
+start = "14:00"
+end = "15:15"
+title = "Core-genome and reference-based SNPs"
+trainers = ["VL", "CS"]
+
+[[session]]
+id = "P2"
+day = 1
+start = "15:45"
+end = "17:30"
+title = "SNP calling and SNP alignment"
+trainers = ["VL", "CS"]
+folder = "your-folder"
+
+[[session]]
+id = "T3"
+day = 2
+start = "09:30"
+end = "10:45"
+title = "De novo assembly and assembly QC"
+trainers = ["FC", "CS"]
+
+[[session]]
+id = "P3"
+day = 2
+start = "11:15"
+end = "13:00"
+title = "Assembly and quality evaluation"
+trainers = ["FC", "CS"]
+folder = "casebe"
+
+[[session]]
+id = "T4"
+day = 2
+start = "14:00"
+end = "15:15"
+title = "Assembly case studies"
+trainers = ["FC", "CS"]
+
+[[session]]
+id = "P4"
+day = 2
+start = "15:45"
+end = "17:30"
+title = "Reading and rescuing assembly output"
+trainers = ["FC", "CS"]
+
+[[session]]
+id = "T5"
+day = 3
+start = "09:30"
+end = "10:45"
+title = "Core, accessory and pan-genome"
+trainers = ["MC", "PR"]
+
+[[session]]
+id = "P5"
+day = 3
+start = "11:15"
+end = "13:00"
+title = "Annotation and pan-genome"
+trainers = ["MC", "PR"]
+# guide = "p5"   # off for now: the site shows only what the shared folder holds
+opens = "2026-12-16"
+about = "Annotate one tuberculosis genome and one *Enterococcus faecium* genome with Prokka, build a pan-genome of each organism with Panaroo, find the genes that make strains differ, and check every absent gene against the DNA."
+
+[[session]]
+id = "T6"
+day = 3
+start = "14:00"
+end = "15:15"
+title = "Aligning assemblies"
+trainers = ["MC", "PR"]
+
+[[session]]
+id = "P6"
+day = 3
+start = "15:45"
+end = "17:30"
+title = "Outbreak case studies"
+trainers = ["MC", "PR"]
+# guide = "p6"   # off for now: the site shows only what the shared folder holds
+opens = "2026-12-16"
+about = "Measure the distance between tuberculosis strains with SKA2, align closed genomes with wfmash, look at the order of whole genomes with MUMmer and Mauve, and decide where to draw the line between strains."
+
+[[session]]
+id = "T7"
+day = 4
+start = "09:30"
+end = "10:45"
+title = "MLST, cgMLST, AMR and plasmids"
+trainers = ["FC", "JS"]
+
+[[session]]
+id = "P7"
+day = 4
+start = "11:15"
+end = "13:00"
+title = "Typing, AMR and plasmid annotation"
+trainers = ["FC", "JS"]
+parts = ["plasmidfinder/README.md", "mob_suite/README.md", "amrfinderplus/README.md"]
+
+[[session]]
+id = "T8"
+day = 4
+start = "14:00"
+end = "15:15"
+title = "Phylogenetic trees"
+trainers = ["MC", "PR"]
+
+[[session]]
+id = "P8"
+day = 4
+start = "15:45"
+end = "17:30"
+title = "Tree building and visualisation"
+trainers = ["MC", "PR"]
+# guide = "p8"   # off for now: the site shows only what the shared folder holds
+opens = "2026-12-17"
+about = "Build the tree of all 40 tuberculosis strains with IQ-TREE and RAxML-NG, ask whether it has a clock, read it in iTOL, and put it next to a map and a timeline in Microreact."
+
+# ---------------------------------------------------------------- sections --
+# The pages written for the site, under docs/. The sessions of a day are listed
+# after its page by themselves.
+# start = true: the section the home page sends a newcomer to.
+# day, date, tab, blurb: a day of the course. tab is its name in the top bar.
+
+[[section]]
+title = "Start here"
+short = "Start here"
+start = true
+pages = [
+  { file = "before/laptop.md", nav = "What to bring", icon = "laptop", blurb = "A laptop with a terminal and a browser. Nothing to install." },
+  { file = "before/machine.md", nav = "The course server", icon = "server", blurb = "How to log in, where your folder is, and how tmux keeps your work alive." },
+]
+
+[[section]]
+title = "Theory and practicals"
+short = "Sessions"
+pages = [
+  { file = "theory.md", nav = "Every talk" },
+  { file = "practicals.md", nav = "Every practical" },
+]
+
+[[section]]
+title = "Day 1: Reads, QC and SNPs"
+short = "Day 1"
+tab = "Reads"
+day = 1
+date = "2026-12-14"
+blurb = "Take raw reads off a sequencer and end up with a SNP alignment you can defend."
+pages = [
+  { file = "day-1/index.md", nav = "The day" },
+]
+
+[[section]]
+title = "Day 2: Assembly and its quality"
+short = "Day 2"
+tab = "Assembly"
+day = 2
+date = "2026-12-15"
+blurb = "Assemble a genome, and decide whether the thing you assembled is one."
+pages = [
+  { file = "day-2/index.md", nav = "The day" },
+]
+
+[[section]]
+title = "Day 3: Annotation and pan-genome"
+short = "Day 3"
+tab = "Pan-genome"
+day = 3
+date = "2026-12-16"
+blurb = "Annotate a collection and compare what genes its members carry."
+pages = [
+  { file = "day-3/index.md", nav = "The day" },
+]
+
+[[section]]
+title = "Day 4: Typing, AMR and trees"
+short = "Day 4"
+tab = "Trees"
+day = 4
+date = "2026-12-17"
+blurb = "Type an isolate, find its resistance determinants, and put it on a tree."
+pages = [
+  { file = "day-4/index.md", nav = "The day" },
+]
+
+[[section]]
+title = "Reference"
+short = "Reference"
+pages = [
+  { file = "reference/programme-overview.md", nav = "The week in one table" },
+  { file = "reference/tools.md", nav = "Tools used on the course" },
+  { file = "reference/glossary.md", nav = "Glossary" },
+  { file = "reference/troubleshooting.md", nav = "Troubleshooting" },
+  { file = "reference/next-steps.md", nav = "Where to go next" },
+]
+
+[[section]]
+title = "For trainers"
+short = "Trainers"
+trainers = true
+pages = [
+  { file = "trainers/session-template.md", nav = "Add your material" },
+]
+
+# Pages that stay in the repository and are not part of the site: the planning of
+# the months before the course (who does what, milestones, checklists, logistics).
+# They describe decisions that have since changed. Move a line from here to a
+# section above to publish that page again.
+[archive]
+pages = [
+  "before/data.md",          # drawn and counted from the guides of practicals 5, 6 and 8: back when they are
+  "trainers/owners.md",
+  "trainers/milestones.md",
+  "trainers/checklist.md",
+  "trainers/how-a-session-is-built.md",
+  "trainers/logistics/venue.md",
+  "trainers/logistics/participants.md",
+  "trainers/logistics/after.md",
+]

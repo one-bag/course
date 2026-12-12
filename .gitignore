@@ -1,4 +1,7 @@
 .DS_Store
 site/
+artifact/
 .cache/
 __pycache__/
+# the guides of practicals 5, 6 and 8 from the practicals folder: off for now, see the README
+guides/

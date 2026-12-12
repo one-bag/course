@@ -6,12 +6,9 @@ data and hit the first thing the course did not cover.
 
 ## Keep what you built
 
-* Your analysis machine stays available until TBC. Copy anything you want to
-  keep before then.
-* These pages stay online, and the slides and exercise sheets are published
-  after the course. Where, is TBC.
-* The environment recipe is published with them, so you can rebuild the same
-  set of tools and versions somewhere else. See [tools](tools.md).
+* Copy your work to your laptop before the course ends. Each guide ends with the `scp` command
+  that does it.
+* These pages stay online, so you can come back to any session.
 
 ## The first thing to do at home
 
@@ -21,18 +18,12 @@ own setup is missing while you still remember what the output should look like.
 
 ## Where to ask
 
-* Your trainers. Contact details are TBC and will be given on the last day.
+* Your trainers. Ask them for their contact details on the last day.
 * [Biostars](https://www.biostars.org), for bioinformatics questions with real
   answers.
 * [seqanswers](https://www.seqanswers.com), for the sequencing side.
 * The issue tracker of the tool itself. For anything that looks like a bug, this
   is the right place and the maintainers usually answer.
-
-## Reading
-
-TBC. Each session owner adds two or three things worth reading for their part,
-here and at the bottom of their session page. Better three that are worth the
-evening than a reading list nobody opens.
 
 ## Things this course deliberately did not cover
 
@@ -47,10 +38,3 @@ Knowing the edges of what you were taught is part of being taught it.
   run it a hundred times.
 * **Submitting data to public archives.** Worth learning, and not four days of
   it.
-
-## If you want to teach this
-
-The whole course is in a public repository, including how each session was
-built. Take it, adapt it, run it in your own institute. See
-[how a session is built](../trainers/how-a-session-is-built.md) for the
-conventions, and keep the attribution.

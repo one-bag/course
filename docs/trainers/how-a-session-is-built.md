@@ -36,8 +36,11 @@ materials/
 ```
 
 One folder per session, named after the session, not after the person. Slides go
-in as PDF as well as in their source format: the PDF is what gets published, the
-source is what somebody edits next year.
+in as PDF as well as in their source format. Both are published on the session
+page and on the [theory](../theory.md) page: the PDF to read in the browser, the
+PowerPoint to download and keep. Anything else in a practical's folder is listed
+for download on its page, except files whose name starts with `solution`, which
+stay with the trainers.
 
 ## Writing an exercise sheet
 
