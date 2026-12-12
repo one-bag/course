@@ -2,9 +2,11 @@ name: Docs
 
 # Build the course site (build.py) and hand it to GitHub Pages.
 #
-# The build runs on pull requests too, without publishing, so a broken link or a
-# renamed page is caught in review rather than after it lands. Publishing happens
-# only from the default branch.
+# The build runs on every pull request, without publishing, so a broken link or a
+# renamed page is caught in review rather than after it lands. main asks every
+# pull request for the check "Build the site", so the build must run on all of
+# them, also on one that changes only a file the site does not use. Publishing
+# happens only from the default branch, and only when the site has changed.
 #
 # Before the first push to main, set Settings, Pages, Source to GitHub Actions.
 # Without that the deploy step fails. On a free plan the repository also has to
@@ -32,20 +34,6 @@ on:
       - "requirements.txt"
       - ".github/workflows/docs.yml"
   pull_request:
-    paths:
-      - "docs/**"
-      - "sessions/**"
-      - "guides/**"
-      - "slides/**"
-      - "data/**"
-      - "light/**"
-      - "theme/**"
-      - "site.toml"
-      - "build.py"
-      - "art.py"
-      - "check_site.py"
-      - "requirements.txt"
-      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 # Read the repository to build it. The deploy job asks for what it needs on its
