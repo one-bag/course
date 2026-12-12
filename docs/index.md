@@ -11,7 +11,7 @@ so ask them.
 
 ## Start here
 
-Three short pages to read before the first morning.
+Two short pages to read before the first morning.
 
 <div class="ob-start"></div>
 

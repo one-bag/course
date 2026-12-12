@@ -170,7 +170,9 @@ gives them.
 
 Every other drawing is SVG written by hand in `art.py`: the icons, one drawing
 for each of the eight stops of the week, from loose reads to a tree, and the
-bag. The bag moves: awake, it floats, blinks, waves a pocket and lets short
+bag. The bag is the mascot: a backpack with a face, arms and legs, drawn like a
+sticker, with the loop of the course logo on its pocket and a small bacterium
+hanging from its zip. It moves: awake, it sways, blinks, waves and lets short
 reads out, its eyes follow the pointer on the home page, and it jumps when
 pressed; on a session that is not up yet it rocks while reads are packed into
 it; on a page that does not exist it sleeps. A reader who asked their system for

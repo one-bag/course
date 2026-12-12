@@ -105,27 +105,57 @@ kbd{font:500 .72rem var(--mono);padding:1px 6px;border-radius:6px;border:1px sol
 .art .ws{stroke:var(--sky)} .art .wl{stroke:var(--lime)} .art .wo{stroke:var(--orange)} .art .wn{stroke:var(--art-navy);stroke-width:5}
 .art .r{opacity:.24}
 
+/* The bag. One dark outline of one weight for every piece, flat colours with a
+   second, deeper tone for the shade, and a white edge all round like a sticker. */
 .bag{display:block;height:auto;overflow:visible;filter:drop-shadow(0 3px 7px rgba(0,34,76,.2))}
-.bag__edge *{fill:#fff;stroke:#fff;stroke-width:13;stroke-linejoin:round;stroke-linecap:round}
-.bag .bb{fill:#39b0f5;stroke:var(--bag-ink);stroke-width:4}
-.bag .bf{fill:#0d8fe3;stroke:var(--bag-ink);stroke-width:4;stroke-linejoin:round}
+.bag path,.bag rect,.bag circle,.bag ellipse{stroke-linecap:round;stroke-linejoin:round}
+.bag__edge .e-fill{fill:#fff;stroke:#fff;stroke-width:12}
+.bag__edge .e-line{fill:none;stroke:#fff;stroke-width:12.4}
+.bag__edge .e-band{fill:none;stroke:#fff;stroke-width:20}
+.bag .b-body{fill:#3fb4f7}
+.bag .b-shade{fill:#1c9cea}
+.bag .b-base{fill:#0155b7}
+.bag .b-shine{fill:none;stroke:#a5e0ff;stroke-width:3.6}
+.bag .b-ol{fill:none;stroke:var(--bag-ink);stroke-width:3}
+.bag .b-seam{fill:none;stroke:var(--bag-ink);stroke-width:2.4}
+.bag .b-pocket{fill:#0d8fe3;stroke:var(--bag-ink);stroke-width:3}
+.bag .b-pocket2{fill:#0a76c4}
+.bag .b-zip{fill:none;stroke:var(--bag-ink);stroke-width:4.4}
+.bag .b-teeth{fill:none;stroke:#d5f0ff;stroke-width:1.3;stroke-dasharray:.2 3}
+.bag .b-pull{fill:#fd9411;stroke:var(--bag-ink);stroke-width:2.2}
+.bag .b-patch{fill:#fff;stroke:var(--bag-ink);stroke-width:1.8}
+.bag .b-loop{fill:none;stroke-width:5.2}
+.bag .b-loop--l{stroke:#94c428} .bag .b-loop--o{stroke:#fd9411}
+.bag .b-string{fill:none;stroke:var(--bag-ink);stroke-width:1.5}
+.bag .b-bug{fill:#b2db61;stroke:var(--bag-ink);stroke-width:2}
+.bag .b-band-ink{fill:none;stroke:var(--bag-ink);stroke-width:11}
+.bag .b-band{fill:none;stroke:#94c428;stroke-width:5}
+.bag .b-band--handle{stroke:#fd9411}
+.bag .b-side{fill:#b2db61;stroke:var(--bag-ink);stroke-width:3}
+.bag .b-elastic{fill:none;stroke:#5c8c0e;stroke-width:2}
+.bag .b-limb{fill:none;stroke:var(--bag-ink);stroke-width:3.4}
+.bag .b-hand{fill:#3fb4f7;stroke:var(--bag-ink);stroke-width:3}
+.bag .b-shoe{fill:#fd9411;stroke:var(--bag-ink);stroke-width:3}
+.bag .b-toe{fill:none;stroke:#ffd08a;stroke-width:1.6}
+.bag .b-tongue{fill:#ff8a5c}
 .bag .bn{fill:var(--bag-ink)}
-.bag .bh{fill:none;stroke:var(--bag-ink);stroke-width:6;stroke-linecap:round}
-.bag .bo{fill:#fd9411;stroke:var(--bag-ink);stroke-width:3}
-.bag .bl{fill:#b2db61;stroke:var(--bag-ink);stroke-width:3}
-.bag .bc{fill:#fd9411;opacity:.55}
+.bag .bc{fill:#ffa44d;opacity:.92}
 .bag .bw{fill:#fff}
-.bag .bk{fill:none;stroke:var(--bag-ink);stroke-width:2.8;stroke-linecap:round}
+.bag .bk{fill:none;stroke:var(--bag-ink);stroke-width:2.8}
 
-/* The bag, alive. Awake, it floats, blinks, looks about and waves a pocket, and
-   short reads leave it one by one; press it and it jumps. Busy, it rocks while
-   reads are packed into it. Asleep, it breathes and snores. Each piece turns
-   about its own box, and none of it moves for a reader who asked for no motion. */
+/* The bag, alive. Awake, it sways on its feet, blinks, looks about and waves, the
+   bacterium swings on its zip and short reads leave the bag one by one; press it
+   and it jumps. Busy, it rocks and pumps both arms while reads are packed into
+   it. Asleep, it breathes and snores. Each piece turns about its own box, and
+   none of it moves for a reader who asked for no motion. */
 .bag [class^="bag__"],.bag [class*=" bag__"]{transform-box:fill-box;transform-origin:50% 50%}
 .bag .bag__all{transform-origin:50% 100%}
-.bag .bag__arm--l{transform-origin:100% 12%}
-.bag .bag__arm--r{transform-origin:0 12%}
+.bag .bag__arm--l.bag__arm--up{transform-origin:100% 100%}
+.bag .bag__arm--l.bag__arm--down{transform-origin:100% 0}
+.bag .bag__arm--r.bag__arm--up{transform-origin:0 100%}
+.bag .bag__arm--r.bag__arm--down{transform-origin:0 0}
 .bag .bag__handle{transform-origin:50% 100%}
+.bag .bag__charm{transform-origin:50% 0}
 .bag__shadow{fill:#00224c;opacity:.13}
 .bag__r,.bag__z{opacity:0}
 .bag__r--s{fill:var(--sky)} .bag__r--l{fill:var(--lime)} .bag__r--o{fill:var(--orange)} .bag__r--n{fill:var(--art-navy)}
@@ -137,6 +167,7 @@ kbd{font:500 .72rem var(--mono);padding:1px 6px;border-radius:6px;border:1px sol
 .bag--happy .bag__handle{animation:bag-sway 4.4s ease-in-out infinite}
 .bag--happy .bag__arm--l{animation:bag-wave 6.6s ease-in-out infinite}
 .bag--happy .bag__arm--r{animation:bag-swing 4.4s ease-in-out infinite}
+.bag--happy .bag__charm,.bag--busy .bag__charm{animation:bag-dangle 2.6s ease-in-out infinite}
 .bag--happy .bag__eyes{animation:bag-blink 5.2s infinite}
 .bag--happy .bag__look{animation:bag-look 9s ease-in-out infinite}
 .bag--happy .bag__look.is-watching{animation:none;transition:transform .14s ease-out}
@@ -156,19 +187,20 @@ kbd{font:500 .72rem var(--mono);padding:1px 6px;border-radius:6px;border:1px sol
 .bag--sleepy .bag__snore{animation:bag-snore 5s ease-in-out infinite}
 .bag--sleepy .bag__z{animation:bag-z 5.1s ease-out infinite;animation-delay:var(--d)}
 
-@keyframes bag-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-1.6deg)}}
-@keyframes bag-shadow{0%,100%{transform:scaleX(1);opacity:.13}50%{transform:scaleX(.84);opacity:.08}}
+@keyframes bag-bob{0%,100%{transform:rotate(-1.4deg) scale(1,1)}25%{transform:rotate(0) scale(1.012,.986)}50%{transform:rotate(1.4deg) scale(1,1)}75%{transform:rotate(0) scale(1.012,.986)}}
+@keyframes bag-shadow{0%,50%,100%{transform:scaleX(1)}25%,75%{transform:scaleX(1.05)}}
 @keyframes bag-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
-@keyframes bag-swing{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
-@keyframes bag-wave{0%,56%,100%{transform:rotate(0)}63%{transform:rotate(24deg)}69%{transform:rotate(9deg)}75%{transform:rotate(24deg)}81%{transform:rotate(9deg)}87%{transform:rotate(22deg)}}
+@keyframes bag-dangle{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
+@keyframes bag-swing{0%,100%{transform:rotate(0)}50%{transform:rotate(7deg)}}
+@keyframes bag-wave{0%,54%,100%{transform:rotate(0)}61%{transform:rotate(17deg)}67%{transform:rotate(-9deg)}73%{transform:rotate(17deg)}79%{transform:rotate(-9deg)}85%{transform:rotate(15deg)}92%{transform:rotate(0)}}
 @keyframes bag-blink{0%,92%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.08)}}
 @keyframes bag-look{0%,38%,88%,100%{transform:translate(0,0)}44%,58%{transform:translate(-1.8px,.3px)}66%,80%{transform:translate(1.8px,-.3px)}}
 @keyframes bag-read{0%{opacity:0;transform:translate(0,8px) rotate(0) scale(.5)}10%{opacity:1}62%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-50px) rotate(var(--rot)) scale(1)}}
 @keyframes bag-hop{0%,100%{transform:translateY(0) scale(1,1)}14%{transform:translateY(3px) scale(1.07,.9)}45%{transform:translateY(-26px) scale(.95,1.06)}72%{transform:translateY(0) scale(1.06,.92)}86%{transform:translateY(-5px) scale(1,1)}}
 @keyframes bag-hop-shadow{0%,100%{transform:scaleX(1);opacity:.13}45%{transform:scaleX(.6);opacity:.05}72%{transform:scaleX(1.08);opacity:.15}}
 @keyframes bag-rock{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
-@keyframes bag-pump-l{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}}
-@keyframes bag-pump-r{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-16deg)}}
+@keyframes bag-pump-l{0%,50%,100%{transform:rotate(-6deg)}25%{transform:rotate(15deg)}}
+@keyframes bag-pump-r{0%,50%,100%{transform:rotate(6deg)}75%{transform:rotate(-15deg)}}
 @keyframes bag-pack{0%{opacity:0;transform:translate(var(--dx),-50px) rotate(var(--rot)) scale(1)}14%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translate(0,8px) rotate(0) scale(.5)}}
 @keyframes bag-breathe{0%,100%{transform:rotate(-3deg) scale(1,1)}50%{transform:rotate(-3deg) scale(1.02,.975)}}
 @keyframes bag-snore{0%,100%{transform:scale(.8)}50%{transform:scale(1.4)}}
