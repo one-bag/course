@@ -458,9 +458,12 @@ class Builder:
         body = body.replace('<div class="ob-start"></div>', self.start_cards(page))
         body = re.sub(r'<div class="ob-problem" data-organism="([a-z]+)"></div>',
                       lambda s: self.problem(page, s.group(1)), body)
+        shown: list = []
+        body = re.sub(r'<div class="ob-deck" data-deck="([A-Za-z0-9._/-]+)"></div>',
+                      lambda s: self.extra_deck(page, s.group(1), shown), body)
         body = re.sub(r'<div class="ob-strains" data-organism="([a-z]+)"></div>',
                       lambda s: self.strains(page, s.group(1)), body)
-        page.search = self.search_of(page.title, body)
+        page.search = [*self.search_of(page.title, body), *shown]
         page.body = body
 
     # -- a session: whatever is in its folder -----------------------------------
@@ -628,6 +631,19 @@ class Builder:
             self.notes.append(f"{shown}: has changed since its slides were drawn. Run python3 slides.py")
         return d, info
 
+    def extra_deck(self, page: Page, key: str, found: list) -> str:
+        """A deck that is not the material of a session, in a page of docs/: the
+        pictures slides.py --extra drew of it. Its file is not in the repository,
+        so the page shows the slides and offers nothing to download."""
+        d = SLIDES / key
+        if not (d / "deck.json").is_file():
+            self.errors.append(f"{page.file}: slides/{key}/ is not drawn. Run python3 slides.py --extra")
+            return ""
+        info = json.loads((d / "deck.json").read_text(encoding="utf-8"))
+        view, words = self.deck(page, Path(info["source"]), "Slides", "slides", d, info)
+        found += words
+        return view
+
     def deck(self, page: Page, f: Path, what: str, anchor: str, d: Path, info: dict,
              files: str = "") -> tuple[str, list]:
         """A deck inside the page, and what the search should know of it. Slides
@@ -662,10 +678,11 @@ class Builder:
                              f'<b>{k}</b></a></li>')
                 found.append((f"{anchor}-n{k}", f"Slide {k}: {html.unescape(title)}", info["text"][k - 1][:260]))
             thumbs = quote(rel(page.url, f"{base}/thumbs.webp"))
+            count = f"{n} of its {info['of']} slides" if info.get("left_out") else f"{n} slides"
             view = (f'<section class="deck deck--slides" data-deck="{anchor}" data-n="{n}" style="--ar:{w}/{h}">'
                     f'<style>[data-deck="{anchor}"] .deck__list i{{background-image:url("{thumbs}");'
                     f'background-size:{cols * 100}% {rows * 100}%}}</style>'
-                    f'{head(f"{n} slides")}<ol class="deck__list">{"".join(items)}</ol></section>')
+                    f'{head(count)}<ol class="deck__list">{"".join(items)}</ol></section>')
         else:
             pages = "".join(
                 f'<img id="{anchor}-n{k}" src="{src(k)}" width="{w}" height="{h}" '
@@ -1186,7 +1203,9 @@ class Builder:
                 dow, date = self.short_date(section["date"])
                 head = (f'<a class="menu__head" href="{rel(page.url, self.day_page(section).url)}">'
                         f'<small>{dow} {date}</small>{html.escape(section["title"])}</a>')
-                items = "".join(link(p) for p in self.sessions_of(section))
+                items = "".join(link(p) for p in [
+                    *(q for q in self.pages if q.section is section and q.file and q.kind != "day"),
+                    *self.sessions_of(section)])
             else:
                 head = f'<p class="menu__head">{html.escape(section["title"])}</p>'
                 items = "".join(link(p) for p in self.pages if p.section is section)

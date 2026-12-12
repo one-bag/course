@@ -6,6 +6,8 @@
     python3 slides.py --check              say what is missing or old, change nothing
     python3 slides.py T5 --pdf slides.pdf  use this PDF, an export from PowerPoint,
                                            for the PowerPoint file of that session
+    python3 slides.py --extra welcome intro.pptx --pdf intro.pdf --leave-out 8 11
+                                           a deck that is not in sessions/, see below
 
 A trainer puts a PowerPoint file or a PDF in sessions/<ID>/. A browser cannot
 show a PowerPoint file, and a PDF inside a page depends on the browser, so this
@@ -25,6 +27,13 @@ Where the pages come from, in this order:
   2. a PDF with the same name next to the PowerPoint file;
   3. LibreOffice, which may draw a slide a little differently from PowerPoint.
 A PDF is drawn as it is. The original files are only read, never changed.
+
+--extra draws a deck that is not the material of a session and stays out of the
+repository, such as the opening of the course: only its pictures are kept, in
+slides/<folder>/<name of the file>/, and neither the file nor its PDF. With
+--leave-out the slides named are not drawn, and the deck is numbered without
+them. A page of docs/ shows such a deck with
+<div class="ob-deck" data-deck="<folder>/<name of the file>"></div>.
 
 Needs Poppler (pdftoppm, pdfinfo, pdftotext) and Pillow.
 """
@@ -142,10 +151,12 @@ def words_of(pdf: Path, pages: int) -> tuple[list[str], list[str]]:
     return titles, texts
 
 
-def render(deck: Path, given: Path | None) -> dict:
+def render(deck: Path, given: Path | None, out: Path | None = None, leave_out: frozenset = frozenset()) -> dict:
+    """Draw a deck. With out it is an extra deck: drawn there, and only its pictures kept."""
     from PIL import Image
 
-    out = home(deck)
+    extra = out is not None
+    out = out or home(deck)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         pdf, how = to_pdf(deck, given, work)
@@ -158,6 +169,11 @@ def render(deck: Path, given: Path | None) -> dict:
         if len(shots) != pages:
             sys.exit(f"{deck.name}: {pages} pages in the PDF and {len(shots)} pictures drawn")
         titles, texts = words_of(pdf, pages)
+        if leave_out - set(range(1, pages + 1)):
+            sys.exit(f"{deck.name}: it has {pages} slides, and --leave-out names one it does not have")
+        kept = [k for k in range(1, pages + 1) if k not in leave_out]
+        shots, titles, texts = ([shots[k - 1] for k in kept], [titles[k - 1] for k in kept],
+                                [texts[k - 1] for k in kept])
 
         if out.exists():
             shutil.rmtree(out)
@@ -171,8 +187,12 @@ def render(deck: Path, given: Path | None) -> dict:
                 if kind == "slides":
                     thumbs.append(im.resize((THUMB_WIDTH, round(THUMB_WIDTH * im.height / im.width)),
                                             Image.LANCZOS))
-        info = {"source": deck.name, "md5": md5(deck), "kind": kind, "n": pages,
+        info = {"source": deck.name, "md5": md5(deck), "kind": kind, "n": len(kept),
                 "width": size[0], "height": size[1], "made_from": how}
+        if extra:
+            info["extra"] = True
+        if leave_out:
+            info.update(of=pages, left_out=sorted(leave_out))
         if thumbs:
             tw, th = thumbs[0].size
             rows = -(-len(thumbs) // THUMB_COLUMNS)
@@ -181,7 +201,7 @@ def render(deck: Path, given: Path | None) -> dict:
                 sheet.paste(t, ((i % THUMB_COLUMNS) * tw, (i // THUMB_COLUMNS) * th))
             sheet.save(out / "thumbs.webp", "WEBP", quality=72, method=6)
             info.update(columns=THUMB_COLUMNS, rows=rows, titles=titles)
-        if deck.suffix.lower() != ".pdf":
+        if deck.suffix.lower() != ".pdf" and not extra:
             shutil.copyfile(pdf, out / (slug(deck.stem) + ".pdf"))
             info["pdf"] = slug(deck.stem) + ".pdf"
         info["text"] = texts
@@ -195,7 +215,27 @@ def main() -> int:
     ap.add_argument("--check", action="store_true", help="say what is missing or old, change nothing")
     ap.add_argument("--pdf", type=Path, help="a PDF of the PowerPoint file of the one session given")
     ap.add_argument("--again", action="store_true", help="draw again what is already there")
+    ap.add_argument("--extra", nargs=2, metavar=("FOLDER", "FILE"),
+                    help="draw a deck that is not in sessions/ into slides/FOLDER/, pictures only")
+    ap.add_argument("--leave-out", type=int, nargs="+", default=[], metavar="N",
+                    help="with --extra: the slides that are not to be shown")
     args = ap.parse_args()
+
+    if args.extra:
+        folder, deck = args.extra[0], Path(args.extra[1])
+        if not deck.is_file():
+            sys.exit(f"no such file: {deck}")
+        if not re.fullmatch(r"[a-z0-9-]+", folder) or (SESSIONS / folder.upper()).is_dir():
+            sys.exit("--extra: the folder is a short name in small letters that is not a session, such as welcome")
+        out = SLIDES / folder / slug(deck.stem)
+        info = render(deck, args.pdf, out=out, leave_out=frozenset(args.leave_out))
+        weight = sum(f.stat().st_size for f in out.iterdir()) / 1e6
+        left = f", without {', '.join(map(str, info['left_out']))}" if info.get("left_out") else ""
+        print(f"  drawn       {out.relative_to(ROOT).as_posix()}: {info['n']} slides{left} "
+              f"from {info['made_from']}, {weight:.1f} MB")
+        return 0
+    if args.leave_out:
+        sys.exit("--leave-out goes with --extra")
 
     found = decks(args.sessions)
     if args.pdf:
@@ -222,6 +262,9 @@ def main() -> int:
         weight = sum(f.stat().st_size for f in home(deck).iterdir()) / 1e6
         print(f"  drawn       {name}: {info['n']} {what} from {info['made_from']}, {weight:.1f} MB")
     for left in sorted(p for p in SLIDES.glob("*/*") if p.is_dir()) if SLIDES.is_dir() else []:
+        meta = left / "deck.json"
+        if meta.is_file() and json.loads(meta.read_text(encoding="utf-8")).get("extra"):
+            continue   # an extra deck: its file is not kept here
         if not args.sessions and left not in {home(d) for d in found}:
             print(f"  no file     {left.relative_to(ROOT).as_posix()}: the file it was drawn from is gone")
     if args.check and todo:

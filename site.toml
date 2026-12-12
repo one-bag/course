@@ -313,6 +313,7 @@ date = "2026-12-14"
 blurb = "Take raw reads off a sequencer and end up with a SNP alignment you can defend."
 pages = [
   { file = "day-1/index.md", nav = "The day" },
+  { file = "day-1/welcome.md", nav = "Welcome" },
 ]
 
 [[section]]
