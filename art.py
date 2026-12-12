@@ -171,68 +171,142 @@ def loop(cls: str = "loop", uid: str = "lg") -> str:
 
 
 # ----------------------------------------------------------------- the bag --
-# The mascot: a small backpack, drawn like a sticker with a white edge. It
-# carries the week: it shows where the course is and waits on empty pages.
+# The mascot: a small backpack with a face, arms and legs, drawn like a sticker
+# with a white edge. It is a real backpack first: a domed body, a grab handle,
+# the two shoulder straps showing behind it, a zip over the top, a front pocket
+# with its own zip, two side pockets and a darker base. The patch on the pocket
+# is the loop of the course logo, and a small bacterium hangs from the zip.
+# It carries the week: it greets on the home page and waits on empty pages.
+
+_BAG_VIEW = "0 0 140 152"
 
 # The pieces that come out of the bag, or go into it: short reads, as in the
 # drawings of the stops. For each: colour, x, width, drift, turn, delay.
-_BAG_READS = [("s", 50, 18, -22, -24, 0.0), ("l", 54, 14, 15, 18, 0.9), ("o", 52, 16, -6, 10, 1.8),
-              ("n", 56, 12, 27, 30, 2.7), ("s", 51, 15, -31, -36, 3.6)]
+_BAG_READS = [("s", 60, 18, -22, -24, 0.0), ("l", 64, 14, 15, 18, 0.9), ("o", 62, 16, -6, 10, 1.8),
+              ("n", 66, 12, 27, 30, 2.7), ("s", 61, 15, -31, -36, 3.6)]
+
+# The outlines that make the silhouette. Each is drawn twice: once as the piece
+# and once, white and wider, as the edge of the sticker.
+_BODY = ("M38 126C31 126 27 121.5 27 114L28.5 60C28.5 38 46 24 70 24s41.5 14 41.5 36"
+         "L113 114c0 7.5-4 12-11 12Z")
+_HANDLE = "M59.5 28C59.5 8.5 80.500 8.5 80.500 28"
+_STRAPS = ("M48 31C32 33.5 24 46 24 62c0 9 1.5 16 5 22",
+           "M92 31C108 33.5 116 46 116 62c0 9-1.5 16-5 22")
+_SIDES = ("M33 91h-8.500a5.500 5.500 0 0 0-5.500 5.500V110a8 8 0 0 0 8 8h6z",
+          "M107 91h8.500a5.500 5.500 0 0 1 5.500 5.500V110a8 8 0 0 1-8 8h-6z")
+_LEGS = ("M57.500 122v12", "M82.500 122v12")
+_SHOES = ("M60.500 132.500h-7c-5.800 0-9.500 3.200-9.500 7 0 1.700 1.100 2.500 2.800 2.500h13.700a2.200 2.200 0 0 0 2.200-2.200v-5.100a2.200 2.200 0 0 0-2.200-2.200z",
+          "M79.500 132.500h7c5.800 0 9.500 3.200 9.500 7 0 1.700-1.100 2.500-2.800 2.500H79.500a2.200 2.200 0 0 1-2.200-2.200v-5.100a2.200 2.200 0 0 1 2.200-2.200z")
+# an arm is a line from the side of the body and a round hand: (side, pose)
+_ARMS = {
+    ("l", "up"): ("M30 80C21 78 15 70 13.500 60", 12.800, 56.400),
+    ("l", "down"): ("M30 80C22 82 17 88 15 95", 14.400, 98.400),
+    ("r", "up"): ("M110 80C119 78 125 70 126.500 60", 127.200, 56.400),
+    ("r", "down"): ("M110 80C118 82 123 88 125 95", 125.600, 98.400),
+}
+# which way each arm points in each mood
+_BAG_POSE = {"happy": ("up", "down"), "busy": ("up", "up"), "sleepy": ("down", "down")}
+
+
+def _bag_back(mood: str, edge: bool) -> str:
+    """What sits behind the body: legs, straps, side pockets, arms and the handle.
+    With edge=True the same shapes come out plain, for the white edge of the sticker."""
+    def fill(cls: str, d: str) -> str:
+        return f'<path class="{"e-fill" if edge else cls}" d="{d}"/>'
+
+    def line(d: str) -> str:
+        return f'<path class="{"e-line" if edge else "b-limb"}" d="{d}"/>'
+
+    def band(d: str, cls: str = "b-band") -> str:    # a strap: a dark line with a lighter one inside it
+        if edge:
+            return f'<path class="e-band" d="{d}"/>'
+        return f'<path class="b-band-ink" d="{d}"/><path class="{cls}" d="{d}"/>'
+
+    out = ['<g class="bag__legs">']
+    for leg, shoe in zip(_LEGS, _SHOES):
+        out.append(line(leg) + fill("b-shoe", shoe))
+    if not edge:    # the light on each toe
+        out.append('<path class="b-toe" d="M48.300 137.600c1.300-1.500 3.100-2.200 5.300-2.200M91.700 137.600c-1.300-1.500-3.100-2.200-5.300-2.200"/>')
+    out.append('</g>')
+    out += [band(d) for d in _STRAPS]
+    out += [fill("b-side", d) for d in _SIDES]
+    if not edge:    # the elastic at the mouth of each side pocket
+        out.append('<path class="b-elastic" d="M20.800 98.500h7M119.200 98.500h-7"/>')
+    for side, pose in zip("lr", _BAG_POSE[mood]):
+        d, hx, hy = _ARMS[side, pose]
+        hand = (f'<circle class="{"e-fill" if edge else "b-hand"}" cx="{hx:.3f}" cy="{hy:.3f}" r="4.500"/>')
+        out.append(f'<g class="bag__arm bag__arm--{side} bag__arm--{pose}">{line(d)}{hand}</g>')
+    out.append(f'<g class="bag__handle">{band(_HANDLE, "b-band b-band--handle")}</g>')
+    return "".join(out)
+
+
+def _bag_face(mood: str) -> str:
+    eyes = ('<g class="bag__look"><g class="bag__eyes">'
+            '<g class="bag__eye"><circle class="bn" cx="55" cy="65" r="6.300"/>'
+            '<circle class="bw" cx="57.300" cy="62.600" r="2.300"/><circle class="bw" cx="52.800" cy="67.600" r="1.050"/></g>'
+            '<g class="bag__eye bag__eye--r"><circle class="bn" cx="85" cy="65" r="6.300"/>'
+            '<circle class="bw" cx="87.300" cy="62.600" r="2.300"/><circle class="bw" cx="82.800" cy="67.600" r="1.050"/></g></g></g>')
+    cheeks = ('<ellipse class="bc" cx="46" cy="75" rx="4.600" ry="3"/>'
+              '<ellipse class="bc" cx="94" cy="75" rx="4.600" ry="3"/>')
+    return cheeks + {
+        "happy": (eyes + '<g class="bag__mouth"><path class="bn" d="M63 72.500h14a7 7 0 0 1-14 0z"/>'
+                  '<path class="b-tongue" d="M66.200 77.900c2.300-1.700 5.300-1.700 7.600 0a7 7 0 0 1-7.600 0z"/></g>'),
+        "busy": ('<path class="bk" d="M49 66.500q6-7 12 0M79 66.500q6-7 12 0"/>'
+                 '<path class="bk bag__mouth" d="M64 74q6 4.500 12 0"/>'),
+        "sleepy": ('<path class="bk" d="M49 64.500q6 6 12 0M79 64.500q6 6 12 0"/>'
+                   '<ellipse class="bn bag__snore" cx="70" cy="76" rx="3.200" ry="2.800"/>'),
+    }[mood]
 
 
 def _bag_shapes(mood: str) -> str:
-    """The bag, in pieces that the stylesheet can move on their own: the two side
-    pockets are its arms, the eyes blink and look about, and short reads leave it
-    (happy) or are packed into it (busy). Asleep, it breathes and snores."""
-    eyes = ('<g class="bag__look"><g class="bag__eyes">'
-            '<g class="bag__eye"><circle class="bn" cx="45" cy="86" r="5.400"/>'
-            '<circle class="bw" cx="47" cy="84" r="1.900"/></g>'
-            '<g class="bag__eye bag__eye--r"><circle class="bn" cx="75" cy="86" r="5.400"/>'
-            '<circle class="bw" cx="77" cy="84" r="1.900"/></g></g></g>')
-    face = {
-        "happy": eyes + '<path class="bn bag__mouth" d="M52.500 93.500h15a7.500 7.500 0 0 1-15 0z"/>',
-        "busy": ('<path class="bk" d="M39.500 87q5.500-6 11 0M69.500 87q5.500-6 11 0"/>'
-                 '<path class="bk" d="M54 96q6 3.500 12 0"/>'),
-        "sleepy": ('<path class="bk" d="M39.500 85q5.500 5 11 0M69.500 85q5.500 5 11 0"/>'
-                   '<ellipse class="bn bag__snore" cx="60" cy="97" rx="3" ry="2.600"/>'),
-    }[mood]
+    """The bag, in pieces that the stylesheet can move on their own: the arms wave
+    and pump, the eyes blink and look about, the bacterium swings on its zip, and
+    short reads leave the bag (happy) or are packed into it (busy). Asleep, it
+    breathes and snores."""
     extra = ""
     if mood in ("happy", "busy"):
         extra = "".join(
-            f'<rect class="bag__r bag__r--{c}" x="{x}" y="22" width="{w}" height="5" rx="2.500" '
+            f'<rect class="bag__r bag__r--{c}" x="{x}" y="23" width="{w}" height="5" rx="2.500" '
             f'style="--dx:{dx}px;--rot:{rot}deg;--d:{d}s"/>' for c, x, w, dx, rot, d in _BAG_READS)
     if mood == "sleepy":
         extra = "".join(
             f'<path class="bag__z" d="M{x} {y}h{w}l-{w} {w + 1}h{w}" style="--d:{d}s"/>'
-            for x, y, w, d in ((88, 26, 6, 0.0), (94, 20, 7, 1.7), (99, 13, 8, 3.4)))
+            for x, y, w, d in ((104, 24, 6, 0.0), (111, 17, 7, 1.7), (117, 9, 8, 3.4)))
     return (
-        # the side pockets, behind the body
-        '<rect class="bl bag__arm bag__arm--l" x="10" y="60" width="18" height="38" rx="8"/>'
-        '<rect class="bl bag__arm bag__arm--r" x="92" y="60" width="18" height="38" rx="8"/>'
-        # the handle
-        '<path class="bh bag__handle" d="M46 27c0-17 28-17 28 0"/>'
+        _bag_back(mood, edge=False)
         # what leaves the bag or goes into it, behind the body so it comes out of the top
         + extra +
-        # the body
-        '<rect class="bb" x="21" y="24" width="78" height="92" rx="24"/>'
-        # the flap
-        '<path class="bf" d="M21 54v-6a24 24 0 0 1 24-24h30a24 24 0 0 1 24 24v6c0 8-12 13.500-39 13.500S21 62 21 54z"/>'
-        # the buckle
-        '<rect class="bo" x="53" y="59" width="14" height="13" rx="3.500"/>'
-        # the cheeks
-        '<ellipse class="bc" cx="35" cy="95" rx="4.600" ry="3"/>'
-        '<ellipse class="bc" cx="85" cy="95" rx="4.600" ry="3"/>'
-        + face
+        # the body: its colour, the shade down its right side, the darker base, the light on the dome
+        f'<path class="b-body" d="{_BODY}"/>'
+        '<path class="b-shade" d="M97.500 31.500C107 38 111.500 47.500 111.500 60L113 114c0 7.500-4 12-11 12h-9c8-2.500 11.500-8 11.500-17V62c0-12-2-21.500-7-30.500z"/>'
+        '<path class="b-base" d="M27.050 117.500h85.900c-.6 5.300-4.500 8.500-10.950 8.500H38c-6.450 0-10.350-3.200-10.950-8.500z"/>'
+        '<path class="b-shine" d="M37 52c1.500-9 7.500-15.500 16.500-19"/>'
+        f'<path class="b-ol" d="{_BODY}"/>'
+        '<path class="b-seam" d="M27.600 117.500h84.800"/>'
+        # the zip over the top, with its pull
+        '<path class="b-zip" d="M37.500 79V61c0-16.500 13-26.500 32.500-26.500s32.500 10 32.500 26.500v18"/>'
+        '<path class="b-teeth" d="M37.500 79V61c0-16.500 13-26.500 32.500-26.500s32.500 10 32.500 26.500v18"/>'
+        '<rect class="b-pull" x="99.900" y="76.500" width="5.200" height="8.600" rx="2.200"/>'
+        + _bag_face(mood) +
+        # the front pocket, its zip, and the patch with the loop of the course
+        '<path class="b-pocket" d="M45 87h50a6 6 0 0 1 6 6v11a11 11 0 0 1-11 11H50a11 11 0 0 1-11-11V93a6 6 0 0 1 6-6z"/>'
+        '<path class="b-pocket2" d="M40.600 105.500c1.200 4.800 4.700 8 9.400 8h40c4.700 0 8.200-3.200 9.400-8-2.200 2.600-5.400 4-9.400 4H50c-4 0-7.200-1.400-9.400-4z"/>'
+        '<path class="b-zip" d="M46 93.500h48"/><path class="b-teeth" d="M46 93.500h48"/>'
+        '<rect class="b-patch" x="58.500" y="98.300" width="23" height="12.200" rx="3.200"/>'
+        '<g transform="translate(57.520 91.920) scale(.39)">'
+        '<path class="b-loop b-loop--l" d="M32 32C26.500 20.500 11 21 11 32s15.500 11.500 21 0"/>'
+        '<path class="b-loop b-loop--o" d="M32 32c5.500-11.500 21-11 21 0s-15.500 11.500-21 0"/></g>'
+        # the bacterium that hangs from the zip of the pocket
+        '<g class="bag__charm"><rect class="b-pull" x="45" y="91.200" width="5" height="7.600" rx="2.100"/>'
+        '<path class="b-string" d="M47.500 98.800v3.700"/>'
+        '<g transform="rotate(-14 47.500 107)"><rect class="b-bug" x="44.300" y="102.200" width="6.400" height="10.400" rx="3.200"/>'
+        '<circle class="bn" cx="46.300" cy="106" r=".75"/><circle class="bn" cx="48.700" cy="106" r=".75"/></g></g>'
     )
 
 
 def bag(mood: str = "happy", cls: str = "", label: str | None = None) -> str:
     # the white edge of the sticker: the same pieces, so each moves with its own
-    edge = ('<g class="bag__edge">'
-            '<rect class="bag__arm bag__arm--l" x="10" y="60" width="18" height="38" rx="8"/>'
-            '<rect class="bag__arm bag__arm--r" x="92" y="60" width="18" height="38" rx="8"/>'
-            '<path class="bag__handle" d="M46 27c0-17 28-17 28 0" fill="none"/>'
-            '<rect x="21" y="24" width="78" height="92" rx="24"/></g>')
-    body = ('<ellipse class="bag__shadow" cx="60" cy="122" rx="31" ry="3.200"/>'
+    edge = f'<g class="bag__edge">{_bag_back(mood, edge=True)}<path class="e-fill" d="{_BODY}"/></g>'
+    body = ('<ellipse class="bag__shadow" cx="70" cy="144.800" rx="31" ry="3.300"/>'
             '<g class="bag__all">' + edge + _bag_shapes(mood) + '</g>')
-    return _svg("0 0 120 126", body, f"bag bag--{mood} {cls}".strip(), label)
+    return _svg(_BAG_VIEW, body, f"bag bag--{mood} {cls}".strip(), label)
