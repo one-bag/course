@@ -212,10 +212,3 @@ plan the repository also has to be public for Pages to serve it.
 
 The built site is plain files with relative links, so it can also be copied as
 it is to any web server.
-
-`python3 build.py --artifact` builds `artifact/`, the same site for a viewer that
-shows one folder of files: every page is a file
-at the top, and `index.html` is a frame that holds the pages. That viewer saves a
-file only through its own `downloads` permission, which the frame asks for, and
-it serves no zip, so there the zip of a session is put together in the reader's
-browser. Slide decks are named and not carried.

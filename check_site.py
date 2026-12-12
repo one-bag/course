@@ -22,7 +22,6 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent
-# python3 check_site.py artifact   checks the flat edition, see build.py --artifact
 SITE = ROOT / (sys.argv[1] if len(sys.argv) > 1 else "site")
 EM_DASH = chr(0x2014)
 
@@ -73,8 +72,7 @@ def main() -> int:
     checked = 0
     for f, p in pages.items():
         rel = f.relative_to(SITE.resolve())
-        frame = "data-artifact-frame" in f.read_text(encoding="utf-8")   # holds the pages, has no title
-        if p.h1 != 1 and not frame:
+        if p.h1 != 1:
             problems.append(f"{rel}: {p.h1} h1 headings, expected one")
         for attr, href in p.links:
             target = target_file(f, href)
