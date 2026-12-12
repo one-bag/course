@@ -79,11 +79,12 @@ python3 strains.py ~/Downloads/Presentaciones.zip --check  # say what would chan
 ```
 
 `strains.py` copies into `data/` only the columns listed at its top: what a
-strain is, its host, the year it was isolated, and the accessions of its reads
-and its assembly. A column that is not on those lists does not reach the site.
-The country and the place are not on them, because strains from one place are
-easy to put together. For tuberculosis it also leaves out the lineage of the
-cases and orders the cases by name. It stops if what it is about to
+strain is, its host, and the accessions of its reads and its assembly. A column
+that is not on those lists does not reach the site. The country, the place, the
+year and the study are not on them, because strains from one place, one year or
+one study are easy to put together. An *E. faecium* strain goes by its course id
+alone, Efm01 to Efm24. For tuberculosis the script also leaves out the lineage of
+the cases and orders the cases by name. It stops if what it is about to
 write names a group the room has to find. It needs `openpyxl`; the site builds
 without it.
 

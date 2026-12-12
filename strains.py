@@ -9,9 +9,10 @@ The shared folder holds two workbooks with one row for each strain of the course
 ONE-BAG_tuberculosis_strains.xlsx and ONE-BAG_efaecium_strains.xlsx. They are written
 for the trainers, so they also say what the room has to find out during the week.
 This script copies to data/ only the columns named below, and nothing else: a column
-that is not on these lists never reaches the site. Where a strain was isolated is
-not on them: strains from one place are easy to put together. The workbooks
-themselves stay out of this repository.
+that is not on these lists never reaches the site. Where and when a strain was
+isolated are not on them, nor the study it comes from: strains from one place, one
+year or one study are easy to put together. An E. faecium strain goes by its course
+id alone. The workbooks themselves stay out of this repository.
 
 For each organism it writes a .tsv, which build.py reads to draw the table of the
 page "The data", and an .xlsx with the same rows to download.
@@ -35,15 +36,14 @@ OUT = ROOT / "data"
 # workbook, name in the table of the site.
 TUBERCULOSIS = [("strain", "strain"), ("students", "set"), ("lineage", "lineage"),
                 ("sublineage", "sublineage"), ("host", "host"),
-                ("year", "year"), ("run", "run"), ("layout", "layout")]
-EFAECIUM = [("id", "id"), ("strain", "strain"), ("clade", "clade"), ("ST", "ST"), ("host", "host"),
+                ("run", "run"), ("layout", "layout")]
+EFAECIUM = [("id", "id"), ("clade", "clade"), ("ST", "ST"), ("host", "host"),
             ("isolation_source", "isolation_source"),
-            ("year", "year"), ("run", "run"), ("layout", "layout"), ("platform", "platform"),
+            ("run", "run"), ("layout", "layout"), ("platform", "platform"),
             ("reads", "reads"), ("raw_depth", "raw_depth"),
             ("assembly_accession", "assembly_accession"), ("assembly_contigs", "assembly_contigs"),
-            ("assembly_length_bp", "assembly_length_bp"), ("biosample", "biosample"),
-            ("bioproject", "bioproject"), ("reads_note", "reads_note")]
-WHOLE = {"year", "ST", "reads", "assembly_contigs", "assembly_length_bp"}   # written without decimals
+            ("assembly_length_bp", "assembly_length_bp"), ("reads_note", "reads_note")]
+WHOLE = {"ST", "reads", "assembly_contigs", "assembly_length_bp"}   # written without decimals
 SETS = {"case": "case to investigate", "reference": "reference strain"}
 
 # A last look at what is about to be written: none of these words belongs in a
@@ -62,11 +62,11 @@ READ_ME = {
     ],
     "efaecium": [
         "The Enterococcus faecium sequences of the ONE-BAG 2026 course",
-        "One row for each strain. Every strain has a complete assembly, with its chromosome and its "
-        "plasmids, and Illumina paired-end reads.",
+        "One row for each strain, under its course id. Every strain has a complete assembly, with its "
+        "chromosome and its plasmids, and Illumina paired-end reads.",
         "Clade and ST are the clade and the sequence type of the strain. Raw depth is the bases "
         "deposited over the length of the complete assembly.",
-        "Efm17 (E243): its two runs hold the same reads. Use SRR7211773 only; see the column reads_note.",
+        "Efm17: its two runs hold the same reads. Use SRR7211773 only; see the column reads_note.",
     ],
 }
 

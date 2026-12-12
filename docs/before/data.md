@@ -26,7 +26,7 @@ paired-end reads.
 
 <div class="ob-strains" data-organism="efaecium"></div>
 
-Efm17 (E243) has two runs with the same reads. Use `SRR7211773` only.
+Efm17 has two runs with the same reads. Use `SRR7211773` only.
 
 ## Where the data is
 

@@ -906,7 +906,7 @@ class Builder:
             return "river"
         if not host and not source:
             return "unknown"
-        sys.exit(f"The data: no drawing for {row.get('strain')} (host {host or 'none'}, source {source or 'none'})")
+        sys.exit(f"The data: no drawing for {row.get('strain') or row.get('id')} (host {host or 'none'}, source {source or 'none'})")
 
     @staticmethod
     def counted(kinds: list[str]) -> str:
@@ -936,12 +936,11 @@ class Builder:
             people = [r for r in rows if self.drawn_as(r) == "person"]
             others = sorted((self.drawn_as(r) for r in rows if self.drawn_as(r) != "person"),
                             key=list(OTHERS).index)
-            years = sorted(int(r["year"]) for r in rows if r["year"])
             sources = (("Human health", f"<b>{len(people)}</b> human isolates", "", art.scene_people(len(people))),
                        ("Animals, food and the environment", f"<b>{len(others)}</b> isolates",
                         self.counted(others), art.scene_others(others, barn=False)))
             lab = (art.scene_lab(plasmids=True), f"<b>{len(rows)}</b> complete genomes",
-                   f"each with a chromosome and its plasmids, isolated from {years[0]} to {years[-1]}")
+                   "each with a chromosome and its plasmids")
             asks = (("different", "What makes each strain different?"),
                     ("travels", "Do resistance genes travel between strains?"))
             label, org = "The Enterococcus faecium problem", "<i>Enterococcus faecium</i>"
@@ -970,7 +969,7 @@ class Builder:
         code = lambda text: f"<code>{html.escape(text)}</code>" if text else ""
         small = lambda text: f" <small>{html.escape(text)}</small>" if text else ""
         if name == "tuberculosis":
-            head = ("Strain", "Set", "Lineage", "Host", "Year", "Run", "Reads")
+            head = ("Strain", "Set", "Lineage", "Host", "Run", "Reads")
             layout = {"PE": "paired-end", "SE": "single-end"}
             body, sets = [], {}
             for r in rows:
@@ -981,7 +980,6 @@ class Builder:
                 cells = (f'<th scope="row">{html.escape(r["strain"])}</th>',
                          f'<td><span class="set set--{key}">{key}</span></td>',
                          f"<td>{lineage}</td>", f'<td>{italic(r["host"])}</td>',
-                         f'<td>{html.escape(r["year"])}</td>',
                          f'<td>{code(r["run"])}</td>', f'<td>{layout.get(r["layout"], html.escape(r["layout"]))}</td>')
                 body.append(f'<tr data-set="{key}">' + "".join(cells) + "</tr>")
             picks = ('<div class="strains__sets" role="group" aria-label="Which strains to show">'
@@ -989,22 +987,22 @@ class Builder:
                      f'<button type="button" class="pick pick--case" data-set="case" aria-pressed="false">Cases to investigate <b>{sets.get("case", 0)}</b></button>'
                      f'<button type="button" class="pick pick--reference" data-set="reference" aria-pressed="false">Reference strains <b>{sets.get("reference", 0)}</b></button>'
                      "</div>")
-            what, hint = "The tuberculosis sequences", "Filter by strain, host, year or run"
+            what, hint = "The tuberculosis sequences", "Filter by strain, host or run"
         elif name == "efaecium":
-            head = ("ID", "Strain", "Host", "Source", "Year", "Clade", "ST", "Run", "Platform",
+            head = ("ID", "Host", "Source", "Clade", "ST", "Run", "Platform",
                     "Assembly", "Contigs", "Length")
             body = []
             for r in rows:
                 length = f'{int(r["assembly_length_bp"]) / 1e6:.2f} Mb' if r["assembly_length_bp"] else ""
-                cells = (f'<th scope="row">{html.escape(r["id"])}</th>', f'<td>{html.escape(r["strain"])}</td>',
+                cells = (f'<th scope="row">{html.escape(r["id"])}</th>',
                          f'<td>{italic(r["host"])}</td>', f'<td>{html.escape(r["isolation_source"])}</td>',
-                         f'<td>{html.escape(r["year"])}</td>', f'<td>{html.escape(r["clade"])}</td>',
+                         f'<td>{html.escape(r["clade"])}</td>',
                          f'<td>{html.escape(r["ST"])}</td>', f'<td>{code(r["run"])}</td>',
                          f'<td>{html.escape(r["platform"])}</td>', f'<td>{code(r["assembly_accession"])}</td>',
                          f'<td>{html.escape(r["assembly_contigs"])}</td>', f"<td>{length}</td>")
                 body.append("<tr>" + "".join(cells) + "</tr>")
             picks = ""
-            what, hint = "The Enterococcus faecium sequences", "Filter by strain, host, source or run"
+            what, hint = "The Enterococcus faecium sequences", "Filter by id, host, source or run"
         else:
             sys.exit(f"{page.file}: there is no table of strains for {name}")
         files = "".join(
