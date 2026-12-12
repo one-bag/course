@@ -1,84 +1,51 @@
-# Session template
+# Add your material
 
-Copy the block below into a new page under `docs/programme/`, or into your
-exercise sheet, and fill it in. Every heading exists because somebody once
-turned up without that piece.
+A session has no page to write. It has a folder, and whatever is in the folder is the page of
+the session.
 
-## The template
-
-```markdown
-# Practical N, <what the participant will be able to do>
-
-<span class="ob-when">HH:MM to HH:MM</span>
-Owner <span class="ob-owner">XX</span>, second <span class="ob-owner">YY</span>
-
-## Learning outcomes
-
-By the end of this session a participant can:
-
-1. <verb> <object>, for example "run FastQC on a set of reads and read the report"
-2. ...
-3. ...
-
-Three is a good number. Five is a different session.
-
-## Before you start
-
-- Logged in to the machine, see the joining instructions
-- Data at `~/data/day-N/`
-- Tools: <tool> <version>, <tool> <version>
-
-## Steps
-
-### 1. <what this step achieves>
-
-`​`​`bash
-<the full command, no ellipses>
-`​`​`
-
-Takes about <n> minutes. You should see <what appears>.
-
-**Checkpoint.** <a command whose output can be compared, and what it should say>
-
-### 2. ...
-
-## If it goes wrong
-
-| What you see | What it means | What to do |
-| --- | --- | --- |
-| <the error> | <the cause> | <the fix> |
-
-## Expected output
-
-<the actual file, or a path to it on the machine>
-
-## If you finish early
-
-<one extension that is genuinely optional and does not gate the next session>
+```text
+sessions/T1/ ... sessions/T8/    the eight talks
+sessions/P1/ ... sessions/P8/    the eight practicals
 ```
 
-## Filling it in
+## A talk
 
-**Learning outcomes start with a verb the participant does, not one you do.**
-"Explain why N50 is a poor measure on its own" is an outcome. "Cover assembly
-metrics" is a table of contents.
+Put the slides in the folder of the talk, as PowerPoint, PDF, Keynote or OpenDocument. A file
+with "notes" in its name is offered as notes, and the others as slides.
 
-**The "if it goes wrong" table is written after the dry run,** not before. Before
-the dry run you are guessing; after it you know the three things that actually
-broke.
+The page shows them inside itself: slides one at a time, with the arrow keys, a strip of small
+ones and a full screen, and notes as pages to scroll. Each file is beside its viewer to
+download, and a PowerPoint file also as a PDF. Export the PDF from PowerPoint and put it next
+to the `.pptx` under the same name, and the slides on the site look exactly as in PowerPoint.
+Whoever keeps the site then runs `python3 slides.py`, which draws the pictures the page shows.
 
-**"If you finish early" is not optional.** In a room of twelve there will be
-somebody done in half the time, and an unoccupied fast participant becomes a
-second trainer or a distraction, depending on whether you gave them something.
+## A practical
 
-## The owner badge
+Put the guide in the folder of the practical as Markdown, written as you would write it for
+GitHub, with its pictures beside it.
 
-The badges used on the programme pages are plain HTML, so they work anywhere on
-this site:
+* The first title of the file is not repeated on the page, because the page already carries the
+  title of the session. A "Table of Contents" list is left out too: the site lists the headings
+  beside the page.
+* A block marked `bash` or `sh` is shown as commands, with a Copy button. A block marked `text`
+  is shown as what a command prints.
+* Several Markdown files make a practical in several parts, one page each, in the order of
+  their names. To choose another order, list them as `parts` in `site.toml`.
+* If the guide uses a word for the reader's own folder on the server, say which one as `folder`
+  in `site.toml`. The reader types their folder name once, and every command uses it.
+* The page offers each Markdown file to download as it is, under its own name, and one zip
+  with the Markdown and the pictures it shows.
+* A file that no Markdown file links to is not published.
 
-```html
-Owner <span class="ob-owner">MC</span>
-Owner <span class="ob-owner ob-owner--tbc">TBC</span>
-```
+## Two ways to add it
 
-Grey means somebody owns it. Orange means nobody does yet.
+* **On GitHub.** Open the folder of your session, choose **Add file** and **Upload files**, and
+  commit to a new branch with a pull request.
+* **From the shared Drive folder.** `python3 import_drive.py Presentaciones.zip` copies what
+  every session folder of the Drive holds into `sessions/`.
+
+## A session that has to wait
+
+A session whose material names what an earlier practical asks the room to find out can stay
+closed until its own day. Set `opens` in its entry in `site.toml`. Until that day, its page says
+that the material is coming.

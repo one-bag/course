@@ -1,6 +1,6 @@
 name: Docs
 
-# Build the Material for MkDocs site and hand it to GitHub Pages.
+# Build the course site (build.py) and hand it to GitHub Pages.
 #
 # The build runs on pull requests too, without publishing, so a broken link or a
 # renamed page is caught in review rather than after it lands. Publishing happens
@@ -9,18 +9,38 @@ name: Docs
 # Before the first push to main, set Settings, Pages, Source to GitHub Actions.
 # Without that the deploy step fails. On a free plan the repository also has to
 # be public for Pages to serve it.
+#
+# A session with opens = "..." in site.toml stays closed until that day, and the
+# day is the day of the build. Nothing here runs on a timer, so on the morning a
+# session opens somebody has to build again: Actions, Docs, Run workflow.
 
 on:
   push:
     branches: [main]
     paths:
       - "docs/**"
-      - "mkdocs.yml"
+      - "sessions/**"
+      - "guides/**"
+      - "slides/**"
+      - "theme/**"
+      - "site.toml"
+      - "build.py"
+      - "art.py"
+      - "check_site.py"
+      - "requirements.txt"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
       - "docs/**"
-      - "mkdocs.yml"
+      - "sessions/**"
+      - "guides/**"
+      - "slides/**"
+      - "theme/**"
+      - "site.toml"
+      - "build.py"
+      - "art.py"
+      - "check_site.py"
+      - "requirements.txt"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -44,14 +64,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.x"
+          python-version: "3.12"
       - name: Install build dependencies
-        run: pip install -r docs/requirements.txt
-      # --strict turns a link to a page or a heading that does not exist into a
-      # failure, so a renamed session is caught here rather than by a trainer
+        run: pip install -r requirements.txt
+      # build.py stops on a link to a page that does not exist; check_site.py
+      # then reads the built site and fails on any link or #section that goes
+      # nowhere, so a renamed session is caught here rather than by a trainer
       # following a dead link the week before the course.
-      - name: Build, strictly
-        run: mkdocs build --strict
+      - name: Build
+        run: python3 build.py
+      - name: Check every link
+        run: python3 check_site.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

@@ -32,19 +32,19 @@ is the first thing to settle at the trainers' meeting.
 | 1 | Practical 2 | SNP calling and SNP alignment | **VL** | CS |
 | 2 | Theory 3 | De novo assembly and assembly quality | **FC** | CS |
 | 2 | Practical 3 | Assembly and quality evaluation | **FC** | CS |
-| 2 | Theory 4 | Assembly case studies | **FC** | MC |
-| 2 | Practical 4 | Reading and rescuing assembly output | **FC** | MC |
+| 2 | Theory 4 | Assembly case studies | **FC** | CS |
+| 2 | Practical 4 | Reading and rescuing assembly output | **FC** | CS |
 | 3 | Theory 5 | Core, accessory and pan-genome | **MC** | PR |
-| 3 | Practical 5 | Annotation and pan-genome calculation | **MC** | PR |
-| 3 | Theory 6 | Aligning assemblies | **FC** | PR |
-| 3 | Practical 6 | Outbreak case studies | **FC** | PR |
-| 4 | Theory 7 | MLST, cgMLST, AMR and plasmids | **FC** | CS |
-| 4 | Practical 7 | Typing, AMR and plasmid annotation | **FC** | CS |
+| 3 | Practical 5 | Annotation and pan-genome | **MC** | PR |
+| 3 | Theory 6 | Aligning assemblies | **MC** | PR |
+| 3 | Practical 6 | Alignments | **MC** | PR |
+| 4 | Theory 7 | MLST, cgMLST, AMR and plasmids | **FC** | JS |
+| 4 | Practical 7 | Typing, AMR and plasmid annotation | **FC** | JS |
 | 4 | Theory 8 | Phylogenetic trees | **MC** | PR |
 | 4 | Practical 8 | Tree building and visualisation | **MC** | PR |
 
-Counted by owner, that is four sessions for VL, six for FC, four for MC and none
-for CS or PR. If that is not what everybody expects, this is the table to change
+Counted by owner, that is four sessions for VL, six for FC, six for MC and none
+for CS, JS or PR. If that is not what everybody expects, this is the table to change
 before anybody writes a slide.
 
 ## Everything that is not teaching

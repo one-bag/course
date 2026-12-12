@@ -1,2 +1,0 @@
-# Pinned so the site CI builds and a laptop build produce the same pages.
-mkdocs-material==9.7.7
