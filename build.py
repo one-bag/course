@@ -58,7 +58,8 @@ THEME = ROOT / "theme"
 GUIDES = ROOT / "guides"
 OUT = ROOT / "site"
 SLIDES = ROOT / "slides"
-DATA = ROOT / "data"       # the tables of strains, written by strains.py      # the decks of sessions/, drawn as pictures by slides.py
+DATA = ROOT / "data"       # the tables of strains, written by strains.py
+LIGHT = ROOT / "light"     # lighter copies of the heavy pictures of the guides, written by pictures.py      # the decks of sessions/, drawn as pictures by slides.py
 
 THEME_FILES = ["style.css", "app.js", "favicon.svg", "logo.svg", "logo-full.svg", "logo-full-dark.svg",
                "fonts/fira-sans-400.woff2", "fonts/fira-sans-500.woff2",
@@ -241,6 +242,12 @@ class LinkRewriter(Treeprocessor):
                     b.assets[site_path] = found
                     new = quote(rel(page.url, site_path))
                     if el.tag == "img":
+                        light = b.lighter(found)
+                        if light:   # the page shows the lighter copy; a click opens the picture itself
+                            light_path = light.relative_to(ROOT).as_posix()
+                            b.assets[light_path] = light
+                            el.set("data-full", new)
+                            new = quote(rel(page.url, light_path))
                         size = image_size(found)
                         if size:
                             el.set("width", str(size[0]))
@@ -293,6 +300,7 @@ OTHERS = {"cow": ("1 cow", "{n} cattle"), "sheep": ("1 sheep", "{n} sheep"),
           "river": ("1 from river water", "{n} from river water"),
           "unknown": ("1 with no record", "{n} with no record")}
 BARE_IMG = re.compile(r'(<a\b[^>]*>\s*)?(<img\b[^>]*\bsrc="([^"]+)"[^>]*>)')
+FULL = re.compile(r'\bdata-full="([^"]+)"')     # a picture shown as a lighter copy: where the picture itself is
 
 
 class Builder:
@@ -311,6 +319,7 @@ class Builder:
         self.assets: dict[str, Path] = {}       # site path -> the file to copy there
         self.generated: dict[str, bytes] = {}   # site path -> a file made here, such as a zip
         self.downloads: set[str] = set()        # the site paths offered as files to keep
+        self._light: dict | None = None         # light/pictures.json, read once
         self.linked: list[Path] = []            # what the Markdown being read shows or links to
         self.by_source: dict[Path, Page] = {}   # a Markdown file -> the page built from it
         self.current: Page | None = None
@@ -410,7 +419,8 @@ class Builder:
             body = re.sub(r"<code>([^<]*)</code>", lambda m: "<code>" + m.group(1).replace("``", "") + "</code>", body)
         # a picture on its own opens larger on a click
         body = BARE_IMG.sub(lambda m: m.group(0) if m.group(1) else
-                            f'<a class="shot__open" href="{m.group(3)}">{m.group(2)}</a>', body)
+                            f'<a class="shot__open" href="{FULL.search(m.group(2)).group(1) if FULL.search(m.group(2)) else m.group(3)}">'
+                            f'{m.group(2)}</a>', body)
         return title, body
 
     def toc_of_markdown(self) -> list:
@@ -556,6 +566,22 @@ class Builder:
             nav = f'<nav class="parts" aria-label="The parts of this practical">{tabs}</nav>'
         page.body = (nav + f'<h2 class="part-title" id="part">{page.part_title}</h2>'
                      + page.material + self.folder_box(page) + page.body)
+
+    def lighter(self, picture: Path) -> Path | None:
+        """The lighter copy pictures.py made of a heavy picture, if it is still
+        the copy of this very file."""
+        if self._light is None:
+            index = LIGHT / "pictures.json"
+            self._light = json.loads(index.read_text(encoding="utf-8")) if index.is_file() else {}
+        was = self._light.get(picture.relative_to(ROOT).as_posix()) if ROOT in picture.parents else None
+        if not was or not was.get("light"):
+            return None
+        copy = ROOT / was["light"]
+        if not copy.is_file() or hashlib.md5(picture.read_bytes()).hexdigest() != was["md5"]:
+            self.notes.append(f"{picture.relative_to(ROOT).as_posix()} has changed since its lighter copy "
+                              "was made. Run python3 pictures.py")
+            return None
+        return copy
 
     # -- the original files of a session, to keep ---------------------------------
 

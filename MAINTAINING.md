@@ -46,6 +46,19 @@ and Pillow, and only whoever runs it needs them: `slides/` is kept in the
 repository, so the site builds without them. When a file has changed since its
 pictures were drawn, `build.py` says so.
 
+A heavy picture in a guide is shown as a lighter copy. `pictures.py` writes a
+WebP copy of every picture under `sessions/` of 150 kB or more into `light/`,
+with the same number of pixels, and the page shows that copy. A click on the
+picture opens the original, and the zip of the session carries the original.
+
+```bash
+python3 pictures.py          # after a guide with pictures is added or changed
+python3 pictures.py --check  # say what is missing or old, change nothing
+```
+
+`pictures.py` needs Pillow, and `light/` is kept in the repository, so the site
+builds without it.
+
 On GitHub, open the folder of your session, choose **Add file** and **Upload
 files**, and commit to a new branch with a pull request. The site rebuilds
 itself when the pull request lands. [sessions/README.md](sessions/README.md)
@@ -101,6 +114,8 @@ strains.py         writes the two tables of strains the room may see, into data/
 data/              those tables, as text and as Excel
 slides.py          draws the slides and the notes of sessions/ as pictures, into slides/
 slides/            those pictures, kept so that the site builds without PowerPoint
+pictures.py        makes a lighter copy of the heavy pictures of the guides, into light/
+light/             those copies
 sync_guides.py     brings the guides of practicals 5, 6 and 8 in from the practicals folder
 check_site.py      every link and every #section in site/ must exist
 theme/             the stylesheet, the script and the typefaces, with their licences
