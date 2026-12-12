@@ -31,11 +31,12 @@ not need to download this repository to follow the course.
 ## The programme
 
 Every day has two talks and two practicals. Each practical uses what the talk
-before it explains.
+before it explains. The first day opens with a short welcome.
 
 | Day | Starts | Session | Title |
 |---|---|---|---|
-| **Mon 14** | 09:30 | Theory 1 | [Understanding raw reads and QC](https://one-bag.github.io/course/day-1/theory-1/) |
+| **Mon 14** | 09:25 | Welcome | [The opening of the course](https://one-bag.github.io/course/day-1/welcome/) |
+|  | 09:30 | Theory 1 | [Understanding raw reads and QC](https://one-bag.github.io/course/day-1/theory-1/) |
 |  | 11:15 | Practical 1 | [Raw read QC and read processing](https://one-bag.github.io/course/day-1/practical-1/) |
 |  | 14:00 | Theory 2 | [Core-genome and reference-based SNPs](https://one-bag.github.io/course/day-1/theory-2/) |
 |  | 15:45 | Practical 2 | [SNP calling and SNP alignment](https://one-bag.github.io/course/day-1/practical-2/) |

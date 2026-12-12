@@ -1,6 +1,7 @@
 # Day 1: Reads, quality control and SNPs
 
-Monday 14 December 2026. Teaching runs 09:30 to 17:30.
+Monday 14 December 2026. Teaching runs 09:30 to 17:30. The course opens at 09:25 with
+[the welcome](welcome.md).
 
 The day you take raw reads off a sequencer and end up with a SNP alignment you can defend.
 

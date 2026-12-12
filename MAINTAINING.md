@@ -46,6 +46,19 @@ and Pillow, and only whoever runs it needs them: `slides/` is kept in the
 repository, so the site builds without them. When a file has changed since its
 pictures were drawn, `build.py` says so.
 
+A deck that is not the material of a session, such as the opening of the course,
+is drawn with `--extra`. Its file stays out of the repository: only the pictures
+of its slides are kept, and the slides named after `--leave-out` are not drawn.
+
+```bash
+python3 slides.py --extra welcome Intro.pptx --pdf Intro.pdf --leave-out 8 11
+```
+
+A page of `docs/` shows such a deck with
+`<div class="ob-deck" data-deck="welcome/Intro"></div>`, where `welcome/Intro` is
+its folder under `slides/`. The page says how many of the slides it shows and
+offers nothing to download.
+
 A heavy picture in a guide is shown as a lighter copy. `pictures.py` writes a
 WebP copy of every picture under `sessions/` of 150 kB or more into `light/`,
 with the same number of pixels, and the page shows that copy. A click on the
