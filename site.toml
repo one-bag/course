@@ -291,6 +291,7 @@ start = true
 pages = [
   { file = "before/laptop.md", nav = "What to bring", icon = "laptop", blurb = "A laptop with a terminal and a browser. Nothing to install." },
   { file = "before/machine.md", nav = "The course server", icon = "server", blurb = "How to log in, where your folder is, and how tmux keeps your work alive." },
+  { file = "before/data.md", nav = "The data", icon = "data", blurb = "The two problems of the week and every sequence you will analyse." },
 ]
 
 [[section]]
@@ -370,7 +371,6 @@ pages = [
 # section above to publish that page again.
 [archive]
 pages = [
-  "before/data.md",          # drawn and counted from the guides of practicals 5, 6 and 8: back when they are
   "trainers/owners.md",
   "trainers/milestones.md",
   "trainers/checklist.md",

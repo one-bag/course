@@ -57,6 +57,7 @@
   --chip-theory:#0155b7; --chip-practical:#5c8c0e; --chip-plain:#003575;
   --code-bg:#00224c; --code-ink:#e9f1f9; --code-cmt:#8ecbf7; --code-out:#b9c8d8; --code-line:#00224c;
   --art-navy:#003575; --bag-ink:#00224c;
+  --pic-ink:#00224c; --pic-paper:#ffffff; --pic-box:#0b2a4f; --pic-scr:#123c68;
   --float:0 12px 40px rgba(8,32,58,.14);
   --r:4px;
   --top:60px;
@@ -74,6 +75,7 @@
   --chip-theory:#0d8fe3; --chip-practical:#5c8c0e;
   --code-bg:#040c16; --code-line:rgba(140,185,235,.18);
   --art-navy:#a9cdf0;
+  --pic-ink:#dbe9f7; --pic-paper:#0e2134; --pic-box:#1b3a5c; --pic-scr:#0a1a2c;
   --float:0 12px 40px rgba(0,0,0,.5);
 }
 
@@ -205,6 +207,105 @@ kbd{font:500 .72rem var(--mono);padding:1px 6px;border-radius:6px;border:1px sol
 @keyframes bag-breathe{0%,100%{transform:rotate(-3deg) scale(1,1)}50%{transform:rotate(-3deg) scale(1.02,.975)}}
 @keyframes bag-snore{0%,100%{transform:scale(.8)}50%{transform:scale(1.4)}}
 @keyframes bag-z{0%{opacity:0;transform:translate(0,4px) scale(.5)}18%{opacity:1}70%{opacity:.9}100%{opacity:0;transform:translate(11px,-22px) scale(1.25)}}
+
+/* ------------------------------------------------------ the problems --- */
+/* The two problems of the week, on the page "The data": three steps side by
+   side, drawn with one outline weight, and the words as text beside them. In
+   the dark theme the outline turns light and what was white takes the page. */
+.pic{display:block;width:100%;height:auto;overflow:visible}
+.pic *{stroke-linecap:round;stroke-linejoin:round}
+.pic .o{stroke:var(--pic-ink);stroke-width:2}
+.pic .t{stroke-width:1.5}
+.pic .ln{fill:none}
+.pic .fp{fill:var(--pic-paper)} .pic .fn{fill:var(--pic-ink)}
+.pic .fo{fill:#fd9411} .pic .fo2{fill:#ffc878} .pic .fod{fill:#e06e06}
+.pic .fs{fill:#39b0f5} .pic .fs2{fill:#bfe6fd} .pic .fb{fill:#0155b7}
+.pic .fl{fill:#94c428} .pic .fl2{fill:#cfe89a}
+.pic .gr{fill:none;stroke:var(--line-2);stroke-width:2}
+.pic .rf{stroke-width:3.4}
+.pic .lg{stroke-width:2.8}
+.pic .st{fill:none;stroke:var(--pic-ink);stroke-width:3}
+.pic .dash{stroke-dasharray:3.5 4.5}
+.pic .w{fill:none;stroke-width:3} .pic .w1{stroke:#0d8fe3} .pic .w2{stroke:#39b0f5}
+.pic .fbox{fill:var(--pic-box)} .pic .fscr{fill:var(--pic-scr)}
+.pic .r{fill:none;stroke-width:3.4} .pic .r-s{stroke:#39b0f5} .pic .r-l{stroke:#94c428} .pic .r-o{stroke:#fd9411}
+.pic .slot{fill:none;stroke:#7f9ab8;stroke-width:2}
+.pic .g{fill:none;stroke-width:3.2} .pic .g1{stroke:#0d8fe3} .pic .g2{stroke:#fd9411}
+.pic .ghost{stroke-dasharray:2.5 3}
+.pic .tick{stroke:#fff;stroke-width:2.4}
+.pic .v{stroke:none;fill-opacity:.34} .pic .v-s{fill:#39b0f5} .pic .v-l{fill:#94c428} .pic .v-o{fill:#fd9411}
+
+.prose:has(>.problem){max-width:1040px}
+.prose:has(>.problem)>:not(.problem):not(.strains){max-width:780px}
+/* Step 1 runs across the top, with its two sources side by side; steps 2 and 3
+   sit under it. A small arrow on each border says which way to read. */
+.problem{--oc:var(--orange);--on:#20130a;position:relative;container-type:inline-size;margin:3.4em 0 2.4em;border:1px solid var(--line);border-top:3px solid var(--oc);border-radius:0 0 var(--r) var(--r)}
+.problem--efaecium{--oc:var(--lime);--on:#14240a}
+.problem .problem__org{position:absolute;left:-1px;bottom:100%;display:flex;align-items:center;gap:8px;margin:0 0 3px;padding:5px 14px 4px 10px;background:var(--oc);color:var(--on);border-radius:var(--r) var(--r) 0 0;font:700 .8rem/1.2 var(--sans)}
+.problem .problem__org .pic{width:40px;flex:none}
+.problem .problem__org .pic .o{stroke:#20130a}
+.problem__steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.problem__step{position:relative;min-width:0;padding:18px 22px 22px}
+.problem__step--from{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+.problem__step--from .problem__k{grid-column:1/-1}
+.problem__step--lab,.problem__step--ask{border-top:1px solid var(--line)}
+.problem__step--ask{border-left:1px solid var(--line)}
+.problem__step--lab::before,.problem__step--ask::before{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:var(--bg);border:1px solid var(--line-2)}
+.problem__step--lab::after,.problem__step--ask::after{content:"";position:absolute;width:8px;height:8px;border-top:2px solid var(--ink);border-right:2px solid var(--ink)}
+.problem__step--lab::before{left:100%;top:0;margin:-13px 0 0 -13px;z-index:1}
+.problem__step--lab::after{left:100%;top:0;margin:-7px 0 0 -4px;transform:rotate(135deg);z-index:1}
+.problem__step--ask::before{left:0;top:50%;margin:-13px 0 0 -13px}
+.problem__step--ask::after{left:0;top:50%;margin:-4px 0 0 -6px;transform:rotate(45deg)}
+.problem .problem__k{display:flex;align-items:center;gap:9px;margin:0 0 14px;font:600 .68rem/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-2)}
+.problem .problem__k b{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:var(--oc);color:var(--on);font-size:.74rem;letter-spacing:0}
+.problem .here{margin-left:auto;padding:3px 9px 2px;border-radius:var(--r);background:var(--ink);color:var(--bg);letter-spacing:.07em;white-space:nowrap}
+.problem .source{min-width:0;padding:10px 16px 14px;background:var(--bg-2);border-radius:var(--r)}
+.problem .source__where{margin:0 0 8px;font:600 .8rem/1.3 var(--sans);color:var(--ink-2)}
+.problem .source__n{margin:10px 0 0;font:700 1rem/1.25 var(--serif);color:var(--ink)}
+.problem .source__n b{font-size:1.55rem;margin-right:.14em}
+.problem .source__what{margin:2px 0 0;font-size:.86rem;line-height:1.4;color:var(--ink-2)}
+.problem__step--lab .pic{max-width:330px;margin:8px 0 18px}
+.problem .problem__big{margin:0;font:700 1.12rem/1.25 var(--serif);color:var(--ink)}
+.problem .problem__big b{font-size:1.9rem;margin-right:.14em}
+.problem .problem__and{margin:6px 0 0;font-size:.95rem;line-height:1.45;color:var(--ink-2)}
+.problem .problem__and b{color:var(--ink)}
+.problem .ask{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:center;padding:12px 0}
+.problem .ask+.ask{border-top:1px solid var(--line)}
+.problem .ask p{margin:0;font:700 1.08rem/1.3 var(--serif);color:var(--ink)}
+@container (max-width:560px){
+  .problem__steps,.problem__step--from{grid-template-columns:minmax(0,1fr)}
+  .problem__step--from{gap:12px 0}
+  .problem__step--ask{border-left:0}
+  .problem__step--lab::before,.problem__step--ask::before{left:50%;top:0;margin:-13px 0 0 -13px}
+  .problem__step--lab::after,.problem__step--ask::after{left:50%;top:0;margin:-7px 0 0 -4px;transform:rotate(135deg)}
+}
+
+/* the strains of an organism: one row each, a filter, and the files to keep */
+.strains{margin:1.3em 0 2.2em}
+.strains__bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 12px}
+.strains__sets{display:flex;flex-wrap:wrap;gap:6px}
+.pick{padding:8px 13px 7px;border:1px solid var(--line-2);border-radius:var(--r);background:none;font:600 .8rem/1.2 var(--sans);color:var(--ink);cursor:pointer}
+.pick:hover{border-color:var(--ink)}
+.pick b{margin-left:.4em;font:500 .78rem var(--mono);color:var(--ink-2)}
+.pick.is-on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pick.is-on b{color:inherit}
+.strains__find{display:flex;align-items:center;gap:8px;flex:1 1 240px;max-width:400px;margin-left:auto;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r);color:var(--ink-2)}
+.strains__find:focus-within{border-color:var(--link);outline:2px solid var(--link);outline-offset:1px}
+.strains__find input{flex:1;min-width:0;border:0;background:none;padding:8px 0;font:inherit;font-size:.9rem;color:var(--ink);outline:none}
+.strains .strains__wrap{margin:0;max-height:min(72vh,660px);overflow:auto;border:1px solid var(--line);border-radius:var(--r)}
+.strains__table{font-size:.88rem;border-collapse:separate;border-spacing:0}
+.strains__table th,.strains__table td{padding:8px 13px;white-space:nowrap;text-align:left;vertical-align:baseline;border-bottom:1px solid var(--line)}
+.strains__table thead th{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:2px solid var(--ink)}
+.strains__table tbody th{position:sticky;left:0;z-index:1;background:var(--bg);font:600 .84rem var(--mono);letter-spacing:0;text-transform:none;color:var(--ink);border-right:1px solid var(--line)}
+.strains__table thead th:first-child{left:0;z-index:3;border-right:1px solid var(--line)}
+.strains__table tbody tr:last-child>*{border-bottom:0}
+.strains__table tbody tr:hover>*{background:var(--bg-2)}
+.strains__table code{padding:0;background:none;font-size:.84rem}
+.strains__table small{color:var(--ink-2);font-size:.86em}
+.strains__table .na{color:var(--ink-2);font-style:italic}
+.strains__table .set{display:inline-block;padding:2px 9px 1px 8px;border-left:3px solid var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);font-size:.8rem}
+.set--case{--c:var(--orange)} .set--reference{--c:var(--sky)}
+.strains .strains__count{margin:8px 0 14px;font:500 .74rem/1.4 var(--mono);letter-spacing:.04em;color:var(--ink-2)}
 
 /* ----------------------------------------------------------- top bar --- */
 /* the three colours of the loop, as one thin line across the top of every page */
