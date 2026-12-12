@@ -227,7 +227,9 @@ To see it on any other day, add `?now=2026-12-16T11:40` to the address.
 ## Publishing
 
 `.github/workflows/docs.yml` builds and checks the site on every pull request and
-publishes it from `main`. Before the first push to `main`, set **Settings**,
+publishes it from `main`. `main` is protected: a change reaches it through a
+pull request, and the pull request can be merged once its check **Build the
+site** has passed. This holds for the administrators of the repository too. Before the first push to `main`, set **Settings**,
 **Pages**, **Source** to **GitHub Actions**, or the deploy step fails. On a free
 plan the repository also has to be public for Pages to serve it.
 
