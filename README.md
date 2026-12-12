@@ -66,6 +66,30 @@ every session folder, and lists what it leaves behind. A folder with no session
 code in its name, and the files at the top of the Drive folder, are never
 copied: read them first and add them by hand if they are for the room.
 
+## The strains of the course
+
+The top of the Drive folder holds two workbooks with one row for each strain,
+`ONE-BAG_tuberculosis_strains.xlsx` and `ONE-BAG_efaecium_strains.xlsx`. They
+are written for the trainers and also say what the room has to find out during
+the week, so they never go into this repository as they are.
+
+```bash
+python3 strains.py ~/Downloads/Presentaciones.zip          # after a workbook changes
+python3 strains.py ~/Downloads/Presentaciones.zip --check  # say what would change, and change nothing
+```
+
+`strains.py` copies into `data/` only the columns listed at its top: what a
+strain is, its host, the year it was isolated, and the accessions of its reads
+and its assembly. A column that is not on those lists does not reach the site.
+The country and the place are not on them, because strains from one place are
+easy to put together. For tuberculosis it also leaves out the lineage of the
+cases and orders the cases by name. It stops if what it is about to
+write names a group the room has to find. It needs `openpyxl`; the site builds
+without it.
+
+The page "The data" draws each problem and lists the strains from those files:
+the numbers in the drawings are counted from the table under them.
+
 ## What is here
 
 ```
@@ -76,6 +100,8 @@ docs/              the pages written for the site: home, start here, reference, 
 build.py           everything above to HTML, into site/
 art.py             every drawing on the site, as SVG written by hand
 import_drive.py    brings the shared Drive folder into sessions/
+strains.py         writes the two tables of strains the room may see, into data/
+data/              those tables, as text and as Excel
 slides.py          draws the slides and the notes of sessions/ as pictures, into slides/
 slides/            those pictures, kept so that the site builds without PowerPoint
 sync_guides.py     brings the guides of practicals 5, 6 and 8 in from the practicals folder
@@ -128,9 +154,8 @@ keep a session out of sight until its day, commit its folder on that day.
 
 **Switched off for now.** The site shows only what the shared Drive folder
 holds, and these three guides are not in it yet, so practicals 5, 6 and 8 wait
-for their material like any other session, `guides/` is left out of the
-repository by `.gitignore`, and the page on the data, which was drawn and
-counted from these guides, is in `[archive]` in `site.toml`. A guide that
+for their material like any other session, and `guides/` is left out of the
+repository by `.gitignore`. A guide that
 arrives in the Drive folder comes in with `import_drive.py` like the others. To
 show a guide from `guides/` instead, take the `#` off `guide = "p5"` in its
 session in `site.toml`, and take `guides/` out of `.gitignore`.
