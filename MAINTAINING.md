@@ -125,8 +125,10 @@ is a pattern on the session and the file name, such as `P6/*`.
 * `hold`: stays out of the repository. The repository is public, so a file in
   it can be read on GitHub before its session, whatever `opens` says. Use it for
   a file that must not be read before its day, such as a guide that names what
-  an earlier practical asks the room to find out. On 13 December the trainers
-  chose to publish every practical at once, answers included, so it is empty.
+  an earlier practical asks the room to find out, or one with personal data. On
+  13 December the trainers chose to publish every practical at once, answers
+  included; only the PowerPoint file of P2 stays out, because it names the
+  students in full (the PDF in `sessions/P2/` gives their first names only).
   `import_drive.py` lists what it holds back, and `build.py` stops if a held file
   is in `sessions/`. To let a file in, take its line out of `hold`, and run
   `import_drive.py` again.
@@ -136,7 +138,7 @@ is a pattern on the session and the file name, such as `P6/*`.
 
 ```toml
 [drive]
-hold = []          # or, say, ["P8/*"] to keep practical 8 out
+hold = ["P2/*.pptx"]   # or, say, ["P8/*"] to keep practical 8 out
 keep = ["P2/*"]
 ```
 

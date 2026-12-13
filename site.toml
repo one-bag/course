@@ -35,8 +35,12 @@ footer = "ONE-BAG 2026, funded by the European One Health Association. Hosted at
 #   difference can be read by hand.
 [drive]
 # On 13 December the trainers chose to publish every practical at once, with
-# the guides that print the answers, so nothing is held back.
-hold = []
+# the guides that print the answers. Only the PowerPoint file of P2 stays out:
+# in the shared folder it names the students in full, and the PDF here gives
+# their first names only.
+hold = [
+  "P2/*.pptx",
+]
 keep = [
   "P2/*",             # Víctor corrected the three parts on GitHub on 12 December
 ]
