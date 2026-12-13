@@ -16,5 +16,23 @@
   "light": "light/P3/images/Captura de pantalla 2026-12-07 a las 9.41.42.png.webp",
   "light_bytes": 205140,
   "md5": "f70ca0e9515becd3e8c757915d10e6f3"
+ },
+ "sessions/P4/images/Garcia_Gonzalez_2026_Fig2B.png": {
+  "bytes": 291359,
+  "light": "light/P4/images/Garcia_Gonzalez_2026_Fig2B.png.webp",
+  "light_bytes": 40824,
+  "md5": "567d6d017d2cec7b3e9f9cf3df27ba44"
+ },
+ "sessions/P4/images/VREN1631_Flye_Bandage.png": {
+  "bytes": 654679,
+  "light": "light/P4/images/VREN1631_Flye_Bandage.png.webp",
+  "light_bytes": 24160,
+  "md5": "c986afb43fb53f187326e7f2fe8978e6"
+ },
+ "sessions/P4/images/VREN1631_Shovill_Bandage.png": {
+  "bytes": 1634905,
+  "light": "light/P4/images/VREN1631_Shovill_Bandage.png.webp",
+  "light_bytes": 205140,
+  "md5": "f70ca0e9515becd3e8c757915d10e6f3"
  }
 }

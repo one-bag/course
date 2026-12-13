@@ -240,6 +240,7 @@ start = "15:45"
 end = "17:30"
 title = "Reading and rescuing assembly output"
 trainers = ["FC", "CS"]
+folder = "casebe"
 
 [[session]]
 id = "T5"
