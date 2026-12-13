@@ -519,6 +519,7 @@ body:not(.has-rail) .prose{margin-inline:auto;width:100%}
 .rail__steps a.is-done .rail__sn{color:var(--lime-ink);min-width:3.2em}
 .rail__steps a.is-done .rail__sn::before{content:"\2713\00a0"}
 .rail__steps a[aria-current]{color:var(--ink);font-weight:600;border-left-color:var(--orange)}
+.rail__step.is-done>span::before{content:"\2713\00a0";color:var(--lime-ink);font-weight:600}
 @media (max-width:1020px){
   html{scroll-padding-top:calc(var(--top) + 72px)}
   .has-rail .layout{grid-template-columns:minmax(0,1fr);gap:0;padding-top:0}
@@ -758,6 +759,8 @@ html.has-wide{overflow:hidden}
 @media (max-width:520px){.ex-head{grid-template-columns:auto minmax(0,1fr)}.ex-min{grid-column:2;justify-self:start}.ex-t{font-size:1.3rem}}
 .step-title{display:flex;gap:10px;align-items:baseline;margin:2.2em 0 .55em;font:600 1.12rem/1.3 var(--sans)}
 .step-num{flex:none;font:500 .95rem var(--mono);color:var(--orange-ink)}
+.step-md{display:flex;gap:12px;align-items:baseline}
+.step-md__t{min-width:0}
 .step-tick{flex:none;align-self:center;margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:3px 11px 3px 6px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--bg);color:var(--ink-2);font:500 .76rem var(--sans);cursor:pointer;white-space:nowrap}
 .step-tick .ic{width:16px;height:16px;padding:2px;border-radius:50%;border:1.5px solid var(--line-2);stroke:transparent;stroke-width:3}
 .step-tick:hover{border-color:var(--ink-2);color:var(--ink)}

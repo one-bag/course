@@ -81,6 +81,8 @@ CONTENTS_HEADING = re.compile(r"^#{2,3}\s+(table of contents|contents)\s*$", re.
 LIST_LINE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 # a block of commands, to copy and run; a block of what comes out is language-text
 COMMANDS = re.compile(r'<div class="language-(?!text")[\w-]+ highlight">.*?</pre></div>', re.S)
+# a heading of a Markdown page, with the anchor the toc extension gave it
+MD_HEADING = re.compile(r'<h([23]) id="([^"]+)">(.*?)</h\1>', re.S)
 # the name of a file or a run that a reader can put in place of the example (site.toml "inputs")
 INPUT_NAME = re.compile(r"[A-Za-z0-9._-]+")
 
@@ -116,6 +118,7 @@ class Page:
     rail: list = field(default_factory=list)    # the parts of a guide, for its side list
     search: list = field(default_factory=list)  # (anchor, heading, text) for the search
     folder_token: str = ""       # the word its commands use for the reader's folder
+    steps: list = field(default_factory=list)   # the headings of a trainer's guide a reader can tick
 
 
 def url_of(file: str) -> str:
@@ -573,6 +576,8 @@ class Builder:
                 p.toc = self.toc_of_markdown()
                 p.title = base_title + (f", part {p.part or 1}" if extra else "")
                 p.search = self.search_of(plain(p.part_title), body)
+                if p.kind == "practical":
+                    body, p.steps = self.mark_steps(body)
                 bodies.append(body)
             linked = sorted(set(self.linked))
             for p, body in zip(everyone, bodies):
@@ -583,6 +588,27 @@ class Builder:
         else:
             page.body = self.waiting(page)
         return extra
+
+    @staticmethod
+    def mark_steps(body: str) -> tuple[str, list]:
+        """The steps of a practical written by a trainer: each part of it, under
+        an h2 or an h3, with commands to run. As in the guides of P5, P6 and P8,
+        the reader can tick each one as done, and the side list counts them."""
+        heads = list(MD_HEADING.finditer(body))
+        out, at, steps = [], 0, []
+        for k, m in enumerate(heads):
+            end = heads[k + 1].start() if k + 1 < len(heads) else len(body)
+            if not COMMANDS.search(body, m.end(), end):
+                continue
+            level, hid, inner = m.groups()
+            name = plain(re.sub(r'<a class="headerlink".*?</a>', "", inner))
+            out.append(body[at:m.start()])
+            out.append(f'<h{level} id="{hid}" class="step-md" data-step="{html.escape(name)}">'
+                       f'<span class="step-md__t">{inner}</span></h{level}>')
+            at = m.end()
+            steps.append(hid)
+        out.append(body[at:])
+        return "".join(out), steps
 
     @staticmethod
     def original_name(source: Path, folder: Path) -> str:
@@ -1515,13 +1541,17 @@ class Builder:
         elif len(page.toc) >= 3:
             def label(h):   # the heading as it is written, so a species name keeps its italics
                 return re.sub(r"<a .*?</a>", "", h.get("html") or html.escape(html.unescape(h["name"])))
+            def step(h):    # a step the reader can tick gets a tick here too once it is done
+                return ' class="rail__step"' if h["id"] in page.steps else ""
             items = []
             for h in page.toc:
-                kids = "".join(f'<li><a href="#{c["id"]}"><span>{label(c)}</span></a></li>'
+                kids = "".join(f'<li><a href="#{c["id"]}"{step(c)}><span>{label(c)}</span></a></li>'
                                for c in h["children"])
                 sub = f'<ol class="rail__steps">{kids}</ol>' if kids else ""
-                items.append(f'<li class="rail__i"><a href="#{h["id"]}"><span>{label(h)}</span></a>{sub}</li>')
-            title, progress = "On this page", ""
+                items.append(f'<li class="rail__i"><a href="#{h["id"]}"{step(h)}><span>{label(h)}</span></a>{sub}</li>')
+            title = "On this page"
+            progress = ('<div class="rail__progress" hidden><span class="rail__bar"><i></i></span>'
+                        '<span class="rail__count"></span></div>') if page.steps else ""
         else:
             return ""
         return (f'<aside class="rail" id="rail" aria-label="{title}">'
