@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import fnmatch
 import hashlib
 import html
 import io
@@ -68,7 +69,9 @@ THEME_FILES = ["style.css", "app.js", "favicon.svg", "logo.svg", "logo-full.svg"
 
 DECKS = {".pptx": "PowerPoint", ".ppt": "PowerPoint", ".pdf": "PDF", ".key": "Keynote",
          ".odp": "OpenDocument"}
-FILE_KINDS = {".md": "Markdown", ".html": "HTML", ".zip": "ZIP", ".xlsx": "Excel", ".tsv": "TSV", **DECKS}
+# a guide made as one web page by its trainers: opened as it is, never drawn
+PAGES = {".html": "HTML"}
+FILE_KINDS = {".md": "Markdown", ".zip": "ZIP", ".xlsx": "Excel", ".tsv": "TSV", **DECKS, **PAGES}
 MINUTES = {"theory": 75, "practical": 105}
 KIND = {"T": "theory", "P": "practical"}
 # what a page written by a trainer must not carry: it would run in the reader's browser
@@ -320,6 +323,7 @@ class Builder:
         self.days = [s for s in cfg["section"] if s.get("day")]
         self.errors: list[str] = []
         self.notes: list[str] = []      # things to tell whoever builds, that do not stop the build
+        self.hold: list[str] = cfg.get("drive", {}).get("hold", [])   # what stays out of sessions/
         self.inputs_seen: set = set()   # (session, name) of every input of site.toml that has its box
         self.assets: dict[str, Path] = {}       # site path -> the file to copy there
         self.generated: dict[str, bytes] = {}   # site path -> a file made here, such as a zip
@@ -483,6 +487,12 @@ class Builder:
         if not folder.is_dir():
             return [], []
         files = [f for f in folder.rglob("*") if f.is_file() and not f.name.startswith(".")]
+        for f in files:
+            name = f"{s['id']}/{f.relative_to(folder).as_posix()}"
+            stop = (f"sessions/{name} is held back by hold in site.toml ([drive]): "
+                    "take it out of sessions/, or its line out of hold")
+            if any(fnmatch.fnmatchcase(name, p) for p in self.hold) and stop not in self.errors:
+                self.errors.append(stop)
         # a README.md at the top of the folder is a note for the trainers, not a page
         mds = sorted((f for f in files if f.suffix.lower() == ".md"
                       and not (f.parent == folder and f.name.lower() == "readme.md")),
@@ -494,8 +504,10 @@ class Builder:
                     self.errors.append(f"site.toml: session {s['id']}: parts names "
                                        f"{w.relative_to(folder)}, which is not there")
             mds = [w for w in wanted if w.is_file()] + [f for f in mds if f not in wanted]
-        decks = sorted((f for f in files if f.suffix.lower() in DECKS),
-                       key=lambda f: (f.suffix.lower() == ".pdf", natural(f.name)))
+        # a guide comes first, then the slides and the notes; a PDF after a file of its own kind
+        decks = sorted((f for f in files if f.suffix.lower() in DECKS or f.suffix.lower() in PAGES),
+                       key=lambda f: ("guide" not in f.stem.lower(), f.suffix.lower() == ".pdf",
+                                      natural(f.name)))
         return mds, decks
 
     def is_open(self, s: dict) -> bool:
@@ -520,7 +532,8 @@ class Builder:
         mds, decks = self.session_files(s)
         extra: list[Page] = []
         if decks:
-            page.state = "Notes" if all("note" in d.stem.lower() for d in decks) else "Slides"
+            page.state = ("Guide" if page.kind == "practical" and any("guide" in d.stem.lower() for d in decks)
+                          else "Notes" if all("note" in d.stem.lower() for d in decks) else "Slides")
         if mds:
             page.state = "Guide" if page.kind == "practical" else page.state or "Notes"
             # one page per Markdown file: the first is the page of the session
@@ -599,9 +612,10 @@ class Builder:
 
     def original(self, page: Page, site_path: str, label: str, name: str,
                  source: Path | None = None, data: bytes | None = None,
-                 entries: list[tuple[str, Path]] | None = None) -> str:
+                 entries: list[tuple[str, Path]] | None = None, opens: bool = False) -> str:
         """One file as its author made it, offered to download under its own name.
-        With entries it is a zip of those files, built here."""
+        With entries it is a zip of those files, built here. With opens it is a
+        page to read in the browser, opened in a tab of its own."""
         if source is not None:
             self.assets[site_path] = source
             size = source.stat().st_size
@@ -612,8 +626,9 @@ class Builder:
         self.downloads.add(site_path)
         kind = FILE_KINDS.get(Path(name).suffix.lower(), Path(name).suffix.lstrip(".").upper())
         url = quote(rel(page.url, site_path))
-        how = f'href="{url}" download="{html.escape(name)}"'
-        return (f'<a class="dl" {how}>{art.icon("download")}'
+        how = (f'href="{url}" target="_blank" rel="noopener"' if opens
+               else f'href="{url}" download="{html.escape(name)}"')
+        return (f'<a class="dl" {how}>{art.icon("external" if opens else "download")}'
                 f'<span><b>{label}</b><small>{html.escape(name)} &middot; {kind}, {human_size(size)}</small></span></a>')
 
     @staticmethod
@@ -711,14 +726,31 @@ class Builder:
         code = page.session["id"]
         folder = SESSIONS / code
         items, views, used = [], [], {}
+        # a PDF with the name of a PowerPoint file beside it is that file, exported: offered with it
+        made = {d.stem for d in decks if d.suffix.lower() in DECKS and d.suffix.lower() != ".pdf"}
+        exported = {d.stem: d for d in decks if d.suffix.lower() == ".pdf" and d.stem in made}
         for f in decks:
-            what = "Notes" if "note" in f.stem.lower() else "Slides"
+            if f.suffix.lower() in PAGES:
+                items.append(self.original(page, f.relative_to(ROOT).as_posix(),
+                                           "Guide, as one page" if "guide" in f.stem.lower() else "Page",
+                                           f.name, source=f, opens=True))
+                continue
+            if f in exported.values():
+                continue
+            what = ("Notes" if "note" in f.stem.lower() else
+                    "Guide" if "guide" in f.stem.lower() else "Slides")
             kind = DECKS[f.suffix.lower()]
             shown = f.suffix.lower() == ".pdf"   # a browser shows a PDF in the page, not a PowerPoint file
             got = self.drawn(f) if page.part == 0 else None
+            beside = exported.get(f.stem)
 
             def offer(label: str) -> list[str]:
-                return [self.original(page, f.relative_to(ROOT).as_posix(), label, f.name, source=f)]
+                out = [self.original(page, f.relative_to(ROOT).as_posix(), label, f.name, source=f)]
+                if beside:
+                    out.append(self.original(page, beside.relative_to(ROOT).as_posix(),
+                                             f"PDF, {human_size(beside.stat().st_size)}", beside.name,
+                                             source=beside))
+                return out
 
             if not got:
                 items += offer(what)
@@ -729,7 +761,7 @@ class Builder:
                 continue
             d, info = got
             mine = offer(f"{kind}, {human_size(f.stat().st_size)}")
-            if info.get("pdf"):
+            if info.get("pdf") and not beside:
                 made = d / info["pdf"]
                 mine.append(self.original(page, f"{d.relative_to(ROOT).as_posix()}/{info['pdf']}",
                                           f"PDF, {human_size(made.stat().st_size)}", info["pdf"], source=made))

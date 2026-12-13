@@ -10,6 +10,10 @@ Reads every page under site/ and fails if:
   * an em-dash has crept into the pages, the theme or the Markdown that this
     repository writes itself (a trainer's own text under sessions/ is left as it is).
 
+A web page that a trainer made, copied as it is under site/sessions/ (such as
+P5_guide.html), is one of their files to open, not a page of this site, and is
+not read.
+
 Links to other websites are not fetched: that would make the check depend on
 the network, and a slow site is not a broken course.
 """
@@ -64,9 +68,12 @@ def main() -> int:
         print(f"{SITE.name}/ is missing: run python3 build.py first")
         return 1
     pages: dict[Path, Page] = {}
+    theirs = SITE / "sessions"   # a trainer's own web page, offered as a file
     for f in sorted(SITE.rglob("*.html")):
         if f.name == "404.html":
             continue  # its links are rebased at run time, see build.py
+        if theirs in f.parents:
+            continue
         p = Page()
         p.feed(f.read_text(encoding="utf-8"))
         pages[f.resolve()] = p
@@ -104,7 +111,7 @@ def main() -> int:
                ROOT / "site.toml", ROOT / "build.py", ROOT / "art.py", ROOT / "sync_guides.py",
                ROOT / "import_drive.py", ROOT / "README.md", ROOT / "MAINTAINING.md",
                ROOT / "strains.py", ROOT / "pictures.py", ROOT / "card.py", ROOT / "sessions" / "README.md",
-               *(f for f in SITE.rglob("*.html") if f not in authored)]
+               *(f for f in SITE.rglob("*.html") if f not in authored and theirs not in f.parents)]
     for f in sources:
         if not f.is_file() or f.suffix in {".woff2", ".svg", ".png"}:
             continue

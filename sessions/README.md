@@ -52,6 +52,18 @@ sessions/P3/images/GA1.png
   with the Markdown and the pictures it shows.
 * Files that no Markdown file links to are not published.
 
+A guide made another way works too. A guide as one web page (`.html`) is opened
+as it is, in a tab of its own. A guide as a PDF is shown as pages to scroll, and
+slides that go with the practical are shown as for a talk. A file with "guide"
+in its name comes first.
+
+```
+sessions/P5/P5_guide.html
+sessions/P5/P5_guide_room.pdf
+sessions/P5/ONE-BAG_P5_step_by_step_v7.pptx
+sessions/P5/ONE-BAG_P5_step_by_step_v7.pdf
+```
+
 ## Two ways to add your material
 
 * On GitHub: open the folder of your session, **Add file**, **Upload files**,
@@ -62,4 +74,7 @@ sessions/P3/images/GA1.png
 Then build the site, see MAINTAINING.md at the top of the repository.
 
 A session whose material names what an earlier practical asks the room to find
-out can stay closed until its own day: `opens` in `site.toml`.
+out can stay closed until its own day: `opens` in `site.toml`. That closes its
+page, not its files: this repository is public, and a file committed here can be
+read on GitHub at once. Such files stay in the Drive folder until their day:
+`hold` in `site.toml` (see MAINTAINING.md).

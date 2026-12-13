@@ -16,7 +16,8 @@ script draws every slide and every page once, as a picture, into
     slides/<ID>/<name of the file>/001.webp, 002.webp, ...
                                    thumbs.webp   every slide, small, in one picture
                                    deck.json     what it was made from
-                                   <name>.pdf    the slides as a PDF, to download
+                                   <name>.pdf    the slides as a PDF, to download, unless
+                                                 the PDF is already next to the file
 
 and build.py shows them in the page: slides one at a time, with the keys and a
 strip of small ones, and notes as pages to scroll. The pictures are kept in the
@@ -201,7 +202,8 @@ def render(deck: Path, given: Path | None, out: Path | None = None, leave_out: f
                 sheet.paste(t, ((i % THUMB_COLUMNS) * tw, (i // THUMB_COLUMNS) * th))
             sheet.save(out / "thumbs.webp", "WEBP", quality=72, method=6)
             info.update(columns=THUMB_COLUMNS, rows=rows, titles=titles)
-        if deck.suffix.lower() != ".pdf" and not extra:
+        # the PDF of a PowerPoint file is offered beside it; one that sits in sessions/ already is not copied
+        if deck.suffix.lower() != ".pdf" and not extra and pdf != deck.with_suffix(".pdf"):
             shutil.copyfile(pdf, out / (slug(deck.stem) + ".pdf"))
             info["pdf"] = slug(deck.stem) + ".pdf"
         info["text"] = texts

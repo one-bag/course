@@ -44,7 +44,14 @@ A PDF is drawn as it is. A PowerPoint file is drawn from the PDF given with
 which may place a line of text a little differently. `slides.py` needs Poppler
 and Pillow, and only whoever runs it needs them: `slides/` is kept in the
 repository, so the site builds without them. When a file has changed since its
-pictures were drawn, `build.py` says so.
+pictures were drawn, `build.py` says so. A PDF with the same name as a
+PowerPoint file next to it is that file, exported: the page offers it beside the
+PowerPoint file and does not draw it twice.
+
+A guide that its trainers made as one web page, such as `P5_guide.html`, is
+offered as it is: the page of the session opens it in a tab of its own. A file
+with "guide" in its name comes first, and a guide in PDF is shown as pages to
+scroll.
 
 A deck that is not the material of a session, such as the opening of the course,
 is drawn with `--extra`. Its file stays out of the repository: only the pictures
@@ -103,6 +110,26 @@ It copies the Markdown, the pictures the Markdown shows and the slide decks of
 every session folder, and lists what it leaves behind. A folder with no session
 code in its name, and the files at the top of the Drive folder, are never
 copied: read them first and add them by hand if they are for the room.
+
+Two lists in `site.toml`, under `[drive]`, say what it does not take. Each line
+is a pattern on the session and the file name, such as `P6/*`.
+
+* `hold`: stays out of the repository. The repository is public, so a file in
+  it can be read on GitHub before its session, whatever `opens` says. The guides
+  with the answers printed stay out, and so does a practical that names what an
+  earlier practical asks the room to find out, until that practical is over.
+  `import_drive.py` lists what it holds back, and `build.py` stops if a held file
+  is in `sessions/`. To let a file in, take its line out of `hold`, and run
+  `import_drive.py` again.
+* `keep`: the copy in `sessions/` wins, because a trainer corrected it on GitHub
+  after it came from the Drive folder. When the Drive folder has a different
+  version, `import_drive.py` says so, and the two are compared by hand.
+
+```toml
+[drive]
+hold = ["*with_answers*", "P6/*", "P8/*"]
+keep = ["P2/*"]
+```
 
 ## The strains of the course
 
@@ -195,10 +222,11 @@ keep a session out of sight until its day, commit its folder on that day.
 ## The guides of practicals 5, 6 and 8
 
 **Switched off for now.** The site shows only what the shared Drive folder
-holds, and these three guides are not in it yet, so practicals 5, 6 and 8 wait
-for their material like any other session, and `guides/` is left out of the
-repository by `.gitignore`. A guide that
-arrives in the Drive folder comes in with `import_drive.py` like the others. To
+holds, and `guides/` is left out of the repository by `.gitignore`. The Drive
+folder now holds the three guides as a PDF for the room and as one web page,
+with the slides of each practical step by step, and they come in with
+`import_drive.py` like the others: practical 5 from 13 December, practicals 6
+and 8 when they leave `hold` (see above). To
 show a guide from `guides/` instead, take the `#` off `guide = "p5"` in its
 session in `site.toml`, and take `guides/` out of `.gitignore`.
 
