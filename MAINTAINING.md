@@ -22,6 +22,11 @@ The blocks keep the names of the programme: Theory 1 to Theory 8, Practical 1
 to Practical 8, with the titles the programme gives them. The title a trainer
 gave a guide, and the names of its files, are shown on its page too.
 
+In a practical written in Markdown, every part of the guide under a `##` or a
+`###` heading with commands to run is a step: the reader can mark it as done,
+and the list beside the page ticks it and counts how many are done. A part with
+only text, or only what a command prints (a block marked `text`), is not a step.
+
 Every page of a session offers its **original files** to download as they were
 made: the slides and the notes, each Markdown file under its own name, and one
 zip with the Markdown and the pictures it shows. A guide that comes from

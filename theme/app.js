@@ -248,7 +248,8 @@
 
   // ------------------------------------------- the side list of a page ---
   var rail = $("#rail");
-  var steps = $$(".prose .step-title[id]");
+  // the steps of a guide, and in a practical written by a trainer each part with commands to run
+  var steps = $$(".prose .step-title[id], .prose .step-md[id]");
   var doneKey = "ob-steps:" + pageKey, done = {};
   try { (JSON.parse(store(doneKey) || "[]") || []).forEach(function (id) { done[id] = true; }); } catch (e) { done = {}; }
 
@@ -262,7 +263,7 @@
       $(".rail__count", box).textContent = n + " of " + steps.length + " steps done";
     }
     if (mini) mini.textContent = n ? n + "/" + steps.length : "";
-    $$(".rail__steps a").forEach(function (a) { a.classList.toggle("is-done", !!done[a.getAttribute("href").slice(1)]); });
+    $$(".rail__steps a, .rail__step").forEach(function (a) { a.classList.toggle("is-done", !!done[a.getAttribute("href").slice(1)]); });
     var card = $(".done-card");
     if (card) card.hidden = n < steps.length;
   }
@@ -272,7 +273,8 @@
     function paint() {
       b.setAttribute("aria-pressed", done[h.id] ? "true" : "false");
       b.innerHTML = icon("check") + '<span class="step-tick__t">' + (done[h.id] ? "Done" : "Mark as done") + "</span>";
-      b.setAttribute("aria-label", (done[h.id] ? "Done: " : "Mark as done: ") + "step " + h.id.replace("step-", "").replace("-", "."));
+      b.setAttribute("aria-label", (done[h.id] ? "Done: " : "Mark as done: ") +
+        (h.dataset.step || "step " + h.id.replace("step-", "").replace("-", ".")));
     }
     b.addEventListener("click", function () {
       if (done[h.id]) delete done[h.id]; else done[h.id] = true;
