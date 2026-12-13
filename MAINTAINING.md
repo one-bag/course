@@ -72,6 +72,22 @@ python3 pictures.py --check  # say what is missing or old, change nothing
 `pictures.py` needs Pillow, and `light/` is kept in the repository, so the site
 builds without it.
 
+A guide works through an example: a run such as `ERR2704678`, or a file such as
+`VREN1631_Flye.fasta`. Each reader works with their own. In `site.toml`, the
+`inputs` of a practical list those examples, each with a label. The page of the
+practical gives each one a box, under the box of the folder. The box starts with
+the example, and the name typed there takes its place in every command of the
+page. The **Default** button beside it puts the example back. The text and the
+outputs shown keep the example. An example that no
+command uses gets no box, and `build.py` says so.
+
+```toml
+inputs = [
+  { name = "ERR1557082", label = "Illumina run" },
+  { name = "VREN1631_Flye.fasta", label = "Hybrid assembly (FASTA)" },
+]
+```
+
 On GitHub, open the folder of your session, choose **Add file** and **Upload
 files**, and commit to a new branch with a pull request. The site rebuilds
 itself when the pull request lands. [sessions/README.md](sessions/README.md)

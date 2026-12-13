@@ -131,6 +131,10 @@ tools = ["RAxML-NG", "IQ-TREE", "iTOL", "Microreact"]
 #           by another name shows that name too, on its page.
 # folder:   the word a guide uses for the reader's own folder on the server.
 #           The site puts the name the reader types in its place, in every command.
+# inputs:   the example files of a guide that the reader swaps for their own: a run,
+#           or a file name. Each gets a box that starts with the example; whatever is
+#           typed there takes its place in every command of the page (not in the text,
+#           and not in the outputs shown). name is the example as the commands write it.
 # parts:    the Markdown files of a practical with several, in the order to read them.
 #           Without it they go by name.
 # guide:    the practical is built from guides/<guide>/guide.md, see sync_guides.py.
@@ -155,6 +159,12 @@ end = "13:00"
 title = "Raw read QC and read processing"
 trainers = ["VL", "CS"]
 folder = "casebe"
+inputs = [
+  { name = "ERR2704678", label = "Paired-end run" },
+  { name = "ERR464723", label = "Single-end run" },
+  { name = "VREN1631_merged", label = "Nanopore file, without .fastq.gz" },
+  { name = "ERR1557082", label = "*E. faecium* run" },
+]
 
 [[session]]
 id = "T2"
@@ -172,6 +182,7 @@ end = "17:30"
 title = "SNP calling and SNP alignment"
 trainers = ["VL", "CS"]
 folder = "your-folder"
+inputs = [{ name = "ERR2704678", label = "Your sample" }]
 
 [[session]]
 id = "T3"
@@ -189,6 +200,10 @@ end = "13:00"
 title = "Assembly and quality evaluation"
 trainers = ["FC", "CS"]
 folder = "casebe"
+inputs = [
+  { name = "ERR1557082", label = "Illumina run" },
+  { name = "VREN1631_Flye.fasta", label = "Hybrid assembly (FASTA)" },
+]
 
 [[session]]
 id = "T4"

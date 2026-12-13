@@ -729,7 +729,21 @@ html.has-wide{overflow:hidden}
 .me input[aria-invalid="true"]{border-color:var(--orange);outline-color:var(--orange)}
 .me-note{grid-column:1;margin:0;font-size:.88rem;line-height:1.4;color:var(--ink-2)}
 @media (max-width:600px){.me{grid-template-columns:1fr}.me input{grid-column:1;grid-row:auto;margin-top:6px}}
-.folder.mine{background:rgba(148,196,40,.3);border-radius:4px;box-shadow:0 0 0 2px rgba(148,196,40,.3)}
+.folder.mine,.sample.mine{background:rgba(148,196,40,.3);border-radius:4px;box-shadow:0 0 0 2px rgba(148,196,40,.3)}
+/* your files: the example names of the commands, one box each, under the box of the folder */
+.me + .me{margin-top:-30px;border-top:0}
+.me--files{align-items:start;grid-template-rows:auto 1fr}
+.me__t{margin:0;font:700 1.14rem var(--serif);color:var(--brand)}
+.me__fields{grid-column:2;grid-row:1/3;display:grid;gap:4px}
+.me__fields label{font:600 .84rem var(--sans);color:var(--ink-2)}
+.me__fields label:not(:first-child){margin-top:8px}
+.me--files .me__fields input{grid-column:auto;grid-row:auto;min-width:0;margin-top:0}
+.me__row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+.me__reset{padding:0 12px;border-radius:var(--r);border:1.5px solid var(--line-2);background:var(--bg);color:var(--brand);font:600 .84rem var(--sans);cursor:pointer}
+.me__reset:hover:not(:disabled){border-color:var(--brand)}
+.me__reset:focus-visible{outline:3px solid var(--sky);outline-offset:1px}
+.me__reset:disabled{color:var(--ink-2);opacity:.55;cursor:default}
+@media (max-width:600px){.me__fields{grid-column:1;grid-row:auto;margin-top:8px}}
 .banner{margin:0 0 26px;padding:2px 0 2px 18px;border-left:3px solid var(--orange);font-size:.95rem;color:var(--ink-2)}
 .banner p{margin:.3em 0}
 .gsec{margin-top:60px}

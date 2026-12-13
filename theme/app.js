@@ -165,6 +165,87 @@
     field.parentNode.hidden = false;
   })();
 
+  // ------------------------------------------------------- your files ---
+  // The example a guide works with (a run, a file name) becomes, in every
+  // command of the page, the name typed in its box. The text around and the
+  // outputs shown keep the example. Each box starts with the example, and its
+  // Default button, or an empty box, goes back to it. The name is kept in this
+  // browser for the session, so every part of a practical opens with it.
+  (function () {
+    var fields = $$(".me--files input[data-token]");
+    if (!fields.length) return;
+    var NAME = /^[A-Za-z0-9._-]+$/;
+    var note = $("#input-note"), NOTE = note ? note.innerHTML : "";
+    var BAD = "Only letters, digits, dots, - and _. The commands keep the last name that worked.";
+    var codes = $$(".prose .highlight").filter(function (b) {
+      return !b.classList.contains("language-text");
+    }).map(function (b) { return $("code", b); }).filter(Boolean);
+    var bad = {}, shown = "";
+    function say() {
+      var any = Object.keys(bad).some(function (k) { return bad[k]; });
+      if (!note || shown === (any ? "bad" : "ok")) return;
+      shown = any ? "bad" : "ok";
+      if (any) note.textContent = BAD; else note.innerHTML = NOTE;
+    }
+    fields.forEach(function (field) {
+      var token = field.dataset.token, key = "onebag-input:" + field.dataset.key, marks = [];
+      codes.forEach(function (code) {
+        var walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT, null), nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          if (node.parentNode.closest(".folder, .sample")) return;
+          var parts = node.nodeValue.split(token);
+          if (parts.length < 2) return;
+          var frag = document.createDocumentFragment();
+          parts.forEach(function (part, i) {
+            if (i) {
+              var span = document.createElement("span");
+              span.className = "sample"; span.textContent = token;
+              frag.appendChild(span); marks.push(span);
+            }
+            if (part) frag.appendChild(document.createTextNode(part));
+          });
+          node.parentNode.replaceChild(frag, node);
+        });
+      });
+      function apply(name) {
+        var mine = !!name && name !== token;
+        marks.forEach(function (span) { span.textContent = mine ? name : token; span.classList.toggle("mine", mine); });
+      }
+      var reset = $('.me__reset[data-for="' + field.id + '"]');
+      function ready() { if (reset) reset.disabled = field.value.trim() === token; }
+      var saved = store(key) || "";
+      if (!NAME.test(saved)) saved = "";
+      field.value = saved || token;
+      apply(saved);
+      ready();
+      field.addEventListener("focus", function () { field.select(); });
+      field.addEventListener("input", function () {
+        var name = field.value.trim();
+        bad[key] = !!name && !NAME.test(name);
+        if (bad[key]) field.setAttribute("aria-invalid", "true"); else field.removeAttribute("aria-invalid");
+        say();
+        ready();
+        if (bad[key]) return;
+        apply(name);
+        store(key, name && name !== token ? name : null);
+      });
+      field.addEventListener("blur", function () {
+        if (!field.value.trim()) { field.value = token; ready(); }
+      });
+      if (reset) reset.addEventListener("click", function () {
+        field.value = token;
+        bad[key] = false;
+        field.removeAttribute("aria-invalid");
+        say();
+        apply("");
+        store(key, null);
+        ready();
+        field.focus();
+      });
+    });
+  })();
+
   // ------------------------------------------- the side list of a page ---
   var rail = $("#rail");
   var steps = $$(".prose .step-title[id]");

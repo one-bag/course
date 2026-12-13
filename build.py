@@ -75,6 +75,10 @@ KIND = {"T": "theory", "P": "practical"}
 UNSAFE = re.compile(r"<\s*(script|iframe|object|embed|style)\b|\son[a-z]+\s*=|javascript:", re.I)
 CONTENTS_HEADING = re.compile(r"^#{2,3}\s+(table of contents|contents)\s*$", re.I)
 LIST_LINE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
+# a block of commands, to copy and run; a block of what comes out is language-text
+COMMANDS = re.compile(r'<div class="language-(?!text")[\w-]+ highlight">.*?</pre></div>', re.S)
+# the name of a file or a run that a reader can put in place of the example (site.toml "inputs")
+INPUT_NAME = re.compile(r"[A-Za-z0-9._-]+")
 
 
 # ------------------------------------------------------------------ model --
@@ -316,6 +320,7 @@ class Builder:
         self.days = [s for s in cfg["section"] if s.get("day")]
         self.errors: list[str] = []
         self.notes: list[str] = []      # things to tell whoever builds, that do not stop the build
+        self.inputs_seen: set = set()   # (session, name) of every input of site.toml that has its box
         self.assets: dict[str, Path] = {}       # site path -> the file to copy there
         self.generated: dict[str, bytes] = {}   # site path -> a file made here, such as a zip
         self.downloads: set[str] = set()        # the site paths offered as files to keep
@@ -356,6 +361,10 @@ class Builder:
                 for who in s["trainers"]:
                     if who not in self.trainers:
                         sys.exit(f"site.toml: session {s['id']}: {who} is not a trainer")
+                for item in s.get("inputs", []):
+                    if not INPUT_NAME.fullmatch(item.get("name", "")) or not item.get("label"):
+                        sys.exit(f"site.toml: session {s['id']}: an input needs a name of letters, "
+                                 f"digits, '.', '-' and '_', and a label: {item!r}")
                 off = cfg["site"]["utc_offset"]
                 pages.append(Page(
                     file="", nav=s["title"], section=section, kind=kind,
@@ -568,7 +577,7 @@ class Builder:
                 for k, p in enumerate(page.parts, 1))
             nav = f'<nav class="parts" aria-label="The parts of this practical">{tabs}</nav>'
         page.body = (nav + f'<h2 class="part-title" id="part">{page.part_title}</h2>'
-                     + page.material + self.folder_box(page) + page.body)
+                     + page.material + self.folder_box(page) + self.inputs_box(page) + page.body)
 
     def lighter(self, picture: Path) -> Path | None:
         """The lighter copy pictures.py made of a heavy picture, if it is still
@@ -771,6 +780,39 @@ class Builder:
                 'aria-describedby="folder-note">'
                 '<p class="me-note" id="folder-note" aria-live="polite">'
                 f'The commands on this page say <code>{html.escape(token)}</code> where your own folder goes.</p></div>')
+
+    def inputs_box(self, page: Page) -> str:
+        """The boxes where a reader types the name of the file they work with, one
+        for each example name of site.toml ("inputs") that the commands of the page
+        use. Each box starts with the example; the commands follow what is typed."""
+        wanted = page.session.get("inputs", []) if page.session else []
+        if not wanted:
+            return ""
+        commands = " ".join(plain(m.group(0)) for m in COMMANDS.finditer(page.body))
+        rows = []
+        for item in wanted:
+            name = item["name"]
+            if name not in commands:
+                continue
+            self.inputs_seen.add((page.session["id"], name))
+            k = len(rows) + 1
+            label = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", html.escape(item["label"]))
+            rows.append(f'<label for="input-{k}">{label}</label><div class="me__row">'
+                        f'<input id="input-{k}" type="text" value="{html.escape(name)}" '
+                        f'placeholder="{html.escape(name)}" maxlength="80" '
+                        f'data-token="{html.escape(name)}" data-key="{html.escape(page.session["id"])}:{html.escape(name)}" '
+                        'autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" '
+                        'aria-describedby="input-note">'
+                        f'<button class="me__reset" type="button" data-for="input-{k}" disabled '
+                        f'aria-label="Default: go back to {html.escape(name)}">Default</button></div>')
+        if not rows:
+            return ""
+        what = "file" if len(rows) == 1 else "files"
+        return (f'<div class="me me--files"><p class="me__t">Your {what}</p>'
+                '<p class="me-note" id="input-note" aria-live="polite">The commands use the trainers\' example. '
+                'Type the name from your row and every command on this page uses it. '
+                '<strong>Default</strong> puts the example back.</p>'
+                f'<div class="me__fields">{"".join(rows)}</div></div>')
 
     def waiting(self, page: Page) -> str:
         """A session with nothing to show yet."""
@@ -1564,6 +1606,12 @@ class Builder:
                             ("with nothing yet", lambda p: p.open and not p.state)):
             ids = [p.session["id"] for p in sessions if test(p)]
             print(f"  {label}: {', '.join(ids) or 'none'}")
+        for p in sessions:
+            if p.open and p.state == "Guide":
+                for item in p.session.get("inputs", []):
+                    if (p.session["id"], item["name"]) not in self.inputs_seen:
+                        self.notes.append(f"session {p.session['id']}: no command uses the input "
+                                          f"{item['name']} of site.toml, so it has no box")
         for note in dict.fromkeys(self.notes):
             print(f"  note: {note}")
 
