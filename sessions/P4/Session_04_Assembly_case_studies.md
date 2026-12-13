@@ -245,7 +245,7 @@ conda deactivate
 
 Now, run AMRFinderPlus for the genomes of another two *E. faecium* strains with multiple copies of acquired ARGs, and investigate how well such genes can be recovered from Illumina and hybrid assemblies.
 
-- Strain K70-1a, isolated from a the faeces of cattle (*Bos taurus*) in Switzerland, see [original publication](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2023.1150070/full). Illumina run accession: SRR23190411. Hybrid assembly accession: GCF_028335585.1.
+- Strain K70-1a, isolated from the faeces of cattle (*Bos taurus*) in Switzerland, see [original publication](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2023.1150070/full). Illumina run accession: SRR23190411. Hybrid assembly accession: GCF_028335585.1.
 
 ```bash
 amrfinder -n ./shared/data/p3/prepared_assemblies/GCF_028335585.1.fasta \
