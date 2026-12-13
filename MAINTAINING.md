@@ -139,7 +139,7 @@ is a pattern on the session and the file name, such as `P6/*`.
 ```toml
 [drive]
 hold = ["P2/*.pptx"]   # or, say, ["P8/*"] to keep practical 8 out
-keep = ["P2/*"]
+keep = ["P2/*", "P4/*"]
 ```
 
 ## The strains of the course

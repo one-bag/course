@@ -43,6 +43,7 @@ hold = [
 ]
 keep = [
   "P2/*",             # Víctor corrected the three parts on GitHub on 12 December
+  "P4/*",             # the commands of case study 2 put in code blocks on 13 December
 ]
 
 # The people who teach. Their initials appear on every session; the colour is

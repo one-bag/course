@@ -247,20 +247,27 @@ Now, run AMRFinderPlus for the genomes of another two *E. faecium* strains with 
 
 - Strain K70-1a, isolated from a the faeces of cattle (*Bos taurus*) in Switzerland, see [original publication](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2023.1150070/full). Illumina run accession: SRR23190411. Hybrid assembly accession: GCF_028335585.1.
 
+```bash
 amrfinder -n ./shared/data/p3/prepared_assemblies/GCF_028335585.1.fasta \
   --threads 2 -O Enterococcus_faecium -o ./results/K70-1a.hybrid_assembly.amrfinder.tsv
+```
 
+```bash
 amrfinder -n ./shared/data/p3/shovill_backups/SRR23190411/contigs.fa \
   --threads 2 -O Enterococcus_faecium -o ./results/K70-1a.illumina_assembly.amrfinder.tsv
+```
 
 - Strain F88, isolated from a flowing surface water in Switzerland, see [original publication](https://journals.asm.org/doi/10.1128/aac.01083-21). Illumina run accession: SRR14507753. Hybrid assembly accession: GCF_019175425.1.
 
+```bash
 amrfinder -n ./shared/data/p3/prepared_assemblies/GCF_019175425.1.fasta \
   --threads 2 -O Enterococcus_faecium -o ./results/F88.hybrid_assembly.amrfinder.tsv
+```
 
-
+```bash
 amrfinder -n ./shared/data/p3/shovill_backups/SRR14507753/contigs.fa \
   --threads 2 -O Enterococcus_faecium -o ./results/F88.illumina_assembly.amrfinder.tsv
+```
 
 ## Case study 3: AMRFinderPlus on the Illumina and hybrid assemblies of your assigned enterococcus strain (Optional) <a name="#case-study-3"></a>
 
