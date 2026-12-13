@@ -26,6 +26,7 @@ built site and checks every link and every #anchor in it.
 from __future__ import annotations
 
 import argparse
+import base64
 import csv
 import datetime as dt
 import fnmatch
@@ -144,9 +145,9 @@ def natural(text: str) -> list:
     return [int(t) if t.isdigit() else t.lower() for t in re.split(r"(\d+)", text)]
 
 
-def image_size(path: Path) -> tuple[int, int] | None:
+def image_size(path: Path | bytes) -> tuple[int, int] | None:
     """Width and height of a PNG or a JPEG, read from its header."""
-    data = path.read_bytes()
+    data = path if isinstance(path, bytes) else path.read_bytes()
     if data[:8] == b"\x89PNG\r\n\x1a\n":
         return struct.unpack(">II", data[16:24])
     if data[:2] == b"\xff\xd8":
@@ -531,6 +532,21 @@ class Builder:
         folder = SESSIONS / s["id"]
         mds, decks = self.session_files(s)
         extra: list[Page] = []
+        made_page = [d for d in decks if d.suffix.lower() in PAGES and "guide" in d.stem.lower()
+                     and "answer" not in d.stem.lower()]
+        if page.kind == "practical" and len(made_page) == 1 and not mds:
+            # a guide made as one web page: its text is the page, its PDFs and slides follow it
+            page.body = self.html_guide_body(page, made_page[0])
+            block, views = self.material(page, [], decks, [], apart=True)
+            for view in views:
+                m = re.search(r'<h2 id="([^"]+)">(.*?)</h2>', view)
+                page.rail.append({"id": m.group(1), "kind": "plain", "number": None,
+                                  "title": m.group(2), "min": "", "steps": []})
+            own = (f'<h2 class="part-title" id="part">{page.part_title}</h2>' if page.part_title else "")
+            page.body = (own + block + self.folder_box(page) + self.inputs_box(page) + page.body
+                         + "".join(views))
+            page.state = "Guide"
+            return []
         if decks:
             page.state = ("Guide" if page.kind == "practical" and any("guide" in d.stem.lower() for d in decks)
                           else "Notes" if all("note" in d.stem.lower() for d in decks) else "Slides")
@@ -718,11 +734,14 @@ class Builder:
                     f'</section>')
         return view, found
 
-    def material(self, page: Page, mds: list[Path], decks: list[Path], linked: list[Path]) -> str:
+    def material(self, page: Page, mds: list[Path], decks: list[Path], linked: list[Path],
+                 apart: bool = False) -> str | tuple[str, list[str]]:
         """What the trainers put in the folder of a session, as they made it:
         the slides and the notes, each Markdown file, and one zip with the
         Markdown and the pictures it shows. The slides and the notes are also
-        shown in the page, from the pictures slides.py drew of them."""
+        shown in the page, from the pictures slides.py drew of them. With apart,
+        the list of files and the views come back apart, for a page whose guide
+        is its own text: there the guide in PDF is the guide as printed."""
         code = page.session["id"]
         folder = SESSIONS / code
         items, views, used = [], [], {}
@@ -739,7 +758,7 @@ class Builder:
                 continue
             what = ("Notes" if "note" in f.stem.lower() else
                     "Guide with the answers" if "guide" in f.stem.lower() and "answer" in f.stem.lower() else
-                    "Guide" if "guide" in f.stem.lower() else "Slides")
+                    ("Guide, as printed" if apart else "Guide") if "guide" in f.stem.lower() else "Slides")
             kind = DECKS[f.suffix.lower()]
             shown = f.suffix.lower() == ".pdf"   # a browser shows a PDF in the page, not a PowerPoint file
             got = self.drawn(f) if page.part == 0 else None
@@ -786,7 +805,7 @@ class Builder:
                                        entries=entries))
         files = f'<div class="dls">{"".join(items)}</div>' if items else ""
         block = f'<div class="material"><p class="material__t">Original files</p>{files}</div>' if files else ""
-        return block + "".join(views)
+        return (block, views) if apart else block + "".join(views)
 
     def guide_material(self, page: Page) -> str:
         """The guide of practicals 5, 6 and 8 as it was made: the page its own
@@ -959,6 +978,88 @@ class Builder:
             out.append(f'<section id="{sid}" class="gsec gsec--{kind}" aria-labelledby="{sid}-h">{h2}{inner}</section>')
             steps = [(n, G.species_em(html.escape(t, quote=False)) if t else "Step")
                      for n, t in (G.step_list(body, f"{number}.") if is_ex else [])]
+            page.rail.append({"id": sid, "kind": kind, "number": number, "title": title,
+                              "min": mins, "steps": steps})
+            page.search.append((sid, (f"Exercise {number}. " if is_ex else "") + plain(title),
+                                searchable(inner)[:1400]))
+        return "".join(out)
+
+    # -- a practical whose guide was made as one web page --------------------------
+
+    def html_guide_body(self, page: Page, source: Path) -> str:
+        """The guide of a practical as its own converter wrote it, one web page
+        with its style and its script (P5_guide.html). Its text becomes the text
+        of the page, like the guides written here: the sections with the look of
+        the site, the exercises and their steps in the rail, the pictures as
+        files of their own. Its header, its printed contents, its style and its
+        script stay out; the page itself is still offered as it is."""
+        s = page.session
+        name = source.relative_to(ROOT).as_posix()
+        text = source.read_text(encoding="utf-8")
+        main = re.search(r"(?s)<main\b[^>]*>(.*)</main>", text)
+        if not main:
+            sys.exit(f"{name}: there is no <main> in it, so it is not a guide this site can read")
+        h1 = re.search(r"(?s)<h1[^>]*>(.*?)</h1>", text)
+        if h1 and plain(h1.group(1)) != page.name:   # its own name for the practical is shown too
+            page.part_title = h1.group(1).strip()
+        when = re.search(r'(?s)<p class="when">(.*?)</p>', text)
+        if when and f"{s['start']} to {s['end']}" not in when.group(1):
+            self.errors.append(f"session {s['id']}: {name} says {plain(when.group(1))!r} "
+                               f"and site.toml {s['start']} to {s['end']}")
+        token = re.search(r'<input id="folder-name"[^>]*placeholder="([^"]+)"', text)
+        page.folder_token = token.group(1) if token else ""
+        body = re.sub(r'(?s)<nav class="contents".*?</nav>', "", main.group(1), count=1)
+
+        # the pictures are inside the page as data: each becomes a file beside it
+        kinds = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}
+
+        def picture(m: re.Match) -> str:
+            before, kind, data, after = m.group(1), m.group(2), m.group(3), m.group(4)
+            if kind not in kinds:
+                sys.exit(f"{name}: a picture of type {kind}, which this site does not take")
+            raw = base64.b64decode(data)
+            site_path = (f"sessions/{s['id']}/{source.stem}/"
+                         f"{hashlib.sha1(raw).hexdigest()[:12]}.{kinds[kind]}")
+            self.generated[site_path] = raw
+            size = image_size(raw)
+            dims = f' width="{size[0]}" height="{size[1]}"' if size else ""
+            url = quote(rel(page.url, site_path))
+            attrs = re.sub(r'\s(?:loading|decoding|width|height)="[^"]*"', "", before + after)
+            return f'<img src="{url}"{attrs}{dims} loading="lazy" decoding="async">'
+
+        body = re.sub(r'<img\b([^>]*?)\ssrc="data:([^;"]+);base64,([^"]+)"([^>]*)>', picture, body)
+        body = re.sub(r'(<figure class="shot">)\s*(<img src="([^"]+)"[^>]*>)',
+                      r'\1<a class="shot__open" href="\3">\2</a>', body)
+
+        sections = list(re.finditer(
+            r'(?s)<section id="([^"]+)" class="([^"]+)"[^>]*>\s*<h2 class="section-title"[^>]*>(.*?)</h2>(.*?)</section>',
+            body))
+        if not sections or len(sections) != body.count("<section"):
+            sys.exit(f"{name}: its sections are not the ones of the converter this site reads")
+        lead = body[:sections[0].start()].strip()
+        out = [lead]
+        page.rail, page.search = [], [("", page.title, searchable(lead)[:600])]
+        for m in sections:
+            sid, was, head, inner = m.groups()
+            number = re.search(r'<span class="ex-num">Exercise (\d+)', head)
+            number = number.group(1) if number else None
+            title = re.search(r'(?s)<span class="h-text">(.*?)</span>', head).group(1).strip()
+            minutes = re.search(r'<span class="minutes">(.*?)</span>', head)
+            is_ex = number is not None
+            kind = ("exercise" if is_ex else "wrapup" if was == "wrapup"
+                    else "extra" if plain(title).startswith("Extra") else "plain")
+            mins = minutes.group(1).replace(" minutes", " min") if minutes else ""
+            badge = f'<span class="ex-min">{mins}</span>' if mins else ""
+            if is_ex:
+                h2 = (f'<h2 class="ex-head" id="{sid}-h"><span class="ex-n" aria-hidden="true">{number}</span>'
+                      f'<span class="ex-t"><span class="ex-k">Exercise {number}</span> {title}</span>{badge}</h2>')
+            else:
+                h2 = f'<h2 class="sec-head" id="{sid}-h"><span class="ex-t">{title}</span>{badge}</h2>'
+            inner = re.sub(r"\s*<hr>\s*$", "", inner)
+            out.append(f'<section id="{sid}" class="gsec gsec--{kind}" aria-labelledby="{sid}-h">{h2}{inner}</section>')
+            steps = [(n, t.strip()) for n, t in re.findall(
+                r'(?s)<h3 class="step-title" id="step-[^"]+"><span class="step-num">([\d.]+?)\.?</span>(.*?)</h3>',
+                inner)]
             page.rail.append({"id": sid, "kind": kind, "number": number, "title": title,
                               "min": mins, "steps": steps})
             page.search.append((sid, (f"Exercise {number}. " if is_ex else "") + plain(title),
