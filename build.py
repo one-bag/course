@@ -738,6 +738,7 @@ class Builder:
             if f in exported.values():
                 continue
             what = ("Notes" if "note" in f.stem.lower() else
+                    "Guide with the answers" if "guide" in f.stem.lower() and "answer" in f.stem.lower() else
                     "Guide" if "guide" in f.stem.lower() else "Slides")
             kind = DECKS[f.suffix.lower()]
             shown = f.suffix.lower() == ".pdf"   # a browser shows a PDF in the page, not a PowerPoint file
@@ -767,7 +768,8 @@ class Builder:
                                           f"PDF, {human_size(made.stat().st_size)}", info["pdf"], source=made))
             files = f'<div class="dls">{"".join(mine)}</div>'
             used[what] = used.get(what, 0) + 1
-            anchor = what.lower() + ("" if used[what] == 1 else "-" + "abcdefgh"[used[what] - 1])
+            anchor = (re.sub(r"[^a-z]+", "-", what.lower())
+                      + ("" if used[what] == 1 else "-" + "abcdefgh"[used[what] - 1]))
             view, found = self.deck(page, f, what, anchor, d, info, files)
             views.append(view)
             page.search = [*(page.search or [("", page.title, "")]), *found]

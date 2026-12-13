@@ -115,9 +115,10 @@ Two lists in `site.toml`, under `[drive]`, say what it does not take. Each line
 is a pattern on the session and the file name, such as `P6/*`.
 
 * `hold`: stays out of the repository. The repository is public, so a file in
-  it can be read on GitHub before its session, whatever `opens` says. The guides
-  with the answers printed stay out, and so does a practical that names what an
-  earlier practical asks the room to find out, until that practical is over.
+  it can be read on GitHub before its session, whatever `opens` says. Use it for
+  a file that must not be read before its day, such as a guide that names what
+  an earlier practical asks the room to find out. On 13 December the trainers
+  chose to publish every practical at once, answers included, so it is empty.
   `import_drive.py` lists what it holds back, and `build.py` stops if a held file
   is in `sessions/`. To let a file in, take its line out of `hold`, and run
   `import_drive.py` again.
@@ -127,7 +128,7 @@ is a pattern on the session and the file name, such as `P6/*`.
 
 ```toml
 [drive]
-hold = ["*with_answers*", "P6/*", "P8/*"]
+hold = []          # or, say, ["P8/*"] to keep practical 8 out
 keep = ["P2/*"]
 ```
 
@@ -225,8 +226,8 @@ keep a session out of sight until its day, commit its folder on that day.
 holds, and `guides/` is left out of the repository by `.gitignore`. The Drive
 folder now holds the three guides as a PDF for the room and as one web page,
 with the slides of each practical step by step, and they come in with
-`import_drive.py` like the others: practical 5 from 13 December, practicals 6
-and 8 when they leave `hold` (see above). To
+`import_drive.py` like the others, all three since 13 December, with the
+guides that print the answers. To
 show a guide from `guides/` instead, take the `#` off `guide = "p5"` in its
 session in `site.toml`, and take `guides/` out of `.gitignore`.
 
