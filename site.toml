@@ -25,6 +25,24 @@ edit = "https://github.com/one-bag/course/edit/main/"
 website = "https://github.com/one-bag/website"
 footer = "ONE-BAG 2026, funded by the European One Health Association. Hosted at I2SysBio, University of Valencia-CSIC."
 
+# What import_drive.py does not take from the shared folder. Each line is a
+# pattern on SESSION/file name, such as "P6/*".
+# hold: stays out of this repository. The repository is public: anyone can read
+#   a file on GitHub before its session, whatever "opens" says. import_drive.py
+#   lists what it holds back, and build.py stops if a held file is in sessions/.
+# keep: the copy in sessions/ wins, because it was corrected on GitHub after it
+#   came from the shared folder. import_drive.py says when the two differ, so the
+#   difference can be read by hand.
+[drive]
+hold = [
+  "*with_answers*",   # the trainers' copies of the guides, with every answer printed
+  "P6/*",             # practical 6 asks the room to find the groups: it goes in on its day
+  "P8/*",             # practical 8 names the groups: it goes in once practical 6 is over
+]
+keep = [
+  "P2/*",             # Víctor corrected the three parts on GitHub on 12 December
+]
+
 # The people who teach. Their initials appear on every session; the colour is
 # the colour of their badge, the one the public website gives each of them. Names and institutions as on the course slides.
 [[trainer]]

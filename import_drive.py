@@ -13,11 +13,18 @@ into sessions/T1 ... sessions/P8:
   * every Markdown file, which becomes the guide or the notes of the session,
   * every picture and every file that a Markdown file links to,
   * every slide deck and document: .pptx .pdf .key .odp
+  * every page made to be read in a browser: .html
 
 Everything else in a session folder stays behind (results of a tool, scratch
 files) and is listed, so nothing goes on the site by accident. A folder with no
 session code, and the files at the top of the Drive folder, are never copied:
 they are listed for somebody to decide by hand.
+
+A file that matches a line of "hold" in site.toml ([drive]) is not copied
+either, and is listed as held back: this repository is public, so whatever is
+in it can be read before its session. A file that matches a line of "keep" is
+not copied over the one in sessions/, which was corrected on GitHub; when the
+two differ, it is listed, to be compared by hand.
 
 Nothing in sessions/ is deleted. A file that is in sessions/ and no longer in
 the Drive folder is listed, and stays until somebody removes it.
@@ -27,10 +34,12 @@ Then build the site: python3 build.py --all
 
 from __future__ import annotations
 
+import fnmatch
 import re
 import shutil
 import sys
 import tempfile
+import tomllib
 import zipfile
 from pathlib import Path
 from urllib.parse import unquote
@@ -39,7 +48,18 @@ ROOT = Path(__file__).resolve().parent
 SESSIONS = ROOT / "sessions"
 
 CODE = re.compile(r"(?<![A-Za-z0-9])([TP])([1-8])(?![A-Za-z0-9])")
-DECKS = {".pptx", ".pdf", ".key", ".odp"}
+DECKS = {".pptx", ".pdf", ".key", ".odp", ".html"}
+
+
+def drive_patterns(key: str) -> list[str]:
+    """The lines of "hold" or "keep" in site.toml ([drive])."""
+    with open(ROOT / "site.toml", "rb") as fh:
+        return tomllib.load(fh).get("drive", {}).get(key, [])
+
+
+def is_held(name: str, patterns: list[str]) -> bool:
+    """name is SESSION/path, such as P6/P6_guide.html."""
+    return any(fnmatch.fnmatchcase(name, p) for p in patterns)
 # [text](target) and ![alt](target), with the target bare, <in angle brackets> or with a "title"
 MD_TARGET = re.compile(r"\]\(\s*(?:<([^>]+)>|([^)\s]+))(?:\s+\"[^\"]*\")?\s*\)")
 HTML_TARGET = re.compile(r"""(?:src|href)\s*=\s*["']([^"']+)["']""")
@@ -134,6 +154,7 @@ def main(argv: list[str]) -> int:
             sys.exit(f"{source}: no folder named after a session (T1 to T8, P1 to P8)")
 
         changed = 0
+        hold, ours = drive_patterns("hold"), drive_patterns("keep")
         for code in sorted(found, key=lambda c: (int(c[1]), c[0] == "P")):
             folder = found[code]
             keep, leave = plan(folder)
@@ -143,6 +164,15 @@ def main(argv: list[str]) -> int:
                 rel = f.relative_to(folder)
                 seen.add(rel.as_posix())
                 target = dest / rel
+                if is_held(f"{code}/{rel.as_posix()}", hold):
+                    print(f"held back   {code}/{rel.as_posix()}  (hold in site.toml)"
+                          + ("  REMOVE the copy in sessions/" if target.is_file() else ""))
+                    continue
+                if is_held(f"{code}/{rel.as_posix()}", ours) and target.is_file():
+                    if target.read_bytes() != f.read_bytes():
+                        print(f"kept        sessions/{code}/{rel.as_posix()}  (keep in site.toml; "
+                              "the shared folder has another version: compare by hand)")
+                    continue
                 if target.is_file() and target.read_bytes() == f.read_bytes():
                     continue
                 changed += 1
