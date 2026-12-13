@@ -34,11 +34,9 @@ footer = "ONE-BAG 2026, funded by the European One Health Association. Hosted at
 #   came from the shared folder. import_drive.py says when the two differ, so the
 #   difference can be read by hand.
 [drive]
-hold = [
-  "*with_answers*",   # the trainers' copies of the guides, with every answer printed
-  "P6/*",             # practical 6 asks the room to find the groups: it goes in on its day
-  "P8/*",             # practical 8 names the groups: it goes in once practical 6 is over
-]
+# On 13 December the trainers chose to publish every practical at once, with
+# the guides that print the answers, so nothing is held back.
+hold = []
 keep = [
   "P2/*",             # Víctor corrected the three parts on GitHub on 12 December
 ]
@@ -255,7 +253,6 @@ end = "13:00"
 title = "Annotation and pan-genome"
 trainers = ["MC", "PR"]
 # guide = "p5"   # off for now: the site shows only what the shared folder holds
-opens = "2026-12-16"
 about = "Annotate one tuberculosis genome and one *Enterococcus faecium* genome with Prokka, build a pan-genome of each organism with Panaroo, find the genes that make strains differ, and check every absent gene against the DNA."
 
 [[session]]
@@ -274,7 +271,6 @@ end = "17:30"
 title = "Outbreak case studies"
 trainers = ["MC", "PR"]
 # guide = "p6"   # off for now: the site shows only what the shared folder holds
-opens = "2026-12-16"
 about = "Measure the distance between tuberculosis strains with SKA2, align closed genomes with wfmash, look at the order of whole genomes with MUMmer and Mauve, and decide where to draw the line between strains."
 
 [[session]]
@@ -310,7 +306,6 @@ end = "17:30"
 title = "Tree building and visualisation"
 trainers = ["MC", "PR"]
 # guide = "p8"   # off for now: the site shows only what the shared folder holds
-opens = "2026-12-17"
 about = "Build the tree of all 40 tuberculosis strains with IQ-TREE and RAxML-NG, ask whether it has a clock, read it in iTOL, and put it next to a map and a timeline in Microreact."
 
 # ---------------------------------------------------------------- sections --
