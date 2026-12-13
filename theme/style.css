@@ -787,6 +787,35 @@ details.output[open]>summary::before,.q-cmd[open]>summary::before{transform:rota
 pre.transcript{margin:0;padding:12px 16px;border-radius:var(--r);background:var(--bg-2);overflow-x:auto;font:500 .78rem/1.5 var(--mono);color:var(--ink)}
 .transcript code{background:none;padding:0;font-size:1em;overflow-wrap:normal}
 .transcript span{display:block;white-space:pre}
+/* a guide made as one web page: what each command does, folded under it */
+details.explain{margin:-.5em 0 0}
+details.explain:not(:has(+details.output)){margin-bottom:1.3em}
+details.explain+details.output{margin-top:0}
+details.explain>summary{display:inline-flex;align-items:center;gap:8px;padding:4px 0;list-style:none;font-size:.86rem;font-weight:600;color:var(--ink-2)}
+details.explain>summary:hover{color:var(--ink)}
+details.explain>summary::-webkit-details-marker{display:none}
+details.explain>summary::before{content:"";width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor;transition:transform .15s}
+details.explain[open]>summary::before{transform:rotate(90deg)}
+.explain-body{margin:4px 0 10px;padding:0 0 0 18px;border-left:3px solid var(--line-2);font-size:.92rem}
+.explain-body .ex{padding:12px 0;border-bottom:1px solid var(--line)}
+.explain-body .ex:first-child{padding-top:4px}
+.explain-body .ex:last-child{border-bottom:0}
+.prose .ex-cmd{margin:0 0 .5em;padding:7px 12px;border-radius:var(--r);background:var(--code-bg);border:1px solid var(--code-line)}
+.prose .ex-cmd code{background:none;padding:0;color:var(--code-ink);font:500 .82rem/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.ex-what{margin:.4em 0}
+.ex-parts,.ex-tree{margin:.5em 0;font-size:inherit}
+.ex-parts td,.ex-tree td{padding:6px 14px 6px 0}
+.ex-parts tr:last-child td,.ex-tree tr:last-child td{border-bottom:0}
+.ex-parts td.ex-code,.ex-tree td.ex-file{width:38%}
+.ex-tree td.ex-file{white-space:nowrap}
+.prose .ex-tree td.ex-file code{background:none;padding:0;white-space:pre}
+.ex-br{color:var(--ink-2)}
+.ex-writes{margin:.8em 0 .1em;font-weight:600}
+.ex-writes.ex-none{font-weight:400;font-style:italic;color:var(--ink-2)}
+.ex-after{margin:.4em 0 0;color:var(--ink-2)}
+@media (max-width:640px){.ex-parts td,.ex-tree td{display:block;width:auto!important;padding:3px 0;border:0}.ex-parts td+td,.ex-tree td+td{padding:0 0 8px 12px;border-bottom:1px solid var(--line)}.ex-tree td.ex-file{white-space:normal}}
+.in-print{display:none}
+table.files td:first-child code{white-space:nowrap}
 .t-cmd{color:var(--sky-ink)}
 .t-note{color:var(--ink-2);font-style:italic}
 .questions{margin:1.9em 0;padding:4px 0 2px 22px;border-left:3px solid var(--orange)}

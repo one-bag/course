@@ -52,10 +52,11 @@ sessions/P3/images/GA1.png
   with the Markdown and the pictures it shows.
 * Files that no Markdown file links to are not published.
 
-A guide made another way works too. A guide as one web page (`.html`) is opened
-as it is, in a tab of its own. A guide as a PDF is shown as pages to scroll, and
-slides that go with the practical are shown as for a talk. A file with "guide"
-in its name comes first.
+A guide made another way works too. A guide as one web page (`.html`) becomes
+the text of the page, with its steps in the list beside it, and is also offered
+as it is, to open in a tab of its own. A guide as a PDF is shown as pages to
+scroll, and slides that go with the practical are shown as for a talk. A file
+with "guide" in its name comes first.
 
 ```
 sessions/P5/P5_guide.html

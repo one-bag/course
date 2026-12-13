@@ -49,9 +49,17 @@ PowerPoint file next to it is that file, exported: the page offers it beside the
 PowerPoint file and does not draw it twice.
 
 A guide that its trainers made as one web page, such as `P5_guide.html`, is
-offered as it is: the page of the session opens it in a tab of its own. A file
-with "guide" in its name comes first, and a guide in PDF is shown as pages to
-scroll.
+the text of the page of its practical, like a guide written in Markdown: its
+sections take the look of the site, its exercises and steps go in the list
+beside the page, each step can be marked as done, and the box for the reader's
+folder changes every command. `build.py` reads what is inside its `<main>`:
+its header, its printed contents, its style and its script stay out, and its
+pictures become files beside the page. The page itself is still offered as it
+is, to open in a tab of its own. Its PDFs and slides follow the guide: the
+guide in PDF as "Guide, as printed", then the guide with the answers, then the
+slides. `build.py` stops if the times in the guide are not the ones in
+`site.toml`. A file with "guide" in its name comes first, and a guide in PDF is
+shown as pages to scroll.
 
 A deck that is not the material of a session, such as the opening of the course,
 is drawn with `--extra`. Its file stays out of the repository: only the pictures
