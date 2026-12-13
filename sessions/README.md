@@ -11,7 +11,9 @@ sessions/P1/ ... sessions/P8/    the eight practicals
 ## A talk
 
 Put the slides in its folder, as PowerPoint, PDF, Keynote or OpenDocument. A
-file with "notes" in its name is offered as notes, the others as slides.
+file with "notes" in its name is offered as notes, the others as slides. The
+folder is the one here, such as `sessions/T2/`: `slides/` only holds the
+pictures `slides.py` draws, and a file put there is not shown.
 
 The page shows them, it does not only offer them: slides one at a time, with the
 arrow keys, a strip of small ones and a full screen; notes as pages to scroll.
