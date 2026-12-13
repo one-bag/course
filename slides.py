@@ -129,16 +129,37 @@ def page_size(pdf: Path) -> tuple[int, float, float]:
     return pages, w, h
 
 
+def lines_of(pdf: Path) -> list[list[list[tuple[str, float]]]]:
+    """Every page as its lines, every line as its words, every word with its height."""
+    read = subprocess.run([need("pdftotext"), "-bbox-layout", str(pdf), "-"], capture_output=True, text=True)
+    if read.returncode == 0:
+        raw = re.sub(r'\sxmlns="[^"]+"', "", read.stdout, count=1)
+        return [[[(w.text or "", float(w.get("yMax")) - float(w.get("yMin"))) for w in line.iter("word")]
+                 for line in page.iter("line")]
+                for page in ET.fromstring(raw).iter("page")]
+    # pdftotext -bbox-layout stops on a PDF whose title is empty, as PowerPoint can write it;
+    # -tsv gives the same words and lines without the title
+    raw = subprocess.run([need("pdftotext"), "-tsv", str(pdf), "-"],
+                         check=True, capture_output=True, text=True).stdout
+    pages = []
+    for row in raw.splitlines()[1:]:
+        cells = row.split("\t", 11)
+        level, height, text = cells[0], float(cells[9]), cells[11] if len(cells) > 11 else ""
+        if level == "1":
+            pages.append([])
+        elif level == "4":
+            pages[-1].append([])
+        elif level == "5":
+            pages[-1][-1].append((text, height))
+    return pages
+
+
 def words_of(pdf: Path, pages: int) -> tuple[list[str], list[str]]:
     """For every page, its heading (the line set largest) and all of its words."""
-    raw = subprocess.run([need("pdftotext"), "-bbox-layout", str(pdf), "-"],
-                         check=True, capture_output=True, text=True).stdout
-    raw = re.sub(r'\sxmlns="[^"]+"', "", raw, count=1)
     titles, texts = [], []
-    for page in ET.fromstring(raw).iter("page"):
+    for page in lines_of(pdf):
         best, lines = (0.0, ""), []
-        for line in page.iter("line"):
-            words = [(w.text or "", float(w.get("yMax")) - float(w.get("yMin"))) for w in line.iter("word")]
+        for words in page:
             said = " ".join(t for t, _ in words).strip()
             if not said:
                 continue
