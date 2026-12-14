@@ -35,16 +35,19 @@ footer = "ONE-BAG 2026, funded by the European One Health Association. Hosted at
 #   difference can be read by hand.
 [drive]
 # On 13 December the trainers chose to publish every practical at once, with
-# the guides that print the answers. Only the PowerPoint file of P2 stays out:
-# in the shared folder it names the students in full, and the PDF here gives
-# their first names only.
+# the guides that print the answers. The PowerPoint file of P2 stays out: in
+# the shared folder it names the students in full, and the PDF here gives their
+# first names only. The results slides of T4 stay out too: they answer
+# practical 4, and the trainer shows them himself at the end of it.
 hold = [
   "P2/*.pptx",
+  "T4/*results*",
 ]
 keep = [
   "P2/*",             # Víctor corrected the three parts on GitHub on 12 December
   "P4/*",             # the commands of case study 2 put in code blocks on 13 December
   "P7/*",             # the paths go to the reader's folder since 14 December
+  "T8/*.pptx",        # slide 34 corrected on 14 December: "Likelihood of the ancestor's host"
 ]
 
 # The people who teach. Their initials appear on every session; the colour is
@@ -296,6 +299,10 @@ end = "13:00"
 title = "Typing, AMR and plasmid annotation"
 trainers = ["FC", "JS"]
 folder = "your-folder"
+inputs = [
+  { name = "your-shovill", label = "Shovill genome, without _shovill.fasta" },
+  { name = "your-complete", label = "Complete genome, without .fna" },
+]
 # in the order of the title: typing, AMR, plasmids
 parts = ["mlst_README.md", "chewbbaca_README.md", "amrfinderplus_README.md",
          "resfinder_README.md", "plasmidfinder_README.md", "mob_suite_README.md"]

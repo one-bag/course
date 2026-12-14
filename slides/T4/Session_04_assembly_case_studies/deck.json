@@ -1,0 +1,36 @@
+{
+ "source": "Session_04_assembly_case_studies.pptx",
+ "md5": "b571b166bc6bda4683076a244478d1fd",
+ "kind": "slides",
+ "n": 10,
+ "width": 1600,
+ "height": 900,
+ "made_from": "a PDF exported from PowerPoint",
+ "columns": 10,
+ "rows": 1,
+ "titles": [
+  "Assembly case studies",
+  "In this session",
+  "By the end of this session you can",
+  "Genetic determinants of antibiotic resistance in",
+  "Illumina vs. closed genome assemblies",
+  "Introduction to AMRFinderPlus",
+  "Introduction to AMRFinderPlus",
+  "Introduction to AMRFinderPlus",
+  "Further reading",
+  "Thank you"
+ ],
+ "pdf": "Session_04_assembly_case_studies.pdf",
+ "text": [
+  "THEORY 4 · DAY 2 · TUE 15 DEC Assembly case studies Francesc Coll Institute of Biomedicine of Valencia, CSIC Carlos Serna Bernaldo VISAVET, Complutense University of Madrid 14:00 to 15:15 I2SysBio, València · 14 to 17 December 2026 THIS WEEK MON TUE TOOLBOX WED THU Assembly graphs Contamination screening",
+  "THEORY 4 · ASSEMBLY CASE STUDIES In this session 01 Case study 1: AMRFinderPlus on Illumina and hybrid assemblies 30 min 02 Case study 1: Identifying mobile genetic elements (MGEs) 20 min 03 Case study 2: AMRFinderPlus to identify multiple copies of acquired ARGs (Optional) 20 min 04 Case study 3: AMRFinderPlus on the Illumina and hybrid assemblies of your assigned enterococcus strain (Optional) 15 min ONE-BAG 2026 2",
+  "THEORY 4 · ASSEMBLY CASE STUDIES By the end of this session you can 1. Execute AMRFinderPlus on bacterial genome assemblies and interpret the results. 2. Execute ICEscreen to identify Mobile Genetic Elements (MGE) in bacterial genome assemblies. 3. Assess the effect of assembly type and quality on the detection of acquired AMR genes. ONE-BAG 2026 3",
+  "THEORY 4 · ASSEMBLY CASE STUDIES Genetic determinants of antibiotic resistance in enterococci Sarathy et al. (2020). Enterococcal Infections and Drug Resistance Mechanisms. ONE-BAG 2026 4",
+  "THEORY 4 · ASSEMBLY CASE STUDIES Illumina vs. closed genome assemblies ONE-BAG 2026 5",
+  "THEORY 4 · ASSEMBLY CASE STUDIES Introduction to AMRFinderPlus ONE-BAG 2026 Image taken and adapted from Sherry et al. Nat Commun 14, 60 (2023). 6",
+  "THEORY 4 · ASSEMBLY CASE STUDIES Introduction to AMRFinderPlus Using AMRFinderPlus • Optimal use is with nucleotide sequence, protein sequence, and a .gff file. • The AMRFinderPlus database (Reference Gene Catalog) curation is linked to NCBI’s curation of PGAP. • Proteins will be called the correct length. • Can detect species-specific point mutations and genes. • Optionally, can detect virulence genes and stress response genes. • Easy to install using Bioconda (good for bioinformatics in general). ONE-BAG 2026 Information taken from Michael Feldgarden's presentation, lead author and database curator of AMRFinderPlus: https://pha4ge.org/wp-content/uploads/2021/10/2.mike_feldgarden_amr_gene_prediction_tools.pdf 7",
+  "THEORY 4 · ASSEMBLY CASE STUDIES Introduction to AMRFinderPlus ONE-BAG 2026 Information taken from Michael Feldgarden's presentation, lead author and database curator of AMRFinderPlus: https://pha4ge.org/wp-content/uploads/2021/10/2.mike_feldgarden_amr_gene_prediction_tools.pdf 8",
+  "READ LATER Further reading • Feldgarden M, Brover V, Gonzalez-Escalona N, Frye JG, Haendiges J, Haft DH, Hoffmann M, Pettengill JB, Prasad AB, Tillman GE, Tyson GH, Klimke W. AMRFinderPlus and the Reference Gene Catalog facilitate examination of the genomic links among antimicrobial resistance, stress response, and virulence. Sci Rep. 2021;11:16128. doi:10.1038/s41598-021-91456-0 • García-González N, Ferragud Ferragud R, Blane B, Kim JI, Török ME, Harrison EM, Gouliouris T, Coll F. Accounting for allelic diversity and multicopy gene detection improves the accuracy of antibiotic resistance genotypic determination. bioRxiv. 2026; doi:10.64898/2026.06.08.729070 • Sarathy, M.V., Balaji, S., Jagan Mohan Rao, T. (2020). Enterococcal Infections and Drug Resistance Mechanisms. In: Siddhardha, B., Dyavaiah, M., Syed, A. (eds) Model Organisms for Microbial Pathogenesis, Biofilm Formation and Antimicrobial Drug Discovery. Springer, Singapore. https://doi.org/10.1007/978-981-15-1695-5_9 ONE-BAG 2026 9",
+  "Thank you onebagthecourse@gmail.com · onebag.uv.es FUNDED AND HOSTED BY"
+ ]
+}
