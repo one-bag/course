@@ -42,12 +42,20 @@ footer = "ONE-BAG 2026, funded by the European One Health Association. Hosted at
 hold = [
   "P2/*.pptx",
   "T4/*results*",
+  # the step-by-step slides of 13 December, which the shared folder still has:
+  # on 14 December the proofread ones replaced them here
+  "P5/ONE-BAG_P5_step_by_step_v7.*",
+  "P6/ONE-BAG_P6_step_by_step_v9.*",
+  "P8/ONE-BAG_P8_step_by_step_v8.*",
 ]
 keep = [
   "P2/*",             # Víctor corrected the three parts on GitHub on 12 December
   "P4/*",             # the commands of case study 2 put in code blocks on 13 December
   "P7/*",             # the paths go to the reader's folder since 14 December
   "T8/*.pptx",        # slide 34 corrected on 14 December: "Likelihood of the ancestor's host"
+  "P5/*",             # the English proofread and some facts fixed on 14 December
+  "P6/*",             # the same
+  "P8/*",             # the same
 ]
 
 # The people who teach. Their initials appear on every session; the colour is
