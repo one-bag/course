@@ -294,7 +294,9 @@ start = "11:15"
 end = "13:00"
 title = "Typing, AMR and plasmid annotation"
 trainers = ["FC", "JS"]
-parts = ["plasmidfinder/README.md", "mob_suite/README.md", "amrfinderplus/README.md"]
+# in the order of the title: typing, AMR, plasmids
+parts = ["mlst_README.md", "chewbbaca_README.md", "amrfinderplus_README.md",
+         "resfinder_README.md", "plasmidfinder_README.md", "mob_suite_README.md"]
 
 [[session]]
 id = "T8"

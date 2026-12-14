@@ -613,10 +613,11 @@ class Builder:
     @staticmethod
     def original_name(source: Path, folder: Path) -> str:
         """The name a trainer gave a part: the name of its file, or of its folder
-        when the file is a README."""
+        when the file is a README. A file named after its tool, such as
+        mlst_README.md, is that tool: mlst."""
         if source.name.lower() == "readme.md" and source.parent != folder:
             return source.parent.name
-        return source.stem
+        return re.sub(r"(?i)[_ -]+readme$", "", source.stem) or source.stem
 
     def finish_parts(self, page: Page) -> None:
         """The top of a page written by a trainer: the switch between the parts
