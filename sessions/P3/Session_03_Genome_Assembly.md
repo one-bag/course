@@ -2,6 +2,46 @@
 
 **Instructors:** Carlos Serna and Francesc Coll
 
+Connect to the course VM by SSH (**Terminal 1**). On Windows, you can use **MobaXterm**. Start an SSH session with host `bioroom.uv.es` and username `biouser3`.
+
+<details markdown="1">
+<summary><strong>Find your assigned samples</strong></summary>
+
+Find your name in the <a href="https://docs.google.com/spreadsheets/d/1ZuWC61z_UA6x96hCbZiARBgGHX4nXh6wsIY-KS1wdeM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">class sheet</a> and enter your results in the same row. Your run ID is the part of the R1 filename before the first underscore. Use it to find your files below.
+
+| Illumina run | Illumina FASTQ (R1 and R2) | Hybrid assembly FASTA |
+| --- | --- | --- |
+| `DRR427953` | `DRR427953_1_filt.fastq.gz`<br>`DRR427953_2_filt.fastq.gz` | `GCF_040372185.1.fasta` |
+| `DRR427977` | `DRR427977_1_filt.fastq.gz`<br>`DRR427977_2_filt.fastq.gz` | `GCF_040369085.1.fasta` |
+| `ERR15204808` | `ERR15204808_1_filt.fastq.gz`<br>`ERR15204808_2_filt.fastq.gz` | `GCF_965641755.1.fasta` |
+| `SRR12969360` | `SRR12969360_1_filt.fastq.gz`<br>`SRR12969360_2_filt.fastq.gz` | `GCF_018219325.1.fasta` |
+| `SRR13267350` | `SRR13267350_1_filt.fastq.gz`<br>`SRR13267350_2_filt.fastq.gz` | `GCF_015999605.1.fasta` |
+| `SRR13273161` | `SRR13273161_1_filt.fastq.gz`<br>`SRR13273161_2_filt.fastq.gz` | `GCF_016406485.1.fasta` |
+| `SRR13284699` | `SRR13284699_1_filt.fastq.gz`<br>`SRR13284699_2_filt.fastq.gz` | `GCF_016406345.1.fasta` |
+| `SRR13308469` | `SRR13308469_1_filt.fastq.gz`<br>`SRR13308469_2_filt.fastq.gz` | `GCF_016415365.1.fasta` |
+| `SRR14507753` | `SRR14507753_1_filt.fastq.gz`<br>`SRR14507753_2_filt.fastq.gz` | `GCF_019175425.1.fasta` |
+| `SRR15725496` | `SRR15725496_1_filt.fastq.gz`<br>`SRR15725496_2_filt.fastq.gz` | `GCF_021398505.1.fasta` |
+| `SRR16805073` | `SRR16805073_1_filt.fastq.gz`<br>`SRR16805073_2_filt.fastq.gz` | `GCA_045160005.1.fasta` |
+| `SRR17662729` | `SRR17662729_1_filt.fastq.gz`<br>`SRR17662729_2_filt.fastq.gz` | `GCF_023375425.1.fasta` |
+| `SRR19612302` | `SRR19612302_1_filt.fastq.gz`<br>`SRR19612302_2_filt.fastq.gz` | `GCF_023299725.1.fasta` |
+| `SRR19612304` | `SRR19612304_1_filt.fastq.gz`<br>`SRR19612304_2_filt.fastq.gz` | `GCF_023299325.1.fasta` |
+| `SRR22302543` | `SRR22302543_1_filt.fastq.gz`<br>`SRR22302543_2_filt.fastq.gz` | `GCF_026409165.1.fasta` |
+| `SRR22998460` | `SRR22998460_1_filt.fastq.gz`<br>`SRR22998460_2_filt.fastq.gz` | `GCA_043302005.1.fasta` |
+| `SRR23190411` | `SRR23190411_1_filt.fastq.gz`<br>`SRR23190411_2_filt.fastq.gz` | `GCF_028335585.1.fasta` |
+| `SRR26465536` | `SRR26465536_1_filt.fastq.gz`<br>`SRR26465536_2_filt.fastq.gz` | `GCF_038441125.1.fasta` |
+| `SRR26465558` | `SRR26465558_1_filt.fastq.gz`<br>`SRR26465558_2_filt.fastq.gz` | `GCF_038441145.1.fasta` |
+| `SRR32500639` | `SRR32500639_1_filt.fastq.gz`<br>`SRR32500639_2_filt.fastq.gz` | `GCF_046119215.1.fasta` |
+| `SRR32500643` | `SRR32500643_1_filt.fastq.gz`<br>`SRR32500643_2_filt.fastq.gz` | `GCF_046119235.1.fasta` |
+
+</details>
+
+<details markdown="1">
+<summary><strong>Find your VM folder</strong></summary>
+
+In the server guide shared in class, open **Everyone’s folder** (section 9) and search for your name. Enter the folder name in **Your folder** at the top of the course page. If you’re using the downloaded guide, replace `casebe` in the commands with your folder name.
+
+</details>
+
 ## Table of Contents
 
 1. [Introduction](#introduction)
@@ -9,9 +49,10 @@
 3. [Assemble the Illumina reads with Shovill](#assemble-the-illumina-reads-with-shovill)
    - [3.1 Run the assembly](#31-run-the-assembly)
    - [3.2 Inspect the FASTA](#32-inspect-the-fasta)
+     - [Explore your graph in Bandage](#explore-your-graph-in-bandage-optional) **(optional)**
 4. [Long-read and hybrid assemblies](#long-read-and-hybrid-assemblies)
    - [4.1 Explore Flye and Unicycler](#41-explore-flye-and-unicycler)
-     - [Try a long-read assembly with Flye](#try-a-long-read-assembly-with-flye)
+     - [Try a long-read assembly with Flye](#try-a-long-read-assembly-with-flye-optional) **(optional)**
      - [How does a hybrid assembly work?](#how-does-a-hybrid-assembly-work)
    - [4.2 Copy and inspect your assigned FASTA](#42-copy-and-inspect-your-assigned-fasta)
 5. [Evaluate the assemblies with QUAST](#evaluate-the-assemblies-with-quast)
@@ -20,7 +61,7 @@
 6. [Check completeness and contamination](#check-completeness-and-contamination)
    - [6.1 Look for conserved genes with BUSCO](#61-look-for-conserved-genes-with-busco)
    - [6.2 Estimate genome quality with CheckM2](#62-estimate-genome-quality-with-checkm2)
-7. [Optional species check with sylph](#optional-species-check-with-sylph)
+7. [Species check with sylph](#species-check-with-sylph-optional) **(optional)**
 8. [Review your assembly](#review-your-assembly)
 
 ## Introduction
@@ -47,7 +88,7 @@ Find your name in the class sheet. **R1 filename** and **R2 filename** identify 
 
 <a href="https://docs.google.com/spreadsheets/d/1ZuWC61z_UA6x96hCbZiARBgGHX4nXh6wsIY-KS1wdeM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">Open the class sheet for FASTQ assignments and assembly results</a>.
 
-The worked example uses Carlos’s isolate **VREN1631** (Illumina run `ERR1557082`). Follow sections 2 and 3 with his reads, then repeat them with your assigned run ID in the filenames and output folder. You’ll use both Shovill assemblies in the quality checks.
+The worked example uses Carlos’s isolate **VREN1631** (Illumina run `ERR1557082`). On the course site, leave **Illumina run** at its default for sections 2 and 3. Then enter your own run ID and repeat both sections. In the downloaded guide, change the ID in the filenames and output folder yourself. You’ll use both Shovill assemblies in the quality checks.
 
 In the **VM terminal**, go to your personal `work` folder. Replace `casebe` with your own folder name throughout this practical.
 
@@ -177,17 +218,30 @@ The **FASTA** gives you the DNA sequence of each contig. The **assembly graph**,
 
 *Figure 2. Assembly graph from Carlos’s VREN1631 Shovill run.*
 
-**Optional on your laptop.** Figure 2 is enough for the class exercise. To explore your own graph, first download and install Bandage on your laptop. Then use SFTP as in Practical 1 to copy `work/assembly3/ERR1557082_shovill/contigs.gfa` from your personal VM folder. For your assigned isolate, select the same file in its own Shovill folder. In Bandage, choose **File > Load graph**, select your `.gfa` file and click **Draw graph**. [Download Bandage](https://rrwick.github.io/Bandage/)
+#### Explore your graph in Bandage (optional)
+
+[Skip to long-read and hybrid assemblies](#long-read-and-hybrid-assemblies)
+
+Figure 2 is enough for the class exercise. To explore your own graph, first download and install Bandage on your laptop. Use the SFTP browser in MobaXterm or another SFTP client to download `work/assembly3/ERR1557082_shovill/contigs.gfa` from your personal VM folder. For your assigned isolate, select the same file in its own Shovill folder. In Bandage, choose **File > Load graph**, select your `.gfa` file and click **Draw graph**. [Download Bandage](https://rrwick.github.io/Bandage/)
 
 ## Long-read and hybrid assemblies
 
 ### 4.1 Explore Flye and Unicycler
 
-#### Try a long-read assembly with Flye
+<a name="try-a-long-read-assembly-with-flye"></a>
 
-Flye assembles a genome from long reads alone. If time allows, try it with Carlos’s Nanopore reads or your filtered reads from Practical 1. You can start it in a second SSH terminal and follow its progress there while you read on in the first.
+#### Try a long-read assembly with Flye (optional)
 
-In the VM terminal where you’ll run Flye, go to your personal `work` folder, check the path and activate the assembly environment.
+[Skip to hybrid assembly](#how-does-a-hybrid-assembly-work)
+
+Flye assembles a genome from long reads alone. If time allows, try it with Carlos’s Nanopore reads or your filtered reads from Practical 1.
+
+<div class="admonition warning">
+<p class="admonition-title"><strong>⚠ Warning</strong></p>
+<p><strong>Run Flye in a second SSH terminal (Terminal 2).</strong> Keep Terminal 1 open for the rest of the practical. In MobaXterm, open a new SSH tab with the same login details.</p>
+</div>
+
+In **Terminal 2**, go to your personal `work` folder, check the path and activate the assembly environment.
 
 ```bash
 cd ~/course/users/casebe/work
@@ -213,6 +267,8 @@ flye --nano-hq ../shared/data/p3/FASTQ_filt/VREN1631_merged_keep90_min1k.fastq \
   --threads 2 --out-dir assembly3/VREN1631_flye
 ```
 
+> **Return to Terminal 1 and leave Flye running in Terminal 2.** Keep both terminals connected. You can continue straight away because [section 4.2](#42-copy-and-inspect-your-assigned-fasta) uses a FASTA already on the VM.
+
 | Argument | What it controls |
 |---|---|
 | `--nano-hq`, `--nano-raw` | Select the input mode for the Nanopore reads and give the path to their FASTQ. |
@@ -220,8 +276,6 @@ flye --nano-hq ../shared/data/p3/FASTQ_filt/VREN1631_merged_keep90_min1k.fastq \
 | `--asm-coverage 40` | Use up to about 40-fold coverage from the longest reads to build the initial assembly. Later stages use all the input reads. |
 | `--threads 2` | Use two CPU threads on the VM. |
 | `--out-dir` | Save the assembly, graph and log in a folder named for this isolate. |
-
-To stop the trial, press **Ctrl+C** in the terminal running Flye. Use the **Control** key on a Mac too. If you leave Flye running while you read, stop it before starting QUAST. Once you’ve tried Flye, you can go straight to the complete FASTA already on the VM. [Continue with section 4.2](#42-copy-and-inspect-your-assigned-fasta).
 
 A finished Flye run produces `assembly.fasta` and `assembly_graph.gfa`. Figure 3 shows Carlos’s finished graph in Bandage. Compare it with the Shovill graph for the same isolate in Figure 2.
 
@@ -233,7 +287,7 @@ A finished Flye run produces `assembly.fasta` and `assembly_graph.gfa`. Figure 3
 
 A **hybrid assembly** combines short and long reads from the **same isolate**. Unicycler first uses SPAdes to build an assembly graph from the Illumina pair. The short reads supply the sequence of the contigs. Where a repeat leaves several possible joins, a long read that spans the repeat can connect unique sequence on either side. Unicycler uses those long-read alignments to choose a supported path through the graph. Regions with insufficient support may remain in separate contigs. [Unicycler documentation](https://github.com/rrwick/Unicycler)
 
-**For reference.** There won’t be time to run Unicycler in this class. Read the command below to see how Carlos’s Illumina pair and Nanopore reads would be supplied together. If you use it in your own work, first check that both libraries came from the same isolate. Your assignments in Practicals 1 and 3 can refer to different isolates. Unicycler writes the contigs to `assembly.fasta` and the graph to `assembly.gfa` in the output folder.
+**For reference only.** We won’t run Unicycler in class. Read the command below to see how Carlos’s Illumina pair and Nanopore reads would be supplied together. If you use it in your own work, first check that both libraries came from the same isolate. Your assignments in Practicals 1 and 3 can refer to different isolates. Unicycler writes the contigs to `assembly.fasta` and the graph to `assembly.gfa` in the output folder.
 
 ```bash
 unicycler -1 assembly3/reads/ERR1557082_1_filt.fastq.gz \
@@ -251,7 +305,7 @@ unicycler -1 assembly3/reads/ERR1557082_1_filt.fastq.gz \
 
 ### 4.2 Copy and inspect your assigned FASTA
 
-Return to your main VM terminal. You’ll now work with the **complete hybrid assembly** listed in your row of the class sheet. It comes from the same isolate as your assigned Illumina pair.
+Use **Terminal 1**. You’ll now work with the **complete hybrid assembly** listed in your row of the class sheet. It comes from the same isolate as your assigned Illumina pair.
 
 ```bash
 cd ~/course/users/casebe/work
@@ -273,13 +327,13 @@ Create one folder for the three FASTAs you’ll compare.
 mkdir -p assembly3/assemblies
 ```
 
-First, copy Carlos’s Shovill assembly as shown. Run the same command a second time with **your own run ID** in both places. This gives each copy of `contigs.fa` a name you can recognise in the reports.
+Copy both Shovill assemblies. On the course site, click **Default** beside **Illumina run** and run the command below for Carlos’s assembly. Then enter **your own run ID** and copy the updated command. In the downloaded guide, replace the run ID in both places for the second copy. This gives each copy of `contigs.fa` a name you can recognise in the reports.
 
 ```bash
 cp assembly3/ERR1557082_shovill/contigs.fa assembly3/assemblies/ERR1557082_Shovill.fasta
 ```
 
-Next, copy your assigned complete assembly into the same folder. Carlos used `VREN1631_Flye.fasta` for his example. **Replace that filename with the hybrid FASTA from your row** when you run this command.
+Next, copy your assigned complete assembly into the same folder. Set **Hybrid assembly (FASTA)** to the filename from your row. In the downloaded guide, replace `VREN1631_Flye.fasta` with that filename. Carlos’s example uses long reads alone.
 
 ```bash
 cp ../shared/data/p3/prepared_assemblies/VREN1631_Flye.fasta assembly3/assemblies/
@@ -341,11 +395,17 @@ Read the results in your VM terminal.
 cat ../results/assembly3/quast/report.tsv
 ```
 
-To view the plots, open a **second terminal on your laptop**. Replace `casebe` with your own VM folder name and download the report folder. Open `quast/report.html` in your browser. You can also use SFTP as in Practical 1.
+Download the **whole `quast` folder** to your laptop using either method. Replace `casebe` with your own folder name.
+
+**MobaXterm.** As in Practical 1, use the SFTP panel on the left. From your home directory, open `course/users/casebe/results/assembly3/` and drag the `quast` folder to your laptop.
+
+**Terminal or PowerShell.** Open a local terminal on your laptop, outside SSH. Run `scp` in the folder where you want to save the report.
 
 ```bash
 scp -r biouser3@bioroom.uv.es:course/users/casebe/results/assembly3/quast .
 ```
+
+Open `quast/report.html` in your browser.
 
 ### 5.2 Read the results
 
@@ -483,7 +543,11 @@ VREN1631_Flye      100.0         1.66
 
 CheckM2 estimates completeness and contamination independently. A completeness estimate of 100% can therefore appear alongside a small contamination estimate. Enter both percentages from your own report in the matching columns. [CheckM2 documentation](https://github.com/chklovski/CheckM2)
 
-## Optional species check with sylph
+<a name="optional-species-check-with-sylph"></a>
+
+## Species check with sylph (optional)
+
+[Skip to the review](#review-your-assembly)
 
 Use your **assigned filtered Illumina R1 and R2** for this optional check. Sylph compares the reads with a database of reference genomes. Use the species name and sequence identity of the most abundant reported match to check your sample label.
 
