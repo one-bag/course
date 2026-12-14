@@ -38,8 +38,8 @@ pwd
 The path should end in your folder name followed by `/work`. Check that you can see both files.
 
 ```bash
-ls -lh ./shared/data/p3/shovill_backups/ERR1557082/contigs.fa
-ls -lh ./shared/data/p4/GCF_058071585.1.fna
+ls -lh ../shared/data/p3/shovill_backups/ERR1557082/contigs.fa
+ls -lh ../shared/data/p4/GCF_058071585.1.fna
 ```
 
 - **Shovill draft.** The first file is a shared copy of the assembly you made in Practical 3 from Illumina run `ERR1557082`.
@@ -68,8 +68,8 @@ amrfinder -l # see list of supported organisms
 Next, generate the AMRFinderPlus report from the Shovill contigs generated for *Enterococcus faecium* VREN1631 strain.
 
 ```bash
-amrfinder -n ./shared/data/p3/shovill_backups/ERR1557082/contigs.fa \
-  --threads 2 -O Enterococcus_faecium -o ./results/VREN1631.illumina_assembly.amrfinder.tsv
+amrfinder -n ../shared/data/p3/shovill_backups/ERR1557082/contigs.fa \
+  --threads 2 -O Enterococcus_faecium -o ../results/VREN1631.illumina_assembly.amrfinder.tsv
 ```
 
 On the command above, the key parameters used are:
@@ -81,7 +81,7 @@ On the command above, the key parameters used are:
 The report is a tab-separated file. Use `cut` to display the contig, the start and stop positions, the gene symbol and the sequence name. Each row describes one match.
 
 ```bash
-cut -f2,3,4,6,7,16 ./results/VREN1631.illumina_assembly.amrfinder.tsv
+cut -f2,3,4,6,7,16 ../results/VREN1631.illumina_assembly.amrfinder.tsv
 ```
 
 *Table 1. AMRFinderPlus matches in the Shovill draft of VREN1631.*
@@ -106,25 +106,25 @@ First, we will investigate the resistance markers found by AMRFinderPlus on the 
 Has AMRFinderPlus identified any *tet* genes that could explain the phenotypic tetracycline resistance of this strain?
 
 ```bash
-cut -f2,3,4,6,7,16 ./results/VREN1631.illumina_assembly.amrfinder.tsv
+cut -f2,3,4,6,7,16 ../results/VREN1631.illumina_assembly.amrfinder.tsv
 ```
 
 Next, we will lower the minimum coverage to detect an AMR gene with AMRFinder down to 30% (--coverage_min 0.3) from the default 50% to see if any partial AMR gene is identified by AMRFinder:
 
 ```bash
-amrfinder -n ./shared/data/p3/shovill_backups/ERR1557082/contigs.fa \
-  --threads 2 -O Enterococcus_faecium --coverage_min 0.3 -o ./results/VREN1631.illumina_assembly.amrfinder.0.3.tsv
+amrfinder -n ../shared/data/p3/shovill_backups/ERR1557082/contigs.fa \
+  --threads 2 -O Enterococcus_faecium --coverage_min 0.3 -o ../results/VREN1631.illumina_assembly.amrfinder.0.3.tsv
 ```
 
 ```bash
-cut -f2,3,4,6,7,16 ./results/VREN1631.illumina_assembly.amrfinder.0.3.tsv
+cut -f2,3,4,6,7,16 ../results/VREN1631.illumina_assembly.amrfinder.0.3.tsv
 ```
 
 Check which AMR determinants are additionally found when lowering the minimum coverage of the reference AMR genes: 
 
 ```bash
-diff ./results/VREN1631.illumina_assembly.amrfinder.tsv \
-     ./results/VREN1631.illumina_assembly.amrfinder.0.3.tsv | cut -f2,3,4,6,7,16
+diff ../results/VREN1631.illumina_assembly.amrfinder.tsv \
+     ../results/VREN1631.illumina_assembly.amrfinder.0.3.tsv | cut -f2,3,4,6,7,16
 ```
 
 **❓ Question**
@@ -133,13 +133,13 @@ Has AMRFinderPlus identified any *tet* genes after lowering the minimum gene cov
 Having recovered apparent partial copies of *tet(M)* in the Illumina assembly of strain VREN1631, the authors of the [mentioned study](https://www.biorxiv.org/content/10.64898/2026.06.08.729070v1.full) decided to sequence the same strain with ONT and generate hybrid assemblies (what we did in the previous practical), with goal of resolving the structure of the apparent *tet(M)* genes present in the genome of this strain. Now, run AMRFinderPlus on the hybrid assembly of strain VREN1631 (published [here](https://www.ncbi.nlm.nih.gov/datasets/genome/GCF_058071585.1/) and available on the shared data folder"
 
 ```bash
-amrfinder -n ./shared/data/p4/GCF_058071585.1.fna \
-  --threads 2 -O Enterococcus_faecium -o ./results/VREN1631.hybrid_assembly.amrfinder.tsv
+amrfinder -n ../shared/data/p4/GCF_058071585.1.fna \
+  --threads 2 -O Enterococcus_faecium -o ../results/VREN1631.hybrid_assembly.amrfinder.tsv
 ```
 
 Display the same six columns as in Table 1.
 ```bash
-cut -f2,3,4,6,7,16 ./results/VREN1631.hybrid_assembly.amrfinder.tsv
+cut -f2,3,4,6,7,16 ../results/VREN1631.hybrid_assembly.amrfinder.tsv
 ```
 
 *Table 2. *tet* genes identified by AMRFinderPlus in the hybrid assembly of strain VREN1631 (`GCF_058071585.1`).*
@@ -162,7 +162,7 @@ Table 2 only included acquired antibiotic resistance genes (ARGs) for simplicity
 Has AMRFinderPlus identified any *tet* genes in the hybrid assemblies? How many copies and with what coverage?
 
 ```bash
-cut -f2,3,4,6,7,13,16 ./results/VREN1631.hybrid_assembly.amrfinder.tsv | grep "tet"
+cut -f2,3,4,6,7,13,16 ../results/VREN1631.hybrid_assembly.amrfinder.tsv | grep "tet"
 ```
 
 *Table 3. The two matches for `tet(M)` in the hybrid assembly. Column headings have been added for clarity.*
@@ -201,13 +201,13 @@ conda activate icescreen
 For this part of the practical, we’ve provided an annotated copy of the VREN1631 hybrid assembly. You’ll learn more about genome annotation in later practical sessions.
 
 ```bash
-icescreen -g ./shared/data/p4/VREN1631_gb/ -p bacillota -j 2 -o ./results/
+icescreen -g ../shared/data/p4/VREN1631_gb/ -p bacillota -j 2 -o ../results/
 ```
 
 ICEscreen lists its predictions in a tab-separated file. Each row describes one predicted element.
 
 ```bash
-cut -f1,3,4,20,21 ./results/ICEscreen_results/VREN1631/detected_mobile_elements/VREN1631_detected_ME.tsv 
+cut -f1,3,4,20,21 ../results/ICEscreen_results/VREN1631/detected_mobile_elements/VREN1631_detected_ME.tsv 
 ```
 
 In Table 4, **Start** marks the beginning of the first signature protein gene and **Stop** marks the end of the last one. These positions give us a rough idea of where each element lies. We’d need more information to establish its exact boundaries.
@@ -248,25 +248,25 @@ Now, run AMRFinderPlus for the genomes of another two *E. faecium* strains with 
 - Strain K70-1a, isolated from the faeces of cattle (*Bos taurus*) in Switzerland, see [original publication](https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2023.1150070/full). Illumina run accession: SRR23190411. Hybrid assembly accession: GCF_028335585.1.
 
 ```bash
-amrfinder -n ./shared/data/p3/prepared_assemblies/GCF_028335585.1.fasta \
-  --threads 2 -O Enterococcus_faecium -o ./results/K70-1a.hybrid_assembly.amrfinder.tsv
+amrfinder -n ../shared/data/p3/prepared_assemblies/GCF_028335585.1.fasta \
+  --threads 2 -O Enterococcus_faecium -o ../results/K70-1a.hybrid_assembly.amrfinder.tsv
 ```
 
 ```bash
-amrfinder -n ./shared/data/p3/shovill_backups/SRR23190411/contigs.fa \
-  --threads 2 -O Enterococcus_faecium -o ./results/K70-1a.illumina_assembly.amrfinder.tsv
+amrfinder -n ../shared/data/p3/shovill_backups/SRR23190411/contigs.fa \
+  --threads 2 -O Enterococcus_faecium -o ../results/K70-1a.illumina_assembly.amrfinder.tsv
 ```
 
 - Strain F88, isolated from a flowing surface water in Switzerland, see [original publication](https://journals.asm.org/doi/10.1128/aac.01083-21). Illumina run accession: SRR14507753. Hybrid assembly accession: GCF_019175425.1.
 
 ```bash
-amrfinder -n ./shared/data/p3/prepared_assemblies/GCF_019175425.1.fasta \
-  --threads 2 -O Enterococcus_faecium -o ./results/F88.hybrid_assembly.amrfinder.tsv
+amrfinder -n ../shared/data/p3/prepared_assemblies/GCF_019175425.1.fasta \
+  --threads 2 -O Enterococcus_faecium -o ../results/F88.hybrid_assembly.amrfinder.tsv
 ```
 
 ```bash
-amrfinder -n ./shared/data/p3/shovill_backups/SRR14507753/contigs.fa \
-  --threads 2 -O Enterococcus_faecium -o ./results/F88.illumina_assembly.amrfinder.tsv
+amrfinder -n ../shared/data/p3/shovill_backups/SRR14507753/contigs.fa \
+  --threads 2 -O Enterococcus_faecium -o ../results/F88.illumina_assembly.amrfinder.tsv
 ```
 
 ## Case study 3: AMRFinderPlus on the Illumina and hybrid assemblies of your assigned enterococcus strain (Optional) <a name="#case-study-3"></a>
