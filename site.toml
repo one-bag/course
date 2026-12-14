@@ -351,7 +351,8 @@ date = "2026-12-14"
 blurb = "Take raw reads off a sequencer and end up with a SNP alignment you can defend."
 pages = [
   { file = "day-1/index.md", nav = "The day" },
-  { file = "day-1/welcome.md", nav = "Welcome" },
+  # "home": a box on the home page, with a link to the page and the files of its slides
+  { file = "day-1/welcome.md", nav = "Welcome", home = "**The opening of the course**, by Mireia Coscollá Devís on Monday at 09:25." },
 ]
 
 [[section]]
