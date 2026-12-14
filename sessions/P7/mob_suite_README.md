@@ -138,7 +138,7 @@ mob_typer --help
 MOB-suite depends on databases that are **too large to host on GitHub**. Download and initialize them, build the BLAST indexes, and generate the Mash *sketches* with:
 
 ```bash
-WORK_DIR="/path/to/work_dir"
+WORK_DIR=~/course/users/your-folder/work
 mkdir -p $WORK_DIR
 cd $WORK_DIR
 mob_init
