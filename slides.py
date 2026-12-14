@@ -8,6 +8,8 @@
                                            for the PowerPoint file of that session
     python3 slides.py --extra welcome intro.pptx --pdf intro.pdf --leave-out 8 11
                                            a deck that is not in sessions/, see below
+    python3 slides.py --extra welcome intro.pptx --pdf intro.pdf --offer
+                                           the same, kept with its PDF to download
 
 A trainer puts a PowerPoint file or a PDF in sessions/<ID>/. A browser cannot
 show a PowerPoint file, and a PDF inside a page depends on the browser, so this
@@ -33,7 +35,9 @@ A PDF is drawn as it is. The original files are only read, never changed.
 repository, such as the opening of the course: only its pictures are kept, in
 slides/<folder>/<name of the file>/, and neither the file nor its PDF. With
 --leave-out the slides named are not drawn, and the deck is numbered without
-them. A page of docs/ shows such a deck with
+them. With --offer the file and its PDF are kept beside the pictures, and the page
+offers them to download: give a copy made for the room, not the trainer's file.
+A page of docs/ shows such a deck with
 <div class="ob-deck" data-deck="<folder>/<name of the file>"></div>.
 
 Needs Poppler (pdftoppm, pdfinfo, pdftotext) and Pillow.
@@ -173,8 +177,10 @@ def words_of(pdf: Path, pages: int) -> tuple[list[str], list[str]]:
     return titles, texts
 
 
-def render(deck: Path, given: Path | None, out: Path | None = None, leave_out: frozenset = frozenset()) -> dict:
-    """Draw a deck. With out it is an extra deck: drawn there, and only its pictures kept."""
+def render(deck: Path, given: Path | None, out: Path | None = None, leave_out: frozenset = frozenset(),
+           offer: bool = False) -> dict:
+    """Draw a deck. With out it is an extra deck: drawn there, and only its pictures kept,
+    unless offer keeps the file and its PDF too."""
     from PIL import Image
 
     extra = out is not None
@@ -227,6 +233,12 @@ def render(deck: Path, given: Path | None, out: Path | None = None, leave_out: f
         if deck.suffix.lower() != ".pdf" and not extra and pdf != deck.with_suffix(".pdf"):
             shutil.copyfile(pdf, out / (slug(deck.stem) + ".pdf"))
             info["pdf"] = slug(deck.stem) + ".pdf"
+        if offer:   # an extra deck offered to download: the file and its PDF, beside the pictures
+            shutil.copyfile(deck, out / deck.name)
+            info["file"] = deck.name
+            if deck.suffix.lower() != ".pdf":
+                shutil.copyfile(pdf, out / (slug(deck.stem) + ".pdf"))
+                info["pdf"] = slug(deck.stem) + ".pdf"
         info["text"] = texts
         (out / "deck.json").write_text(json.dumps(info, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return info
@@ -242,6 +254,8 @@ def main() -> int:
                     help="draw a deck that is not in sessions/ into slides/FOLDER/, pictures only")
     ap.add_argument("--leave-out", type=int, nargs="+", default=[], metavar="N",
                     help="with --extra: the slides that are not to be shown")
+    ap.add_argument("--offer", action="store_true",
+                    help="with --extra: keep the file and its PDF, and offer them to download")
     args = ap.parse_args()
 
     if args.extra:
@@ -251,14 +265,16 @@ def main() -> int:
         if not re.fullmatch(r"[a-z0-9-]+", folder) or (SESSIONS / folder.upper()).is_dir():
             sys.exit("--extra: the folder is a short name in small letters that is not a session, such as welcome")
         out = SLIDES / folder / slug(deck.stem)
-        info = render(deck, args.pdf, out=out, leave_out=frozenset(args.leave_out))
+        if args.offer and args.leave_out:
+            sys.exit("--offer gives the file as it is: make a copy without those slides instead of --leave-out")
+        info = render(deck, args.pdf, out=out, leave_out=frozenset(args.leave_out), offer=args.offer)
         weight = sum(f.stat().st_size for f in out.iterdir()) / 1e6
         left = f", without {', '.join(map(str, info['left_out']))}" if info.get("left_out") else ""
         print(f"  drawn       {out.relative_to(ROOT).as_posix()}: {info['n']} slides{left} "
               f"from {info['made_from']}, {weight:.1f} MB")
         return 0
-    if args.leave_out:
-        sys.exit("--leave-out goes with --extra")
+    if args.leave_out or args.offer:
+        sys.exit("--leave-out and --offer go with --extra")
 
     found = decks(args.sessions)
     if args.pdf:
@@ -287,7 +303,7 @@ def main() -> int:
     for left in sorted(p for p in SLIDES.glob("*/*") if p.is_dir()) if SLIDES.is_dir() else []:
         meta = left / "deck.json"
         if meta.is_file() and json.loads(meta.read_text(encoding="utf-8")).get("extra"):
-            continue   # an extra deck: its file is not kept here
+            continue   # an extra deck: no file under sessions/ to look for
         if not args.sessions and left not in {home(d) for d in found}:
             print(f"  no file     {left.relative_to(ROOT).as_posix()}: the file it was drawn from is gone")
     if args.check and todo:

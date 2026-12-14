@@ -69,15 +69,23 @@ shown as pages to scroll.
 A deck that is not the material of a session, such as the opening of the course,
 is drawn with `--extra`. Its file stays out of the repository: only the pictures
 of its slides are kept, and the slides named after `--leave-out` are not drawn.
+With `--offer` the file and its PDF are kept beside the pictures and offered to
+download. Give `--offer` a copy made for the room, without the slides and the
+speaker notes the room should not get: it keeps the file as it is.
 
 ```bash
 python3 slides.py --extra welcome Intro.pptx --pdf Intro.pdf --leave-out 8 11
+python3 slides.py --extra welcome Intro_for_the_room.pptx --pdf Intro_for_the_room.pdf --offer
 ```
 
 A page of `docs/` shows such a deck with
 `<div class="ob-deck" data-deck="welcome/Intro"></div>`, where `welcome/Intro` is
-its folder under `slides/`. The page says how many of the slides it shows and
-offers nothing to download.
+its folder under `slides/`. The page says how many of the slides it shows, and
+offers the file and its PDF when `--offer` kept them.
+
+A page of `docs/` with `home` in its entry in `site.toml` gets a box on the home
+page, above the strip of the session that is on now: the text of `home`
+(`**bold**` allowed), a link to the page and the files of its slides.
 
 A heavy picture in a guide is shown as a lighter copy. `pictures.py` writes a
 WebP copy of every picture under `sessions/` of 150 kB or more into `light/`,

@@ -119,6 +119,7 @@ class Page:
     search: list = field(default_factory=list)  # (anchor, heading, text) for the search
     folder_token: str = ""       # the word its commands use for the reader's folder
     steps: list = field(default_factory=list)   # the headings of a trainer's guide a reader can tick
+    home: str = ""               # a page of docs/ with a box on the home page: what the box says
 
 
 def url_of(file: str) -> str:
@@ -354,7 +355,7 @@ class Builder:
         for section in cfg["section"]:
             for entry in section["pages"]:
                 pages.append(Page(file=entry["file"], nav=entry["nav"], section=section,
-                                  icon=entry.get("icon", "")))
+                                  icon=entry.get("icon", ""), home=entry.get("home", "")))
             if not section.get("day"):
                 continue
             todays = sorted((s for s in cfg["session"] if s["day"] == section["day"]),
@@ -700,14 +701,29 @@ class Builder:
 
     def extra_deck(self, page: Page, key: str, found: list) -> str:
         """A deck that is not the material of a session, in a page of docs/: the
-        pictures slides.py --extra drew of it. Its file is not in the repository,
-        so the page shows the slides and offers nothing to download."""
+        pictures slides.py --extra drew of it. Its file is in the repository only
+        when slides.py --offer kept it there, and then the page offers it, with
+        its PDF, to download; otherwise it offers nothing."""
         d = SLIDES / key
         if not (d / "deck.json").is_file():
             self.errors.append(f"{page.file}: slides/{key}/ is not drawn. Run python3 slides.py --extra")
             return ""
         info = json.loads((d / "deck.json").read_text(encoding="utf-8"))
-        view, words = self.deck(page, Path(info["source"]), "Slides", "slides", d, info)
+        files = ""
+        if info.get("file"):
+            mine = []
+            for name in (info["file"], info.get("pdf")):
+                if not name:
+                    continue
+                f = d / name
+                if not f.is_file():
+                    self.errors.append(f"slides/{key}/{name} is missing. Run python3 slides.py --extra ... --offer")
+                    continue
+                kind = DECKS.get(f.suffix.lower(), f.suffix.lstrip(".").upper())
+                mine.append(self.original(page, f"{d.relative_to(ROOT).as_posix()}/{name}",
+                                          f"{kind}, {human_size(f.stat().st_size)}", name, source=f))
+            files = f'<div class="dls">{"".join(mine)}</div>'
+        view, words = self.deck(page, Path(info["source"]), "Slides", "slides", d, info, files)
         found += words
         return view
 
@@ -1511,6 +1527,7 @@ class Builder:
   </div>
 </header>
 <div class="wrap">
+  {self.home_boxes(page)}
   <section class="now" id="now" aria-live="polite" hidden></section>
   <section class="weeksec" aria-labelledby="week-title">
     <h2 id="week-title">The week, stop by stop</h2>
@@ -1518,6 +1535,33 @@ class Builder:
     {self.week(page)}
   </section>
 </div>'''
+
+    def home_boxes(self, page: Page) -> str:
+        """A box on the home page for each page of docs/ that site.toml gives a
+        "home" text: what it is, a link to it, and the files of the slides it
+        shows, when slides.py --offer kept them, to download from here too."""
+        boxes = []
+        for p in self.pages:
+            if not p.home:
+                continue
+            files, decks = [], re.findall(r'<div class="ob-deck" data-deck="([A-Za-z0-9._/-]+)"></div>',
+                                          (DOCS / p.file).read_text(encoding="utf-8"))
+            for key in decks:
+                d = SLIDES / key
+                info = json.loads((d / "deck.json").read_text(encoding="utf-8")) if (d / "deck.json").is_file() else {}
+                for name in (info.get("file"), info.get("pdf")):
+                    if name and (d / name).is_file():
+                        f = d / name
+                        kind = DECKS.get(f.suffix.lower(), f.suffix.lstrip(".").upper())
+                        files.append(self.original(page, f"{d.relative_to(ROOT).as_posix()}/{name}",
+                                                   f"{kind}, {human_size(f.stat().st_size)}", name, source=f))
+            says = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", html.escape(p.home))
+            go = "See the slides" if decks else "Open the page"
+            dls = f'<div class="dls">{"".join(files)}</div>' if files else ""
+            boxes.append(f'<section class="homebox" aria-label="{html.escape(p.nav)}"><div class="homebox__text">'
+                         f'<p class="lab">{html.escape(p.nav)}</p><p class="homebox__says">{says} '
+                         f'<a href="{rel(page.url, p.url)}">{go}</a></p></div>{dls}</section>')
+        return "".join(boxes)
 
     def rail(self, page: Page) -> str:
         """The list beside a long page: the parts of a guide, or the headings."""

@@ -401,6 +401,12 @@ body.menu-is-open{overflow:hidden}
 .btn--primary:hover{background:var(--orange-dk);border-color:var(--orange-dk);transform:translateY(-1px)}
 
 .now{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:14px 18px;border-radius:var(--r);border:1px solid var(--line-2)}
+/* a page with a box on the home page (site.toml "home"), such as the welcome and its slides */
+.homebox{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;margin:0 0 14px;padding:16px 18px;border-radius:var(--r);border:1px solid var(--line-2)}
+.homebox__text{flex:1 1 300px;min-width:0}
+.homebox__text .lab{margin:0 0 4px}
+.homebox__says{margin:0}
+.homebox .dls{margin:0;gap:8px}
 .now__label{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:var(--r);border:1px solid var(--orange-line);color:var(--orange-ink);font-size:.76rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
 .now__text{flex:1 1 320px;min-width:0;line-height:1.4;color:var(--ink-2);font-size:.95rem}
 .now__text strong{display:block;color:var(--ink);font-size:1.04rem}
