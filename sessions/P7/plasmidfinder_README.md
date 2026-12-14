@@ -76,7 +76,7 @@ PlasmidFinder **only accepts FASTA (nucleotide) or FASTQ files**. Of the files g
 
 We need to set the working directory, input genome, database path, and output directory. Then we run `plasmidfinder` with the desired parameters.
 
-> Remeber when you saved your shovill genome from P3 you save it, for example, as "DRR427953\_shovill.fasta", so you only need to use the basename at the top of the page, "DRR427953".
+> Your shovill genome is saved, for example, as "DRR427953\_shovill.fasta", but you only need to use the basename at the top of the page, "DRR427953".
 
 > Also, you must not include the extension ".fna" for your complete genome, for example, "GCF\_040372185.1".
 
