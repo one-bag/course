@@ -85,8 +85,8 @@ The developers recommend installing with `pip` (and not cloning the code reposit
 ### 2.2 Download and index the databases
 
 ```bash
-mkdir -p /path/to/databases
-cd /path/to/databases
+mkdir -p ~/course/users/your-folder/databases
+cd ~/course/users/your-folder/databases
 
 git clone https://bitbucket.org/genomicepidemiology/resfinder_db/
 git clone https://bitbucket.org/genomicepidemiology/pointfinder_db/
@@ -105,9 +105,9 @@ done
 ResFinder needs to know where the databases are. Either set these variables or pass the paths with options (section 4.2):
 
 ```bash
-export CGE_RESFINDER_RESGENE_DB="/home/usuario/juan/WCSCourses/resfinder/databases/resfinder_db"
-export CGE_RESFINDER_RESPOINT_DB="/home/usuario/juan/WCSCourses/resfinder/databases/pointfinder_db"
-export CGE_DISINFINDER_DB="/home/usuario/juan/WCSCourses/resfinder/databases/disinfinder_db"
+export CGE_RESFINDER_RESGENE_DB=~/course/users/your-folder/databases/resfinder_db
+export CGE_RESFINDER_RESPOINT_DB=~/course/users/your-folder/databases/pointfinder_db
+export CGE_DISINFINDER_DB=~/course/users/your-folder/databases/disinfinder_db
 ```
 
 > These variables are **temporary**: they must be set again in every new terminal. Otherwise ResFinder stops with the error `Could not locate ResFinder database path`. To keep them, add the three lines to `~/.bashrc` (or `~/.zshrc`).
@@ -122,7 +122,7 @@ kma -v
 # Check the databases are present and indexed for Enterococcus faecium:
 ls $CGE_RESFINDER_RESPOINT_DB | grep -i enterococcus # species available for point mutations
 ls $CGE_DISINFINDER_DB | grep -i disinfectant # species available for disinfectant resistance
-cd /home/usuario/juan/WCSCourses/resfinder/databases/resfinder_db && git log -1 --format="%H %cd" # database version (commit and date)
+cd ~/course/users/your-folder/databases/resfinder_db && git log -1 --format="%H %cd" # database version (commit and date)
 ```
 
 > **Reproducibility:** when publishing results, report the ResFinder **version** and the **database versions** (commit or date of each repository).
@@ -167,7 +167,7 @@ path/to/GCF_000250945.2_ASM25094v2.fna
 
 ```bash
 # Set the working directory and create a results folder.
-WORK_DIR="/path/to/work_dir"
+WORK_DIR=~/course/users/your-folder/work
 mkdir -p "$WORK_DIR/results"
 cd $WORK_DIR
 
@@ -205,8 +205,8 @@ python -m resfinder \
     -ifa $FNA \
     -s "Enterococcus faecium" \
     --acquired --point \
-    -db_res /path/to/databases/resfinder_db \
-    -db_point /path/to/databases/pointfinder_db \
+    -db_res ~/course/users/your-folder/databases/resfinder_db \
+    -db_point ~/course/users/your-folder/databases/pointfinder_db \
     -l 0.6 \
     -t 0.8 \
     -o results/resfinder_${BASE}_thresholds

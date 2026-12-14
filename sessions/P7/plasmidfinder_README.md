@@ -68,7 +68,7 @@ plasmidfinder -h
 The database **is not included** with the program; it must be downloaded separately:
 
 ```bash
-WORK_DIR="/path/to/work_dir"
+WORK_DIR=~/course/users/your-folder/work
 cd "$WORK_DIR"
 git clone https://bitbucket.org/genomicepidemiology/plasmidfinder_db.git
 PLASMID_DB="$WORK_DIR/plasmidfinder_db"

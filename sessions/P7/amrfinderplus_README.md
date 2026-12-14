@@ -123,7 +123,7 @@ path/to/GCF_000250945.2_ASM25094v2.{fna,faa,gff3}
 
 ```bash
 # Set the working directory and create a results folder.
-WORK_DIR="/path/to/work_dir"
+WORK_DIR=~/course/users/your-folder/work
 mkdir -p "$WORK_DIR/results"
 cd $WORK_DIR
 

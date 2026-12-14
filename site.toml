@@ -44,6 +44,7 @@ hold = [
 keep = [
   "P2/*",             # Víctor corrected the three parts on GitHub on 12 December
   "P4/*",             # the commands of case study 2 put in code blocks on 13 December
+  "P7/*",             # the paths go to the reader's folder since 14 December
 ]
 
 # The people who teach. Their initials appear on every session; the colour is
@@ -294,6 +295,7 @@ start = "11:15"
 end = "13:00"
 title = "Typing, AMR and plasmid annotation"
 trainers = ["FC", "JS"]
+folder = "your-folder"
 # in the order of the title: typing, AMR, plasmids
 parts = ["mlst_README.md", "chewbbaca_README.md", "amrfinderplus_README.md",
          "resfinder_README.md", "plasmidfinder_README.md", "mob_suite_README.md"]
