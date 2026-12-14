@@ -7,38 +7,62 @@ Connect to the course VM by SSH (**Terminal 1**). On Windows, you can use **Moba
 <details markdown="1">
 <summary><strong>Find your assigned samples</strong></summary>
 
-Find your name in the <a href="https://docs.google.com/spreadsheets/d/1ZuWC61z_UA6x96hCbZiARBgGHX4nXh6wsIY-KS1wdeM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">class sheet</a> and enter your results in the same row. Your run ID is the part of the R1 filename before the first underscore. Use it to find your files below.
+Your Illumina run ID appears below your name. Enter your results in your row of the <a href="https://docs.google.com/spreadsheets/d/1ZuWC61z_UA6x96hCbZiARBgGHX4nXh6wsIY-KS1wdeM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">class sheet</a>.
 
-| Illumina run | Illumina FASTQ (R1 and R2) | Hybrid assembly FASTA |
+| Name and run ID | Illumina FASTQ (R1 and R2) | Hybrid assembly FASTA |
 | --- | --- | --- |
-| `DRR427953` | `DRR427953_1_filt.fastq.gz`<br>`DRR427953_2_filt.fastq.gz` | `GCF_040372185.1.fasta` |
-| `DRR427977` | `DRR427977_1_filt.fastq.gz`<br>`DRR427977_2_filt.fastq.gz` | `GCF_040369085.1.fasta` |
-| `ERR15204808` | `ERR15204808_1_filt.fastq.gz`<br>`ERR15204808_2_filt.fastq.gz` | `GCF_965641755.1.fasta` |
-| `SRR12969360` | `SRR12969360_1_filt.fastq.gz`<br>`SRR12969360_2_filt.fastq.gz` | `GCF_018219325.1.fasta` |
-| `SRR13267350` | `SRR13267350_1_filt.fastq.gz`<br>`SRR13267350_2_filt.fastq.gz` | `GCF_015999605.1.fasta` |
-| `SRR13273161` | `SRR13273161_1_filt.fastq.gz`<br>`SRR13273161_2_filt.fastq.gz` | `GCF_016406485.1.fasta` |
-| `SRR13284699` | `SRR13284699_1_filt.fastq.gz`<br>`SRR13284699_2_filt.fastq.gz` | `GCF_016406345.1.fasta` |
-| `SRR13308469` | `SRR13308469_1_filt.fastq.gz`<br>`SRR13308469_2_filt.fastq.gz` | `GCF_016415365.1.fasta` |
-| `SRR14507753` | `SRR14507753_1_filt.fastq.gz`<br>`SRR14507753_2_filt.fastq.gz` | `GCF_019175425.1.fasta` |
-| `SRR15725496` | `SRR15725496_1_filt.fastq.gz`<br>`SRR15725496_2_filt.fastq.gz` | `GCF_021398505.1.fasta` |
-| `SRR16805073` | `SRR16805073_1_filt.fastq.gz`<br>`SRR16805073_2_filt.fastq.gz` | `GCA_045160005.1.fasta` |
-| `SRR17662729` | `SRR17662729_1_filt.fastq.gz`<br>`SRR17662729_2_filt.fastq.gz` | `GCF_023375425.1.fasta` |
-| `SRR19612302` | `SRR19612302_1_filt.fastq.gz`<br>`SRR19612302_2_filt.fastq.gz` | `GCF_023299725.1.fasta` |
-| `SRR19612304` | `SRR19612304_1_filt.fastq.gz`<br>`SRR19612304_2_filt.fastq.gz` | `GCF_023299325.1.fasta` |
-| `SRR22302543` | `SRR22302543_1_filt.fastq.gz`<br>`SRR22302543_2_filt.fastq.gz` | `GCF_026409165.1.fasta` |
-| `SRR22998460` | `SRR22998460_1_filt.fastq.gz`<br>`SRR22998460_2_filt.fastq.gz` | `GCA_043302005.1.fasta` |
-| `SRR23190411` | `SRR23190411_1_filt.fastq.gz`<br>`SRR23190411_2_filt.fastq.gz` | `GCF_028335585.1.fasta` |
-| `SRR26465536` | `SRR26465536_1_filt.fastq.gz`<br>`SRR26465536_2_filt.fastq.gz` | `GCF_038441125.1.fasta` |
-| `SRR26465558` | `SRR26465558_1_filt.fastq.gz`<br>`SRR26465558_2_filt.fastq.gz` | `GCF_038441145.1.fasta` |
-| `SRR32500639` | `SRR32500639_1_filt.fastq.gz`<br>`SRR32500639_2_filt.fastq.gz` | `GCF_046119215.1.fasta` |
-| `SRR32500643` | `SRR32500643_1_filt.fastq.gz`<br>`SRR32500643_2_filt.fastq.gz` | `GCF_046119235.1.fasta` |
+| Adrián Pedreira<br>`SRR23190411` | `SRR23190411_1_filt.fastq.gz`<br>`SRR23190411_2_filt.fastq.gz` | `GCF_028335585.1.fasta` |
+| Carlos Velasco<br>`SRR13273161` | `SRR13273161_1_filt.fastq.gz`<br>`SRR13273161_2_filt.fastq.gz` | `GCF_016406485.1.fasta` |
+| Claudia Guerrero<br>`SRR26465536` | `SRR26465536_1_filt.fastq.gz`<br>`SRR26465536_2_filt.fastq.gz` | `GCF_038441125.1.fasta` |
+| Elena Hernández<br>`SRR13308469` | `SRR13308469_1_filt.fastq.gz`<br>`SRR13308469_2_filt.fastq.gz` | `GCF_016415365.1.fasta` |
+| Elza Elizabete Liepina<br>`SRR22302543` | `SRR22302543_1_filt.fastq.gz`<br>`SRR22302543_2_filt.fastq.gz` | `GCF_026409165.1.fasta` |
+| Eva Ramírez<br>`DRR427977` | `DRR427977_1_filt.fastq.gz`<br>`DRR427977_2_filt.fastq.gz` | `GCF_040369085.1.fasta` |
+| Isabel Cerezo<br>`DRR427953` | `DRR427953_1_filt.fastq.gz`<br>`DRR427953_2_filt.fastq.gz` | `GCF_040372185.1.fasta` |
+| Jazmin Conway<br>`SRR14507753` | `SRR14507753_1_filt.fastq.gz`<br>`SRR14507753_2_filt.fastq.gz` | `GCF_019175425.1.fasta` |
+| Johanna Elizabeth Ku<br>`SRR16805073` | `SRR16805073_1_filt.fastq.gz`<br>`SRR16805073_2_filt.fastq.gz` | `GCA_045160005.1.fasta` |
+| Juana María González<br>`SRR19612304` | `SRR19612304_1_filt.fastq.gz`<br>`SRR19612304_2_filt.fastq.gz` | `GCF_023299325.1.fasta` |
+| Lauren Woolfe<br>`SRR17662729` | `SRR17662729_1_filt.fastq.gz`<br>`SRR17662729_2_filt.fastq.gz` | `GCF_023375425.1.fasta` |
+| Marta Selma<br>`SRR19612302` | `SRR19612302_1_filt.fastq.gz`<br>`SRR19612302_2_filt.fastq.gz` | `GCF_023299725.1.fasta` |
+| Minja Stevanović<br>`SRR12969360` | `SRR12969360_1_filt.fastq.gz`<br>`SRR12969360_2_filt.fastq.gz` | `GCF_018219325.1.fasta` |
+| Natalia Seco<br>`SRR15725496` | `SRR15725496_1_filt.fastq.gz`<br>`SRR15725496_2_filt.fastq.gz` | `GCF_021398505.1.fasta` |
+| Nicoline Munk<br>`ERR15204808` | `ERR15204808_1_filt.fastq.gz`<br>`ERR15204808_2_filt.fastq.gz` | `GCF_965641755.1.fasta` |
+| Saba Kobakhidze<br>`SRR32500639` | `SRR32500639_1_filt.fastq.gz`<br>`SRR32500639_2_filt.fastq.gz` | `GCF_046119215.1.fasta` |
+| Sara Fajardo<br>`SRR32500643` | `SRR32500643_1_filt.fastq.gz`<br>`SRR32500643_2_filt.fastq.gz` | `GCF_046119235.1.fasta` |
+| Tiina Autio<br>`SRR22998460` | `SRR22998460_1_filt.fastq.gz`<br>`SRR22998460_2_filt.fastq.gz` | `GCA_043302005.1.fasta` |
+| Tinatin Elbakidze<br>`SRR26465558` | `SRR26465558_1_filt.fastq.gz`<br>`SRR26465558_2_filt.fastq.gz` | `GCF_038441145.1.fasta` |
+| Víctor López<br>`SRR13267350` | `SRR13267350_1_filt.fastq.gz`<br>`SRR13267350_2_filt.fastq.gz` | `GCF_015999605.1.fasta` |
+| Zoe Pasetsky<br>`SRR13284699` | `SRR13284699_1_filt.fastq.gz`<br>`SRR13284699_2_filt.fastq.gz` | `GCF_016406345.1.fasta` |
 
 </details>
 
 <details markdown="1">
 <summary><strong>Find your VM folder</strong></summary>
 
-In the server guide shared in class, open **Everyone’s folder** (section 9) and search for your name. Enter the folder name in **Your folder** at the top of the course page. If you’re using the downloaded guide, replace `casebe` in the commands with your folder name.
+Find your name below and enter your folder name in **Your folder** at the top of the course page. If you’re using the downloaded guide, replace `casebe` in the commands with your folder name.
+
+| Name | VM folder |
+| --- | --- |
+| Adrián Pedreira | `adpeba` |
+| Carlos Velasco | `cavere` |
+| Claudia Guerrero | `clgupe` |
+| Elena Hernández | `elheam` |
+| Elza Elizabete Liepina | `elli` |
+| Eva Ramírez | `evraar` |
+| Isabel Cerezo | `isceor` |
+| Jazmin Conway | `jaco` |
+| Johanna Elizabeth Ku | `joku` |
+| Juana María González | `jugoru` |
+| Lauren Woolfe | `lawo` |
+| Marta Selma | `masero` |
+| Minja Stevanović | `mist` |
+| Natalia Seco | `naseal` |
+| Nicoline Munk | `nimumi` |
+| Saba Kobakhidze | `sako` |
+| Sara Fajardo | `safahe` |
+| Tiina Autio | `tiau` |
+| Tinatin Elbakidze | `tiel` |
+| Víctor López | `viloma` |
+| Zoe Pasetsky | `zopa` |
 
 </details>
 
