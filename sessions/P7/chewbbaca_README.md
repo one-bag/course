@@ -231,14 +231,14 @@ You can explore the full interactive evaluation report locally by opening [`alle
 ```bash
 # Use "q" lo exit `less` and return to the command prompt.
 # Probably you will need to use a spreadsheet software to open the file and compare the two rows.:
-column -t -s $'\t' "$RESULTS_DIR/results_alleles.tsv" | less -S
-column -t -s $'\t' "$RESULTS_DIR/results_contigsInfo.tsv" | less -S
+column -t -s $'\t' "$RUN_OUT/results_alleles.tsv" | less -S
+column -t -s $'\t' "$RUN_OUT/results_contigsInfo.tsv" | less -S
 ```
 
 For more compact statistics, check `results_statistics.tsv`:
 
 ```bash
-column -t -s $'\t' "$RESULTS_DIR/results_statistics.tsv"
+column -t -s $'\t' "$RUN_OUT/results_statistics.tsv"
 ```
 
 ## 6. Citation and reproducibility
