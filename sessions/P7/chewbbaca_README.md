@@ -184,6 +184,8 @@ Open `allelecall_report.html` in a browser. With only one genome, add `--light` 
 
 The main comparison is in `results_alleles.tsv`: each row is a genome and each locus is a column. The sample identifiers will normally come from the input filenames. You will notice that this files are impossible to read in a terminal because they are wide tables. **Imaigine that you will have two rows, one for shovill assembly and one for the complete genome, but you will have 1423 columns, one for each locus**.
 
+We will inspect the results for the reference genome `GCF_058071585.1` and its Shovill asssembly.
+
 ```bash
 # Probably you will need to use a spreadsheet software to open the file and compare the two rows.:
 column -t -s $'\t' "/home/biouser3/course/users/juse/results/chewbbaca/allele_calls_contigs.fa_GCF_058071585.1/results_alleles.tsv" | less -S
