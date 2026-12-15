@@ -1,222 +1,378 @@
-# chewBBACA: cgMLST allele calling of a closed *Enterococcus faecium* genome
+# chewBBACA: cgMLST allele calling in *Enterococcus faecium*
 
-Practical guide for the bioinformatics course. Goal: install chewBBACA, prepare an *Enterococcus faecium* cgMLST schema, run the allele calling on **one genome** annotated with Bakta, and interpret the results.
+Practical guide to comparing the cgMLST profiles of a Shovill assembly and its corresponding complete genome.
 
 ---
 
 ## Contents
 
-- [chewBBACA: cgMLST allele calling of a closed *Enterococcus faecium* genome](#chewbbaca-cgmlst-allele-calling-of-a-closed-enterococcus-faecium-genome)
+- [chewBBACA: cgMLST allele calling in *Enterococcus faecium*](#chewbbaca-cgmlst-allele-calling-in-enterococcus-faecium)
   - [Contents](#contents)
   - [1. What does chewBBACA do?](#1-what-does-chewbbaca-do)
-  - [2. Recommended installation (without Docker)](#2-recommended-installation-without-docker)
-    - [2.1 Create the environment](#21-create-the-environment)
-    - [2.2 Get a schema](#22-get-a-schema)
-    - [2.3 Verify the installation](#23-verify-the-installation)
-  - [3. Input](#3-input)
-  - [4. Basic usage](#4-basic-usage)
-    - [4.0 Preparation](#40-preparation)
-    - [4.1 Allele calling](#41-allele-calling)
-    - [4.2 Run with extra output files](#42-run-with-extra-output-files)
-    - [4.3 Evaluate the result (optional)](#43-evaluate-the-result-optional)
-    - [4.4 Several genomes: extract the cgMLST (optional)](#44-several-genomes-extract-the-cgmlst-optional)
-    - [4.5 Example with sequencing data (optional)](#45-example-with-sequencing-data-optional)
-    - [4.6 Useful options](#46-useful-options)
-  - [5. Expected output](#5-expected-output)
-    - [`results_alleles.tsv`](#results_allelestsv)
-    - [Classifications](#classifications)
-    - [`results_contigsInfo.tsv`](#results_contigsinfotsv)
-    - [View the results in a readable format](#view-the-results-in-a-readable-format)
-    - [How to interpret the results](#how-to-interpret-the-results)
-  - [6. Common problems](#6-common-problems)
-  - [7. Citation](#7-citation)
+    - [Before starting: identify the matching assemblies](#before-starting-identify-the-matching-assemblies)
+    - [chewBBACA vs. MLST](#chewbbaca-vs-mlst)
+  - [2. Activate and verify the preinstalled environment](#2-activate-and-verify-the-preinstalled-environment)
+  - [3. Input files](#3-input-files)
+  - [4. Run allele calling on both assemblies](#4-run-allele-calling-on-both-assemblies)
+    - [4.1 Set up paths and the input list](#41-set-up-paths-and-the-input-list)
+    - [4.2 Run the complete allele-calling workflow](#42-run-the-complete-allele-calling-workflow)
+    - [4.3 Optional: evaluate the schema and allele calls](#43-optional-evaluate-the-schema-and-allele-calls)
+  - [5. Compare and inspect the results of a given example](#5-compare-and-inspect-the-results-of-a-given-example)
+    - [Inspect your own results](#inspect-your-own-results)
+  - [6. Citation and reproducibility](#6-citation-and-reproducibility)
+  - [More Information](#more-information)
+    - [Installation on another machine](#installation-on-another-machine)
+    - [Preparing a schema from cgMLST.org](#preparing-a-schema-from-cgmlstorg)
+    - [Alternative: Chewie-NS](#alternative-chewie-ns)
+    - [Other workflows and options](#other-workflows-and-options)
+      - [Extra output files](#extra-output-files)
+      - [Several genomes and cgMLST extraction](#several-genomes-and-cgmlst-extraction)
+      - [Sequencing reads](#sequencing-reads)
+      - [Several genomes: extract the cgMLST (optional)](#several-genomes-extract-the-cgmlst-optional)
+      - [Useful `AlleleCall` options](#useful-allelecall-options)
+      - [Protecting a shared schema](#protecting-a-shared-schema)
+    - [Output files and interpretation](#output-files-and-interpretation)
+      - [Main output files](#main-output-files)
+      - [`results_alleles.tsv`](#results_allelestsv)
+      - [Classifications](#classifications)
+      - [`results_statistics.tsv` and `results_contigsInfo.tsv`](#results_statisticstsv-and-results_contigsinfotsv)
+      - [Interpreting profiles](#interpreting-profiles)
+    - [Common problems](#common-problems)
 
 ---
 
 ## 1. What does chewBBACA do?
 
-chewBBACA ("BSR-Based Allele Calling Algorithm") is a software suite for creating, running, and evaluating **gene-by-gene typing schemas**: core genome MLST (**cgMLST**) and whole genome MLST (**wgMLST**). It compares the genes of a genome with a **schema** (a collection of loci, each with its known alleles) and assigns an allele number to every locus. The result is an **allelic profile**: one number per locus (more than 1,000 loci in a typical cgMLST schema, compared with 7 in classical MLST).
+chewBBACA ("BSR-Based Allele Calling Algorithm") is a software suite for creating, running and evaluating gene-by-gene typing schemes, including core genome MLST (**cgMLST**) and whole genome MLST (**wgMLST**). It compares genome genes with a schema (a collection of loci and their known alleles) and assigns an allele number or a classification to each locus. An allelic profile can contain more than 1,000 loci, compared with seven loci in classical MLST.
 
-In this practical we use the **allele calling** step (`AlleleCall`), which is the core of the tool:
+In this practical, we use **allele calling** (`AlleleCall`) to compare a Shovill assembly with the matching complete genome. chewBBACA predicts genes, compares them with the schema alleles and reports the result for each locus.
 
-1. Genes are predicted in the genome (Pyrodigal).
-2. Each gene is compared with the schema alleles (exact matches first, then BLAST Score Ratio, BSR).
-3. Each locus gets an allele number, a newly inferred allele, or a classification explaining why it could not be called.
+- chewBBACA does not detect plasmids or resistance genes. In a closed genome, `results_contigsInfo.tsv` can show which molecule contains each locus.
+- The schema defines the loci being typed; chewBBACA does not select or verify the species for you.
+- A single genome gives an allelic profile, not a measure of relatedness. Comparisons and distance interpretation require multiple genomes and a suitable threshold for the organism and schema.
 
-Allelic profiles from several genomes can be compared to estimate how closely related the isolates are (outbreak investigation, population studies).
+### Before starting: identify the matching assemblies
 
-**What it does not do:**
+Use the course sheet to identify the Shovill assembly and complete genome that correspond to the same strain:
 
-- **It does not detect plasmids or resistance genes.** It types the isolate through its core genes. However, in a closed genome, the `results_contigsInfo.tsv` file indicates **which molecule** (chromosome or plasmid) each locus is on.
-- **It does not include a schema.** You must provide one (downloaded or adapted from an external source). **chewBBACA does not choose or check the species**.
-- **A single genome gives a profile, not a relationship.** To say whether isolates are related you need at least two genomes and a distance threshold appropriate for the species and the schema.
+<a href="https://docs.google.com/spreadsheets/d/1g90DSIxnXKAhxLUkkhcUFDC1QgYH6moRIi0QYjiAXFE/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">Open the class sheet</a>.
 
----
+### chewBBACA vs. MLST
 
-## 2. Recommended installation (without Docker)
+|                                          | MLST                                                | chewBBACA                                                                                |
+| ---------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Main question                            | What is the sequence type (ST) of the isolate?      | What is the allelic profile of the isolate across a defined set of loci?                 |
+| Number of loci analyzed                  | Typically 7 housekeeping genes                      | Hundreds to thousands, depending on the scheme (cgMLST or wgMLST)                        |
+| Typing approach                          | Allele-based typing                                 | Allele-based typing                                                                      |
+| Uses predefined schemes                  | Yes                                                 | Yes                                                                                      |
+| Identifies alleles                       | Yes                                                 | Yes                                                                                      |
+| Assigns sequence types (STs)             | Yes                                                 | Not inherently; ST assignment requires an appropriate scheme and compatible nomenclature |
+| Supports cgMLST                          | No                                                  | Yes                                                                                      |
+| Supports wgMLST                          | No                                                  | Yes                                                                                      |
+| Creates custom typing schemes            | No                                                  | Yes                                                                                      |
+| Detects novel alleles                    | Can identify new alleles requiring database updates | Yes; can identify and assign new allele identifiers within a schema                      |
+| Compares isolates using allelic profiles | Limited to the loci included in the scheme          | Yes, across all loci in the selected scheme                                              |
+| Generates allelic distance matrices      | Not a standard function                             | Yes                                                                                      |
+| Supports population structure analysis   | Limited information from the MLST profile           | Provides allele-based data for downstream clustering and phylogenetic analysis           |
 
-chewBBACA is installed through **conda/Bioconda**, which also installs its dependencies (BLAST, MAFFT, FastTree, Pyrodigal). Docker is **not needed** for this exercise.
+## 2. Activate and verify the preinstalled environment
 
-> **Operating system:** Linux or macOS. On Windows, use WSL2 (Ubuntu).
+The `chewbbaca` environment and the adapted *E. faecium* schema are already available on the course machine. The schema path is:
 
-If you do not have conda, install [Miniconda](https://docs.conda.io/en/latest/miniconda.html) or [Miniforge](https://github.com/conda-forge/miniforge) and restart the terminal.
+```bash
+conda activate chewbbaca
+# Set the schema path for your own user folder if you copied it there:
+SCHEMA="/home/biouser3/course/shared/data/p7/chewbbaca_db/efaecium_schema"
+```
 
-### 2.1 Create the environment
+Verify the installation and confirm that the prepared schema is present:
+
+```bash
+chewBBACA.py -h
+chewBBACA.py AlleleCall -h
+conda list chewbbaca
+ls "$SCHEMA" | head
+```
+
+More details on installing chewBBACA, preparing the schema and the Chewie-NS alternative are in [More Information](#more-information).
+
+## 3. Input files
+
+Use nucleotide assemblies in FASTA format: `.fasta` for the Shovill assembly and `.fna` for the complete genome. Bakta annotations are not used by chewBBACA.
+
+| File             | Used? | Reason                                                             |
+| ---------------- | ----- | ------------------------------------------------------------------ |
+| `.fna`, `.fasta` | Yes   | Assembled nucleotide sequences.                                    |
+| `.faa`           | No    | Protein sequences; chewBBACA predicts genes from nucleotide input. |
+| `.gff3`          | No    | Standalone annotation file.                                        |
+| `.gbff`          | No    | This practical uses nucleotide FASTA input.                        |
+| FASTQ reads      | No    | Assemble reads before allele calling.                              |
+
+`AlleleCall -i` accepts a folder containing FASTA files or a text file with one genome path per line. This guide uses a path list so the two assemblies can be analysed together.
+
+## 4. Run allele calling on both assemblies
+
+### 4.1 Set up paths and the input list
+
+Replace `your-folder`, `your-shovill` and `your-complete` with the course user directory and matching assembly identifiers.
+
+```bash
+SHOVILL_ID="your-shovill"
+COMPLETE_ID="your-complete"
+
+SHOVILL_GENOME="/home/biouser3/course/shared/data/p7/shovill_genomes/${SHOVILL_ID}_shovill.fasta"
+COMPLETE_GENOME="/home/biouser3/course/shared/data/p7/complete_genomes/${COMPLETE_ID}/${COMPLETE_ID}.fna"
+
+WORK_DIR="/home/biouser3/course/users/your-folder/work"
+RESULTS_DIR="/home/biouser3/course/users/your-folder/results/chewbbaca"
+GENOMES_LIST="$WORK_DIR/genomes_shovill_and_complete.txt"
+RUN_OUT="$RESULTS_DIR/allele_calls_${SHOVILL_ID}_${COMPLETE_ID}"
+cd "$WORK_DIR"
+
+mkdir -p "$WORK_DIR" "$RESULTS_DIR"
+printf '%s\n' "$SHOVILL_GENOME" "$COMPLETE_GENOME" > "$GENOMES_LIST" # Generate the input list for AlleleCall.
+
+ls -lh "$SHOVILL_GENOME" "$COMPLETE_GENOME"
+cat "$GENOMES_LIST"
+```
+
+### 4.2 Run the complete allele-calling workflow
+
+The following command analyses both genomes in the same run using the course schema and chewBBACA's default calling mode and thresholds. It also writes files for inferred alleles, missing/unclassified loci and masked profiles.
+
+```bash
+chewBBACA.py AlleleCall \
+  -i "$GENOMES_LIST" \
+  -g "$SCHEMA" \
+  -o "$RUN_OUT" \
+  --no-inferred \
+  --output-novel \
+  --output-missing \
+  --output-masked \
+  --cpu 4
+```
+
+`AlleleCall` may add newly inferred alleles to the schema. We use the `--no-inferred` option to prevent the schema to be modified; see [Other workflows and options](#other-workflows-and-options) for safe alternatives when sharing a schema.
+
+### 4.3 Optional: evaluate the schema and allele calls
+
+`SchemaEvaluator` reports properties of the schema, such as locus size and diversity:
+
+```bash
+# NOT NECCESARY TO EXECUTE FOR THIS PRACTICAL.
+chewBBACA.py SchemaEvaluator \
+  -g "$SCHEMA" \
+  -o "$RESULTS_DIR/schema_evaluator" \
+  --cpu 4
+```
+
+`AlleleCallEvaluator` creates an interactive HTML report with classification counts and, for multiple genomes, profile comparison outputs:
+
+```bash
+chewBBACA.py AlleleCallEvaluator \
+  -i "$RUN_OUT" \
+  -g "$SCHEMA" \
+  -o "$RESULTS_DIR/allele_call_evaluator" \
+  --cpu 4
+```
+
+Open `allelecall_report.html` in a browser. With only one genome, add `--light` to skip the presence/absence matrix, distance matrix and tree.
+
+> **Note on expected console errors: Missing inferred alleles (`Error creating record ...` / `AttributeError`):** Because `AlleleCall` was executed with `--no-inferred`, newly inferred alleles (`INF-*`) were recorded in `results_alleles.tsv` without being written into the shared `$SCHEMA`. When `AlleleCallEvaluator` attempts to extract and align sequences for those specific loci using MAFFT, it cannot find the new allele IDs in the schema and skips their MSA (`Could not determine MSA for 9 loci`). This does **not** abort the creation of the HTML report, distance matrix, and core-genome tree are still generated properly.
+
+## 5. Compare and inspect the results of a given example
+
+The main comparison is in `results_alleles.tsv`: each row is a genome and each locus is a column. The sample identifiers will normally come from the input filenames. You will notice that this files are impossible to read in a terminal because they are wide tables. **Imaigine that you will have two rows, one for shovill assembly and one for the complete genome, but you will have 1423 columns, one for each locus**.
+
+```bash
+# Probably you will need to use a spreadsheet software to open the file and compare the two rows.:
+column -t -s $'\t' "/home/biouser3/course/users/juse/results/chewbbaca/allele_calls_contigs.fa_GCF_058071585.1/results_alleles.tsv" | less -S
+column -t -s $'\t' "/home/biouser3/course/users/juse/results/chewbbaca/allele_calls_contigs.fa_GCF_058071585.1/results_contigsInfo.tsv" | less -S
+```
+
+For more compact statistics, check `results_statistics.tsv`:
+
+```bash
+column -t -s $'\t' "/home/biouser3/course/users/juse/results/chewbbaca/allele_calls_contigs.fa_GCF_058071585.1/results_statistics.tsv"
+```
+
+```text
+FILE             EXC   INF  PLOT3  PLOT5  LOTSC  NIPH  NIPHEM  ALM  ASM  PAMA  LNF  Invalid CDSs  Classified_CDSs  Total_CDSs
+GCF_058071585.1  1385  9    0      0      0      12    0       3    3    0     11   0             1424             3163
+contigs          1394  0    0      0      0      1     11      3    3    0     11   0             1424             2918
+```
+
+- **1. Identical Core Locus Recovery (`EXC` + `INF`):**
+  - Both assemblies recover the exact same **1,394 valid loci** (`1385 EXC + 9 INF` in the closed genome vs. `1394 EXC + 0 INF` in Shovill). Because `GCF_058071585.1` was processed first during the run, chewBBACA inferred 9 novel alleles (`INF`) in memory and immediately matched those same 9 alleles as exact hits (`EXC`) in the Shovill assembly.
+- **2. Paralog Collapse in Short-Read Assembly (`NIPH` vs. `NIPHEM`):**
+  - The closed genome contains **12 `NIPH`** (non-identical paralogous hits) and **0 `NIPHEM`** (exact-match paralogous hits), whereas Shovill reports **1 `NIPH`** and **11 `NIPHEM`**. Short-read assembly tends to collapse slightly divergent repetitive or paralogous regions into identical copies, converting `NIPH` calls into `NIPHEM`.
+- **3. Zero Contig-Boundary Truncations (`PLOT3`, `PLOT5`, `LOTSC`):**
+  - No loci were truncated at contig edges (`PLOT3 = 0`, `PLOT5 = 0`, `LOTSC = 0`) in the Shovill assembly. Furthermore, all missing or size-variant loci (`LNF = 11`, `ALM = 3`, `ASM = 3`) are identical across both genomes, confirming they reflect true strain divergence from the schema rather than assembly artifacts.
+- **4. Core vs. Accessory Gene Content (`Classified_CDSs` vs. `Total_CDSs`):**
+  - **Identical cgMLST typing:** Both assemblies classify the exact same number of schema-related coding sequences (`Classified_CDSs = 1424`) and yield identical masked cgMLST profiles, confirming that the Shovill draft assembly is equally valid for core-genome phylogenetics and outbreak clustering.
+  - **Difference in total predicted genes (`3,163` vs. `2,918`):** Prodigal predicts **245 fewer total CDSs** in the Shovill assembly. This drop occurs in the **accessory genome** because short-read assembly collapses multicopy repetitive elements (such as insertion sequences, transposases, and prophages) into single contigs with higher coverage, and breaks or omits small ORFs located at contig boundaries.
+
+An identical profile means that these assemblies have matching calls for the schema loci; it does not prove that the assemblies are identical elsewhere in the genome. See [Output files and interpretation](#output-files-and-interpretation) for classifications and file details.
+
+We can also check the informtion in the `allelecall_report.html`:
+
+> Remember that you will need to change "your/path/to/local/machine" to a folder in your local machine where you want to copy the report.
+
+```bash
+scp -r biouser3@bioroom.uv.es:/home/biouser3/course/users/juse/results/chewbbaca/allele_call_evaluator your/path/to/local/machine
+```
+
+You can explore the full interactive evaluation report locally by opening [`allelecall_report.html`](./allele_call_evaluator/allelecall_report.html). You will see something similar to the following preview image:
+
+![chewBBACA AlleleCall Evaluation Report Preview](./html_chewbbaca.png)
+
+### Inspect your own results
+
+```bash
+# Use "q" lo exit `less` and return to the command prompt.
+# Probably you will need to use a spreadsheet software to open the file and compare the two rows.:
+column -t -s $'\t' "$RESULTS_DIR/results_alleles.tsv" | less -S
+column -t -s $'\t' "$RESULTS_DIR/results_contigsInfo.tsv" | less -S
+```
+
+For more compact statistics, check `results_statistics.tsv`:
+
+```bash
+column -t -s $'\t' "$RESULTS_DIR/results_statistics.tsv"
+```
+
+## 6. Citation and reproducibility
+
+When using chewBBACA, cite:
+
+> Mamede R, Vila-Cerqueira P, Carriço JA, Ramirez M. *chewBBACA 3: lowering the barrier for scalable and detailed whole- and core-genome multilocus sequence typing.* Genome Med. 2026;18:51. doi:10.1186/s13073-026-01625-x
+
+If using a schema from Chewie-NS, also cite:
+
+> Mamede R, Vila-Cerqueira P, Silva M, Carriço JA, Ramirez M. *Chewie Nomenclature Server (chewie-NS): a deployable nomenclature server for easy sharing of core and whole genome MLST schemas.* Nucleic Acids Res. 2021;49:D660–D666. doi:10.1093/nar/gkaa889
+
+For the *E. faecium* cgMLST scheme:
+
+> de Been M, Pinholt M, Top J, et al. *Core genome multilocus sequence typing scheme for high-resolution typing of Enterococcus faecium.* J Clin Microbiol. 2015;53(12):3788–3797. doi:10.1128/JCM.01946-15
+
+Report the chewBBACA version (`conda list chewbbaca`) and the schema source, name and version/download date.
+
+Repository: <https://github.com/B-UMMI/chewBBACA> · Documentation: <https://chewbbaca.readthedocs.io>
+
+## More Information
+
+### Installation on another machine
+
+chewBBACA is available through Conda/Bioconda, which installs dependencies including BLAST, MAFFT, FastTree and Pyrodigal. On a new Linux or macOS machine, create the environment with:
 
 ```bash
 conda create -y -c conda-forge -c bioconda -n chewbbaca chewbbaca
 conda activate chewbbaca
 ```
 
-- `-n chewbbaca`: name of the isolated environment.
-- `-c conda-forge -c bioconda`: download channels.
-- `conda activate chewbbaca`: enters the environment. Repeat it in every new terminal.
+On Windows, use WSL2 (Ubuntu). Docker is not required for this practical.
 
-### 2.2 Get a schema
+### Preparing a schema from cgMLST.org
 
-chewBBACA needs a schema before running. For *E. faecium*, the public cgMLST scheme from de Been et al. (2015) has **1,423 loci** and is available at Ridom's cgMLST.org. A schema from Ridom must be **adapted** (`PrepExternalSchema`) before use.
+The course schema was adapted in advance from the public *E. faecium* cgMLST scheme from de Been et al. (2015), available from [cgMLST.org](https://www.cgmlst.org/ncs). The source scheme has 1,423 loci. There is no need to download or prepare it during the practical.
+
+For reference, the allele archive can be downloaded and adapted on another machine:
 
 ```bash
-# Download the alleles of the scheme from cgMLST.org (internet access required).
-# NOTE: the scheme name follows the pattern <Species><number of loci>; https://www.cgmlst.org/ncs
-# We use -L to follow redirects, and -A to set a user agent (otherwise the server may reject the request).
-# We use -o to specify the output file name (ZIP file with all loci in FASTA format).
-curl -L -A "Mozilla/5.0" -o efaecium_cgMLST_alleles.zip "https://www.cgmlst.org/ncs/schema/991893/alleles/"
-# We use -q for quiet unzip, which does not print the list of files extracted.
-# We use -d to specify the output folder for the extracted FASTA files (one per locus).
+curl -L -A "Mozilla/5.0" \
+  -o efaecium_cgMLST_alleles.zip \
+  "https://www.cgmlst.org/ncs/schema/991893/alleles/"
+
 unzip -q efaecium_cgMLST_alleles.zip -d efaecium_cgMLST
 
-# Adapt the schema for chewBBACA.
-chewBBACA.py PrepExternalSchema -g efaecium_cgMLST -o efaecium_schema --cpu 4
+chewBBACA.py PrepExternalSchema \
+  -g efaecium_cgMLST \
+  -o efaecium_schema \
+  --cpu 4
 ```
 
-- `PrepExternalSchema`: validates the alleles (complete coding sequences, no ambiguous bases), chooses **representative alleles** for each locus, and writes a schema in the format chewBBACA needs. Use `-g` for the folder of external alleles and `-o` for the new schema.
+`PrepExternalSchema` validates and adapts external allele files to chewBBACA's schema format. It creates representative alleles and may report invalid loci or alleles. Ridom schemas do not include a Prodigal training file; provide `--ptf` during preparation or allele calling if a specific training file is required.
 
-> **Alternative: Chewie-NS.** If the species is available in the [Chewie-NS](https://chewbbaca.online/) server, the schema can be downloaded **ready to use** (with its Prodigal training file included):
->
-> ```bash
-> chewBBACA.py NSStats -m species # list species and their IDs
-> chewBBACA.py NSStats -m schemas --sp <SPECIES_ID> # list the schemas of a species
-> chewBBACA.py DownloadSchema -sp <SPECIES_ID> -sc <SCHEMA_ID> -o efaecium_schema
-> ```
->
-> The output folder must be empty or not exist yet. If not, delete it or change its name.
+### Alternative: Chewie-NS
 
-### 2.3 Verify the installation
+If the species and schema are available from the [Chewie-NS server](https://chewbbaca.online/), the schema can be downloaded in chewBBACA format, including its Prodigal training file:
 
 ```bash
-chewBBACA.py -h # list of modules
-chewBBACA.py AlleleCall -h # options of the allele calling
-conda list chewbbaca # installed version
-ls efaecium_schema | head # locus files (.fasta) and the "short" folder
+chewBBACA.py NSStats -m species
+chewBBACA.py NSStats -m schemas --sp <SPECIES_ID>
+chewBBACA.py DownloadSchema \
+  -sp <SPECIES_ID> \
+  -sc <SCHEMA_ID> \
+  -o efaecium_schema
 ```
 
-> **Reproducibility:** when publishing results, report the chewBBACA **version** and the **schema** used (source, name, and download date).
+Replace `<SPECIES_ID>` and `<SCHEMA_ID>` with the identifiers returned by `NSStats`. The destination must be empty or not exist.
 
----
+### Other workflows and options
 
-## 3. Input
+#### Extra output files
 
-chewBBACA accepts **assembled genomes** in FASTA format (extensions such as `.fasta` or `.fna`). Each file is one genome. The input option `-i` must be a **folder** with the FASTA files, or a **text file** with one path per line.
+The practical already requests `--output-novel`, `--output-missing` and `--output-masked` in its main command. Other output flags include:
 
-| Bakta file | Contents                       | Used?                 |
-| ---------- | ------------------------------ | --------------------- |
-| **`.fna`** | Assembled genome (nucleotides) | **Yes (recommended)** |
-| `.faa`     | Annotated proteins             | No                    |
-| `.gff3`    | Protein coordinates            | No                    |
-| `.gbff`    | GenBank annotated genome       | No                    |
+| Option                  | Output                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------- |
+| `--output-novel`        | FASTA file with new allele sequences inferred during the run.                   |
+| `--output-missing`      | FASTA/TSV files with sequences that led to missing or unclassified locus calls. |
+| `--output-masked`       | Profile with special classes replaced by `0` and `INF-` prefixes removed.       |
+| `--output-unclassified` | Additional output for unclassified sequences.                                   |
 
-chewBBACA predicts the genes itself, so the Bakta annotation is not used. The genome contains the chromosome and the plasmids; all contigs are analysed together.
+#### Several genomes and cgMLST extraction
 
-**Genome path for this exercise**:
-
-```
-path/to/GCF_000250945.2_ASM25094v2.fna
-```
-
-> **Sequencing data (reads):** chewBBACA **does not accept reads** (FASTQ), only assemblies. Assemble the reads first (see section 4.5).
-
----
-
-## 4. Basic usage
-
-### 4.0 Preparation
-
-```bash
-# Set the working directory and create the results folder.
-WORK_DIR=~/course/users/your-folder/work
-mkdir -p "$WORK_DIR/results"
-cd $WORK_DIR
-
-# Define the paths to the genome and to the adapted schema.
-# Inside the genome folder, you can have several genomes (one FASTA file per genome).
-genomes=/path/to/folder/with/genomes
-SCHEMA=$WORK_DIR/efaecium_schema
-```
-
-### 4.1 Allele calling
-
-```bash
-chewBBACA.py AlleleCall \
-    -i $genomes \
-    -g $SCHEMA \
-    -o results/allele_calls \
-    --cpu 4
-```
-
-- `-i genomes`: folder with the genome(s) to analyse.
-- `-g $SCHEMA`: schema folder.
-- `-o results/allele_calls`: output folder. If it already exists, a subfolder `results_<TIMESTAMP>` is created inside it.
-- `--cpu 4`: number of CPU cores.
-
-By default the process uses the **Prodigal training file stored in the schema folder** (if the schema has one), so `--ptf` is not needed.
-
-> **The schema changes during the run.** When new alleles are found, chewBBACA **adds them to the schema**. If several people or processes use the same schema folder at the same time, add `--no-inferred` (new alleles are reported but not added), or give each one a copy of the schema. Before sharing a schema, run it once on a single genome.
-
-### 4.2 Run with extra output files
-
-```bash
-chewBBACA.py AlleleCall \
-    -i $genomes \
-    -g $SCHEMA \
-    -o results/allele_calls_extra \
-    --output-novel \
-    --output-missing \
-    --output-masked \
-    --cpu 4
-```
-
-- `--output-novel`: FASTA file with the new alleles inferred in this run (`novel_alleles.fasta`).
-- `--output-missing`: FASTA and TSV files with the sequences that caused loci to be classified as `ASM`, `ALM`, `PLOT3`, `PLOT5`, `LOTSC`, `NIPH`, `NIPHEM`, or `PAMA` (see section 5).
-- `--output-masked`: TSV file with *masked* profiles, where special classes are replaced by `0` and the `INF-` prefix is removed (`results_alleles_masked.tsv`).
-
-### 4.3 Evaluate the result (optional)
-
-```bash
-chewBBACA.py AlleleCallEvaluator \
-    -i results/allele_calls \
-    -g $SCHEMA \
-    -o results/allele_call_evaluator \
-    --light \
-    --cpu 4
-```
-
-`AlleleCallEvaluator` builds an **interactive HTML report** (`allelecall_report.html`) with classification counts per genome and per locus. Open it in a web browser. With **one genome** use `--light`, which skips the presence-absence matrix, the distance matrix, and the tree (they need several genomes).
-
-The schema itself can also be evaluated (loci size, diversity, alignments):
-
-```bash
-chewBBACA.py SchemaEvaluator -g $SCHEMA -o results/schema_evaluator --cpu 4
-```
-
-### 4.4 Several genomes: extract the cgMLST (optional)
-
-With **several** genomes in `genomes/`, `AlleleCall` runs in the same way. Then, `ExtractCgMLST` determines which loci form the **core genome** in that dataset:
+When analysing a larger set of genomes, provide a folder or a file of paths to `AlleleCall`. Then use `ExtractCgMLST` to select loci present in a chosen proportion of genomes:
 
 ```bash
 chewBBACA.py ExtractCgMLST \
-    -i results/allele_calls/results_alleles.tsv \
-    -o results/cgmlst_matrix
+  -i "$RUN_OUT/results_alleles.tsv" \
+  -o "$RESULTS_DIR/cgmlst_matrix" \
+  --t 0.95
+```
+
+`--t` sets the proportion of genomes required for a locus to be included in the core. The default thresholds are 0.95, 0.99 and 1. The resulting matrix (for example `cgMLST95.tsv`) can be explored with external tools such as [GrapeTree](https://github.com/achtman-lab/GrapeTree). With one genome, core-genome extraction is not informative.
+
+#### Sequencing reads
+
+chewBBACA accepts assemblies, not FASTQ reads. Assemble Illumina reads first, for example using SPAdes:
+
+```bash
+conda install -n chewbbaca -c conda-forge -c bioconda spades
+spades.py --isolate \
+  -1 reads_R1.fastq.gz \
+  -2 reads_R2.fastq.gz \
+  -o spades_out
+
+mkdir -p genomes_reads
+cp spades_out/contigs.fasta genomes_reads/sample.fasta
+chewBBACA.py AlleleCall \
+  -i genomes_reads \
+  -g "$SCHEMA" \
+  -o "$RESULTS_DIR/allele_calls_reads" \
+  --cpu 4
+```
+
+Fragmented assemblies can have more `PLOT3`, `PLOT5` and `LNF` calls.
+
+#### Several genomes: extract the cgMLST (optional)
+
+With **several** genomes in `genomes/`, `AlleleCall` runs in the same way. Then, `ExtractCgMLST` determines which loci form the **core genome** in that dataset:
+
+In your local machine, copy the `results_alleles.tsv` file from the course machine to your own computer:
+
+```bash
+scp -r biouser3@bioroom.uv.es:/home/biouser3/course/users/juse/results/chewbbaca/allele_calls_contigs.fa_GCF_058071585.1 your/path/to/local/machine
+
+# You will need to install chewBBACA in your local machine to run the following command:
+# conda create -y -c conda-forge -c bioconda -n chewbbaca chewbbaca
+
+conda activate chewbbaca
+
+chewBBACA.py ExtractCgMLST \
+    -i ./allele_calls_contigs.fa_GCF_058071585.1/results_alleles.tsv \
+    -o ./allele_calls_contigs.fa_GCF_058071585.1/cgmlst_matrix
 ```
 
 - `--t`: minimum proportion of genomes that must contain a locus for it to be core (default: 0.95, 0.99, and 1). For example, `--t 0.95`.
@@ -224,167 +380,105 @@ chewBBACA.py ExtractCgMLST \
 The matrix `cgMLST95.tsv` can then be opened in [GrapeTree](https://github.com/achtman-lab/GrapeTree) (not part of chewBBACA) to draw a minimum spanning tree:
 
 ```bash
-conda install -n chewbbaca -c bioconda grapetree
+# conda install -n chewbbaca -c bioconda grapetree
+# Outside of the virtual machine, in your local machine, run
 grapetree # "Load Data" > select cgMLST95.tsv > method MSTreeV2
 ```
 
 > With a single genome, `ExtractCgMLST` is not informative: the "core genome" is just the loci found in that genome.
+> With two genomes, the visualization is trivial: the MSTreeV2 will show a single branch connecting the two profiles.
 
-### 4.5 Example with sequencing data (optional)
+![GrapeTree Visualization for Shovill and Complete Genomes](./grapetree.png)
 
-chewBBACA requires an assembly. With Illumina *paired-end* reads, assemble them first, for example with SPAdes (available through conda; **not part of chewBBACA**):
+#### Useful `AlleleCall` options
 
-```bash
-# Install SPAdes (if not already installed).
-conda install -n chewbbaca -c conda-forge -c bioconda spades
-spades.py --isolate -1 reads_R1.fastq.gz -2 reads_R2.fastq.gz -o spades_out
+| Option                                                                           | Function                                                                                     |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `-i`                                                                             | Input folder or text file containing genome paths.                                           |
+| `-g`                                                                             | Schema folder.                                                                               |
+| `-o`                                                                             | Output folder. If it already exists, chewBBACA may create a timestamped subfolder inside it. |
+| `--cpu`                                                                          | Number of CPU cores.                                                                         |
+| `--ptf`                                                                          | Prodigal training file; by default, the one stored in the schema is used if present.         |
+| `--no-inferred`                                                                  | Report inferred alleles without adding them to the schema. Useful when the schema is shared. |
+| `--gl`                                                                           | File listing loci to call, such as a locus list from `ExtractCgMLST`.                        |
+| `--bsr`                                                                          | BLAST Score Ratio threshold; by default, the value stored in the schema is used.             |
+| `--mode`                                                                         | Calling mode 1–4; mode 4 is the default and most complete mode.                              |
+| `--cds-input`                                                                    | Treat input FASTA sequences as coding sequences and skip gene prediction.                    |
+| `--output-novel`, `--output-missing`, `--output-unclassified`, `--output-masked` | Write additional output files.                                                               |
+| `--hash-profiles`                                                                | Write profiles with hashed alleles, such as CRC32.                                           |
 
-# Put the assembly in its own folder and run the allele calling.
-mkdir -p genomes_reads
-cp spades_out/contigs.fasta genomes_reads/sample.fasta
-chewBBACA.py AlleleCall -i genomes_reads -g $SCHEMA -o results/allele_calls_reads --cpu 4
-```
+Use `chewBBACA.py AlleleCall -h` for the options supported by the installed version.
 
-> With fragmented assemblies, `PLOT3`/`PLOT5` classifications (genes cut at the edge of a contig) and `LNF` (locus not found) are more common.
+#### Protecting a shared schema
 
-### 4.6 Useful options
+When new alleles are inferred, `AlleleCall` can add them to the schema. Avoid running multiple analyses concurrently against the same schema directory. Use one of these approaches when several users or jobs need to work independently:
 
-| Option                                                                           | Function                                                                                                                 |
-| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `-i`                                                                             | Folder with FASTA files, or text file with one path per line                                                             |
-| `-g`                                                                             | Schema folder                                                                                                            |
-| `-o`                                                                             | Output folder                                                                                                            |
-| `--cpu`                                                                          | Number of CPU cores                                                                                                      |
-| `--ptf`                                                                          | Prodigal training file. Default: the one stored in the schema. Recommended for consistent results if the schema has none |
-| `--no-inferred`                                                                  | Reports new alleles without adding them to the schema (needed when several processes share a schema)                     |
-| `--gl`                                                                           | File with a list of loci: allele calling only for those loci (for example, `cgMLSTschema95.txt` from `ExtractCgMLST`)    |
-| `--bsr`                                                                          | BLAST Score Ratio threshold. Default: the value stored in the schema                                                     |
-| `--mode`                                                                         | 1 to 4. Mode 4 (default) is the complete analysis; modes 1-3 are faster but do less (exact matches or partial analysis)  |
-| `--cds-input`                                                                    | Input FASTA files already contain coding sequences: skips gene prediction                                                |
-| `--output-novel`, `--output-missing`, `--output-unclassified`, `--output-masked` | Extra output files                                                                                                       |
-| `--hash-profiles`                                                                | Profiles with hashed alleles (for example, `crc32`)                                                                      |
+- Run the samples together in one `AlleleCall` invocation, as in this practical.
+- Give each user or analysis a separate copy of the starting schema.
+- Use `--no-inferred` to report inferred alleles without modifying the schema.
 
-Get the full list with `chewBBACA.py AlleleCall -h`.
+### Output files and interpretation
 
----
+#### Main output files
 
-## 5. Expected output
+| File                                           | Contents                                                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `results_alleles.tsv`                          | Main allelic profile table: one row per genome and one column per locus.                       |
+| `results_statistics.tsv`                       | Number of loci in each classification for every genome.                                        |
+| `results_contigsInfo.tsv`                      | Coordinates of each called locus (contig, start, stop and strand).                             |
+| `cds_coordinates.tsv`                          | Coordinates of predicted coding sequences.                                                     |
+| `loci_summary_stats.tsv`                       | Classification counts per locus.                                                               |
+| `invalid_cds.txt`                              | Coding sequences discarded, for example because they are too short or contain ambiguous bases. |
+| `paralogous_counts.tsv`, `paralogous_loci.tsv` | Loci matching CDSs similar to other loci.                                                      |
+| `logging_info.txt`                             | Run summary and log information.                                                               |
+| `novel_alleles.fasta`                          | Inferred novel allele sequences when `--output-novel` is requested.                            |
 
-The output folder contains:
+#### `results_alleles.tsv`
 
-| File                                           | Contents                                                                       |
-| ---------------------------------------------- | ------------------------------------------------------------------------------ |
-| **`results_alleles.tsv`**                      | **Allelic profile**: one row per genome, one column per locus. **Main result** |
-| `results_statistics.tsv`                       | Number of loci per classification (EXC, INF, LNF...) for each genome           |
-| `results_contigsInfo.tsv`                      | Coordinates of each locus in the genome (contig, start, stop, strand)          |
-| `cds_coordinates.tsv`                          | Coordinates of all CDSs predicted in each genome                               |
-| `loci_summary_stats.tsv`                       | Classification counts per locus                                                |
-| `invalid_cds.txt`                              | CDSs discarded (too short or with ambiguous bases)                             |
-| `paralogous_counts.tsv`, `paralogous_loci.tsv` | Loci that matched CDSs similar to other loci (paralogs)                        |
-| `logging_info.txt`                             | Summary of the run                                                             |
+The first column identifies the genome; the remaining columns correspond to loci. Values are allele numbers or classifications:
 
-### `results_alleles.tsv`
+| Genome | locus1 | locus2  | locus3 | locus4 | …   |
+| ------ | ------ | ------- | ------ | ------ | --- |
+| sample | 12     | `INF-3` | 1      | `LNF`  | …   |
 
-First column: genome identifier. Remaining columns: **one per locus**. The value is an allele number or a classification:
+#### Classifications
 
-| FILE            | locus1 | locus2 | locus3 | locus4 | locus5 | …   | locus1423 |
-| --------------- | ------ | ------ | ------ | ------ | ------ | --- | --------- |
-| *(genome name)* | 12     | INF-3  | 1      | LNF    | PLOT3  | …   | NIPH      |
+| Value            | Meaning                                                                                     |
+| ---------------- | ------------------------------------------------------------------------------------------- |
+| Number           | **EXC**: exact match (100% DNA identity) to a known allele.                                 |
+| `INF-n`          | **INF**: inferred novel allele, similar to the locus but not identical to a known allele.   |
+| `LNF`            | Locus not found.                                                                            |
+| `PLOT3`, `PLOT5` | Possible locus at a contig tip; the gene may be cut at a contig boundary.                   |
+| `LOTSC`          | Locus bigger than sequence contig.                                                          |
+| `NIPH`, `NIPHEM` | Non-informative paralogous hit; multiple CDSs match the same locus.                         |
+| `ASM`, `ALM`     | Allele smaller/larger than mode; size differs by more than 20% from the typical locus size. |
+| `PAMA`           | Paralogous match; the CDS is similar to more than one locus.                                |
 
-*(Schematic example. Values depend on the genome and the schema.)*
+Only `EXC` and `INF` are valid allele calls. Other classes indicate loci that cannot be used reliably as ordinary allele calls.
 
-### Classifications
+#### `results_statistics.tsv` and `results_contigsInfo.tsv`
 
-| Value           | Meaning                                                                                                             |
-| --------------- | ------------------------------------------------------------------------------------------------------------------- |
-| *number*        | **EXC**: exact match (100% DNA identity) with a known allele                                                        |
-| `INF-n`         | **INF**: new allele **inferred** (similar to the locus, but not identical to any known allele). Added to the schema |
-| `LNF`           | **Locus Not Found**: no similar sequence found                                                                      |
-| `PLOT3`/`PLOT5` | Possible Locus On the Tip of a contig: the gene may be cut at a contig edge                                         |
-| `LOTSC`         | Locus Bigger Than Sequence Contig: the matched allele is larger than the contig                                     |
-| `NIPH`/`NIPHEM` | Non-Informative Paralogous Hit: several CDSs of the genome match the same locus (`EM` = exact matches)              |
-| `ASM`/`ALM`     | Allele Smaller/Larger than Mode: size deviates more than 20% from the typical size of the locus                     |
-| `PAMA`          | Paralogous Match: the CDS is similar to more than one locus                                                         |
+Check `results_statistics.tsv` for the number of loci in each class. In `results_contigsInfo.tsv`, locus positions are represented as `contig&start-stop&strand`, for example `contig2&162560-161414&-1`. Strand `1` is forward and `-1` is reverse. In a complete genome, the contig identifier can help determine whether a locus is on the chromosome or a plasmid.
 
-Only `EXC` and `INF` are valid allele calls. The other classes mark loci that cannot be used reliably.
+#### Interpreting profiles
 
-### `results_contigsInfo.tsv`
+- A good, closed genome is expected to have most loci classified as `EXC` or `INF` and few or no `LNF` calls.
+- Many special classes (`PLOT`, `LOTSC`, `NIPH`, `ASM`, `ALM`, `PAMA`) can indicate fragmentation, paralogy or contamination.
+- Many `LNF` calls may indicate an unsuitable schema, incomplete genome or unsuitable training file.
+- `INF-n` calls are new alleles for this schema; by default, chewBBACA adds inferred alleles unless `--no-inferred` is used.
+- A profile alone does not establish relatedness. Compare multiple genomes and use a distance threshold suitable for the organism and schema.
+- Missing and special-class loci are masked as `0` when calculating distances with `ExtractCgMLST`.
 
-For each locus found, a value with the format `contig&start-stop&strand` (for example, `contig2&162560-161414&-1`). Strand `1` is forward and `-1` is reverse. For loci not found or with special classes, the classification is shown instead. In a closed genome, the contig tells you whether the locus is in the **chromosome or in a plasmid**.
+### Common problems
 
-### View the results in a readable format
+| Problem                                          | Cause or solution                                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| `chewBBACA.py: command not found`                | The environment is not active; run `conda activate chewbbaca`.                              |
+| A single `.fna` is passed to `-i`                | `-i` expects a folder or a text file with genome paths.                                     |
+| `DownloadSchema` does not download               | The destination may already exist and not be empty; choose an empty or new folder.          |
+| Results appear in a `results_<TIMESTAMP>` folder | The output folder already existed; inspect the timestamped subfolder.                       |
+| Many `LNF` loci                                  | Check the organism/schema match, genome quality and Prodigal training file.                 |
+| Many `PLOT`, `NIPH`, `ASM` or `ALM` calls        | Check assembly fragmentation, paralogy and sample quality.                                  |
+| Schema changes unexpectedly                      | Another run may have added inferred alleles. Use separate schema copies or `--no-inferred`. |
+| Adapted schema has no training file              | Ridom schemas do not include one; provide a suitable `--ptf` if required.                   |
 
-```bash
-# Classification counts for the genome
-column -t -s$'\t' results/allele_calls/results_statistics.tsv | less -S
-
-# Count of loci by class in results_alleles.tsv (numbers = EXC, INF- = INF)
-tail -n +2 results/allele_calls/results_alleles.tsv | cut -f2- | tr '\t' '\n' \
-    | sed -E 's/^INF-.*/INF/; s/^[0-9]+$/EXC/' | sort | uniq -c
-
-# Number of loci per contig (chromosome versus plasmids)
-tail -n +2 results/allele_calls/results_contigsInfo.tsv | cut -f2- | tr '\t' '\n' \
-    | grep '&' | cut -d'&' -f1 | sort | uniq -c
-```
-
-### How to interpret the results
-
-- **Check `results_statistics.tsv` first:** a good, closed genome should have most loci as `EXC` or `INF` and few or absent `LNF`.
-- **Many special classes** (`PLOT`, `LOTSC`, `NIPH`, `ASM`, `ALM`, `PAMA`) usually mean a low-quality genome (fragmented or contaminated).
-- **Many `LNF`** may mean that the schema does not fit the species, that the genome is incomplete, or that the training file is not suitable.
-- **`INF-n` alleles** are new for this schema; they are valid and are added to the schema (unless `--no-inferred` is used).
-- **A profile alone does not show relatedness:** compare profiles from several genomes (allelic distances) and use thresholds proposed for the species and schema.
-- **Missing loci** (`LNF` and the special classes) are not counted as differences when computing distances in `ExtractCgMLST` (they are masked as `0`).
-
----
-
-## 6. Common problems
-
-| Problem                                           | Cause and solution                                                                                                 |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `chewBBACA.py: command not found`                 | The environment is not active. Run `conda activate chewbbaca`                                                      |
-| Error when passing a single `.fna` file to `-i`   | `-i` expects a **folder** (or a text file with paths). Copy the genome to a folder                                 |
-| `DownloadSchema` does not download anything       | The output folder is not empty. Use an empty or non-existent folder                                                |
-| Results appear in a `results_<TIMESTAMP>` folder  | The `-o` folder already existed. Use a new name or look inside the subfolder                                       |
-| Many `LNF` loci                                   | Wrong schema or species, low-quality genome, or no training file. Check the assembly and the schema                |
-| Many `PLOT`, `NIPH`, `ASM`, or `ALM` classes      | Fragmented or contaminated genome. Check the assembly quality                                                      |
-| The schema is corrupted after running in parallel | Several processes updated the same schema. Use `--no-inferred` or a separate copy of the schema for each user      |
-| The adapted schema has no training file           | Ridom schemas do not include one. Provide `--ptf` (in `PrepExternalSchema` or `AlleleCall`) for consistent results |
-| Installation fails on Mac ARM or Windows          | Use WSL2 (Windows) or check the Bioconda requirements for your platform                                            |
-
----
-
-## 7. Citation
-
-When using chewBBACA, cite:
-
-> Mamede R, Vila-Cerqueira P, Carriço JA, Ramirez M. *chewBBACA 3: lowering the barrier for scalable and detailed whole- and core-genome multilocus sequence typing.* Genome Med. 2026;18:51. doi:10.1186/s13073-026-01625-x
-
-If you use a schema downloaded from Chewie-NS, also cite:
-
-> Mamede R, Vila-Cerqueira P, Silva M, Carriço JA, Ramirez M. *Chewie Nomenclature Server (chewie-NS): a deployable nomenclature server for easy sharing of core and whole genome MLST schemas.* Nucleic Acids Res. 2021;49:D660–D666. doi:10.1093/nar/gkaa889
-
-For the *E. faecium* cgMLST scheme:
-
-> de Been M, Pinholt M, Top J, et al. *Core genome multilocus sequence typing scheme for high-resolution typing of Enterococcus faecium.* J Clin Microbiol. 2015;53(12):3788-3797. doi:10.1128/JCM.01946-15
-
-Also report the **software version** (`conda list chewbbaca`) and the **schema** used.
-
-Repository: <https://github.com/B-UMMI/chewBBACA> · Documentation: <https://chewbbaca.readthedocs.io>
-
----
-
-**Verify before the class (run the complete workflow once):**
-
-- [ ] That the scheme name `Efaecium1423` and the download URL on cgMLST.org are correct, and that the download works from the classroom network.
-- [ ] Whether an *E. faecium* schema exists in Chewie-NS (`NSStats`) and its species and schema IDs. If so, decide which option to use in section 2.2.
-- [ ] Whether to provide a Prodigal training file (`--ptf`) for the Ridom schema, and where to get it.
-- [ ] How long `PrepExternalSchema` and `AlleleCall` take with 4 cores, and the disk space the schema uses. Prepare the schema **before** the class.
-- [ ] That the schema is restored (or copied) between runs, since `AlleleCall` adds new alleles to it.
-- [ ] That the `.fna` file of this genome is accepted and what the genome identifier in `results_alleles.tsv` looks like.
-- [ ] The actual counts for this strain (`EXC`, `INF`, `LNF`, special classes) and the contigs (chromosome or plasmids) in `results_contigsInfo.tsv`. Replace the schematic tables in section 5 if desired.
-- [ ] That `AlleleCallEvaluator --light` works with a single genome, and how long `SchemaEvaluator` takes.
-- [ ] Which additional *E. faecium* genomes will be used for the `ExtractCgMLST` and GrapeTree part (section 4.4), and the file names (`cgMLST95.tsv`).
-- [ ] The software version used (`conda list chewbbaca`).
-- [ ] The installation on the students' machines (especially Mac ARM and Windows/WSL2).
-- [ ] The SPAdes example in section 4.5 (it is not part of chewBBACA; adjust if using a different assembler).

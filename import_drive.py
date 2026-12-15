@@ -119,6 +119,20 @@ def linked_files(md: Path, folder: Path) -> list[Path]:
     return out
 
 
+def beside(page: Path) -> list[Path]:
+    """The files under an HTML file's folder that it loads or links to, such as its script."""
+    text = page.read_text(encoding="utf-8", errors="replace")
+    out = []
+    for t in HTML_TARGET.findall(text):
+        t = t.split("#")[0].split("?")[0]
+        if not t or re.match(r"^[a-z][a-z0-9+.-]*:", t) or t.startswith("/"):
+            continue
+        f = (page.parent / unquote(t)).resolve()
+        if f.is_file() and page.parent.resolve() in f.parents and f.suffix.lower() != ".md":
+            out.append(f)
+    return out
+
+
 def plan(folder: Path) -> tuple[list[Path], list[Path]]:
     """What to copy from one session folder, and what stays behind."""
     files = [f for f in sorted(folder.rglob("*")) if f.is_file() and f.name not in JUNK]
@@ -126,7 +140,11 @@ def plan(folder: Path) -> tuple[list[Path], list[Path]]:
     for f in files:
         if f.suffix.lower() == ".md":
             take.add(f.resolve())
-            take.update(linked_files(f, folder))
+            for linked in linked_files(f, folder):
+                take.add(linked)
+                if linked.suffix.lower() in (".html", ".htm"):
+                    # a report made by a tool loads its script and pictures from beside it
+                    take.update(beside(linked))
         elif f.suffix.lower() in DECKS:
             take.add(f.resolve())
     keep = [f for f in files if f.resolve() in take]

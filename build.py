@@ -122,6 +122,19 @@ class Page:
     home: str = ""               # a page of docs/ with a box on the home page: what the box says
 
 
+def beside(page: Path) -> list[Path]:
+    """The files in the same folder tree that an HTML file loads or links to, such as its script."""
+    text = page.read_text(encoding="utf-8", errors="replace")
+    out = []
+    for target in re.findall(r"""(?:src|href)\s*=\s*["']([^"'#?]+)""", text):
+        if re.match(r"^[a-z][a-z0-9+.-]*:", target) or target.startswith("/"):
+            continue
+        f = (page.parent / unquote(target)).resolve()
+        if f.is_file() and page.parent.resolve() in f.parents and f.suffix.lower() not in (".md",):
+            out.append(f)
+    return out
+
+
 def url_of(file: str) -> str:
     """docs path -> site URL, with a directory per page."""
     if file == "index.md":
@@ -252,6 +265,10 @@ class LinkRewriter(Treeprocessor):
                     site_path = found.relative_to(DOCS if DOCS in found.parents else ROOT).as_posix()
                     b.linked.append(found)
                     b.assets[site_path] = found
+                    if found.suffix.lower() in (".html", ".htm"):
+                        # a report made by a tool loads its script and pictures from beside it
+                        for dep in beside(found):
+                            b.assets[dep.relative_to(DOCS if DOCS in dep.parents else ROOT).as_posix()] = dep
                     new = quote(rel(page.url, site_path))
                     if el.tag == "img":
                         light = b.lighter(found)

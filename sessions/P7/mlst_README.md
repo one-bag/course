@@ -1,247 +1,308 @@
-# mlst: sequence typing (MLST) of a closed *Enterococcus faecium* genome
+# MLST: sequence typing of *Enterococcus faecium*
 
-Practical guide for the bioinformatics course. Goal: install `mlst`, run it on **one genome** annotated with Bakta, and interpret the results.
+Practical guide to running `mlst` on a Shovill assembly and its corresponding complete genome, and comparing their sequence types.
 
 ---
 
 ## Contents
 
-- [mlst: sequence typing (MLST) of a closed *Enterococcus faecium* genome](#mlst-sequence-typing-mlst-of-a-closed-enterococcus-faecium-genome)
+- [MLST: sequence typing of *Enterococcus faecium*](#mlst-sequence-typing-of-enterococcus-faecium)
   - [Contents](#contents)
-  - [1. What does mlst do?](#1-what-does-mlst-do)
-  - [2. Installation](#2-installation)
-  - [3. Input](#3-input)
-  - [4. Basic usage](#4-basic-usage)
-    - [4.1 Preparation](#41-preparation)
-    - [4.2 Recommended run: fixed scheme and full output](#42-recommended-run-fixed-scheme-and-full-output)
-    - [4.3 Other output formats and batch processing](#43-other-output-formats-and-batch-processing)
-    - [4.4 Example with sequencing data (optional)](#44-example-with-sequencing-data-optional)
-    - [4.5 Useful options](#45-useful-options)
-  - [5. Output and interpretation](#5-output-and-interpretation)
-    - [5.1 Output formats](#51-output-formats)
-    - [5.2 STATUS interpretation](#52-status-interpretation)
-    - [5.3 Allele symbols and thresholds](#53-allele-symbols-and-thresholds)
-    - [5.4 Interpreting an MLST profile](#54-interpreting-an-mlst-profile)
-    - [5.5 Inspecting the results](#55-inspecting-the-results)
-  - [6. Common problems](#6-common-problems)
-  - [7. Citation](#7-citation)
+  - [1. What does `mlst` do?](#1-what-does-mlst-do)
+    - [Before starting: identify the matching assemblies](#before-starting-identify-the-matching-assemblies)
+  - [2. Activate and verify the preinstalled environment](#2-activate-and-verify-the-preinstalled-environment)
+  - [3. Input files](#3-input-files)
+  - [4. Run `mlst` on both assemblies](#4-run-mlst-on-both-assemblies)
+    - [4.1 Set up the paths](#41-set-up-the-paths)
+    - [4.2 Run on the Shovill assembly](#42-run-on-the-shovill-assembly)
+    - [4.3 Run on the complete genome](#43-run-on-the-complete-genome)
+  - [5. Compare and inspect the results](#5-compare-and-inspect-the-results)
+    - [5.1 Interpreting profiles across assemblies](#51-interpreting-profiles-across-assemblies)
+    - [5.2 Inspecting the results](#52-inspecting-the-results)
+      - [Interpretation of `mlst` Results (`mlst.tsv`)](#interpretation-of-mlst-results-mlsttsv)
+    - [5.2 Inspecting your own the results](#52-inspecting-your-own-the-results)
+  - [6. Citation and reproducibility](#6-citation-and-reproducibility)
+  - [More Information](#more-information)
+    - [Installation on another machine](#installation-on-another-machine)
+    - [Other input formats and data types](#other-input-formats-and-data-types)
+    - [Other commands and options](#other-commands-and-options)
+    - [Output formats and interpretation](#output-formats-and-interpretation)
+      - [`STATUS`](#status)
+      - [Allele symbols](#allele-symbols)
+      - [Interpreting a profile](#interpreting-a-profile)
+    - [Common problems](#common-problems)
 
 ---
 
-## 1. What does mlst do?
+## 1. What does `mlst` do?
 
-`mlst` (Torsten Seemann) scans assembled genomes against **PubMLST** typing schemes to assign a **Sequence Type (ST)** using Multilocus Sequence Typing (MLST). Each scheme uses a set of housekeeping genes (*loci*); each distinct sequence is assigned an allele number, and the combination of alleles defines the ST.
+`mlst` (Torsten Seemann) scans assembled genomes against PubMLST typing schemes to assign a **Sequence Type (ST)** using Multilocus Sequence Typing. Each scheme defines housekeeping gene loci; each distinct sequence is assigned an allele number, and the combination of alleles defines the ST.
 
-For *E. faecium*, the scheme is `efaecium`, which uses seven loci: `adk`, `atpA`, `ddl`, `gdh`, `gyd`, `purK`, and `pstS`.
+The *E. faecium* scheme is `efaecium` and uses seven loci: `adk`, `atpA`, `ddl`, `gdh`, `gyd`, `purK` and `pstS`.
 
-**Applications and limitations:**
-- Provides standardised lineage/clone nomenclature and allows comparisons between isolates and studies.
-- Can support preliminary outbreak investigations, but an ST is not a phylogeny. Different strains may share an ST despite substantial genomic differences. For higher-resolution comparisons, use cgMLST (e.g. chewBBACA).
-- Does not detect antimicrobial resistance genes or plasmid types; use tools such as AMRFinderPlus, ResFinder, PlasmidFinder or MOB-suite for those analyses.
-- The scheme loci are chromosomal. However, `mlst` searches all sequences supplied in the input assembly and does not automatically exclude plasmids.
+MLST provides a standardized lineage label, but an ST is not a phylogeny: isolates with the same ST can still differ substantially elsewhere in their genomes. MLST does not identify antimicrobial resistance genes or plasmid types. Also, `mlst` searches every sequence supplied to it and does not automatically exclude plasmids.
 
----
+### Before starting: identify the matching assemblies
 
-## 2. Installation
+Use the course sheet to identify the Shovill assembly and complete genome that correspond to the same strain:
 
-`mlst` is available through **Bioconda**, which installs the tool and its dependencies, including BLAST and Perl modules. Docker is not required.
+<a href="https://docs.google.com/spreadsheets/d/1g90DSIxnXKAhxLUkkhcUFDC1QgYH6moRIi0QYjiAXFE/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">Open the class sheet</a>.
 
-**Requirements:** Linux or macOS; on Windows, use WSL2 (Ubuntu).
+## 2. Activate and verify the preinstalled environment
 
-If necessary, install [Miniconda](https://docs.conda.io/en/latest/miniconda.html) or [Miniforge](https://github.com/conda-forge/miniforge) first.
+The `mlst` Conda environment is already installed on the course machine. Activate it and verify that the tool and the *E. faecium* scheme are available:
 
 ```bash
-# Create and activate the environment.
-conda create -y -c conda-forge -c bioconda -n mlst mlst
 conda activate mlst
-```
 
-The environment isolates the tool and its dependencies. Activate it again whenever opening a new terminal.
-
-**Database:** PubMLST schemes are bundled with the Conda package; no separate download is required. The database snapshot therefore depends on the installed package version.
-
-Verify the installation:
-
-```bash
 mlst --help
 mlst --version
 mlst --info
 mlst --list | tr ' ' '\n' | grep -i efaecium
 ```
 
-`--info` reports scheme information, including loci, allele and ST counts, and database dates. Confirm that `efaecium` is available.
+`--info` reports scheme information, including loci, allele and ST counts, and database dates. Confirm that `efaecium` appears in the list. Installation instructions for a new machine are in [More Information](#installation-on-another-machine).
 
-> **Reproducibility:** record the software version and bundled PubMLST database snapshot/date when reporting results.
+## 3. Input files
 
----
+For a fair comparison, use the assembled nucleotide sequences (`.fasta` for Shovill and `.fna` for the complete genome). The same `efaecium` scheme and default thresholds will be used for both runs.
 
-## 3. Input
+`mlst` also accepts GenBank and EMBL files, but their annotations are not used to determine alleles. Protein FASTA (`.faa`) and standalone annotation files (`.gff3`) are not valid input. FASTQ reads must be assembled before running MLST; see [Other input formats and data types](#other-input-formats-and-data-types).
 
-`mlst` accepts assembled nucleotide sequences in FASTA, GenBank or EMBL format, including gzip-, bzip2- or zip-compressed files. It does not accept FASTQ reads, protein sequences or standalone annotation files.
+## 4. Run `mlst` on both assemblies
 
-| Bakta file | Contents                                  | Used?                 |
-| ---------- | ----------------------------------------- | --------------------- |
-| **`.fna`** | Assembled genome (nucleotide sequences)   | **Yes (recommended)** |
-| `.gbff`    | GenBank annotated genome                  | Yes                   |
-| `.faa`     | Annotated proteins                        | No                    |
-| `.gff3`    | Genome annotation and feature coordinates | No                    |
-
-The input is supplied as a **positional argument**, without an input option such as `-n`. GenBank and EMBL files are converted internally to FASTA using `any2fasta`; their annotations are not used to determine alleles.
-
-**Genome path for this exercise:**
-
-```text
-path/to/GCF_000250945.2_ASM25094v2.fna
-```
-
-> **Sequencing reads:** assemble FASTQ data before running `mlst` (section 4.4).  
-> **Chromosomes and plasmids:** all sequences in the input are searched. Use a chromosome-only FASTA when chromosome-only analysis is required.
-
----
-
-## 4. Basic usage
-
-### 4.1 Preparation
+### 4.1 Set up the paths
 
 ```bash
-WORK_DIR=~/course/users/your-folder/work
-mkdir -p "$WORK_DIR/results"
-cd "$WORK_DIR"
+SHOVILL_ID="your-shovill"
+COMPLETE_ID="your-complete"
 
-# Input genome and sample identifier.
-FNA="/path/to/GCF_000250945.2_ASM25094v2.fna"
-BASE=$(basename "$FNA" .fna)
+SHOVILL_GENOME="/home/biouser3/course/shared/data/p7/shovill_genomes/${SHOVILL_ID}_shovill.fasta"
+COMPLETE_GENOME="/home/biouser3/course/shared/data/p7/complete_genomes/${COMPLETE_ID}/${COMPLETE_ID}.fna"
+
+WORK_DIR="/home/biouser3/course/users/your-folder/work"
+RESULTS_DIR="/home/biouser3/course/users/your-folder/results/mlst"
+SHOVILL_OUT="$RESULTS_DIR/shovill_${SHOVILL_ID}"
+COMPLETE_OUT="$RESULTS_DIR/complete_${COMPLETE_ID}"
+mkdir -p "$WORK_DIR" "$SHOVILL_OUT" "$COMPLETE_OUT"
+cd "$WORK_DIR"
 ```
 
-### 4.2 Recommended run: fixed scheme and full output
+Check that both input files exist:
+
+```bash
+ls -lh "$SHOVILL_GENOME" "$COMPLETE_GENOME"
+```
+
+### 4.2 Run on the Shovill assembly
 
 ```bash
 mlst \
-    --full \
-    --scheme efaecium \
-    --label "$BASE" \
-    --threads 4 \
-    --outfile results/mlst.tsv \
-    "$FNA"
+  --full \
+  --scheme efaecium \
+  --label "$SHOVILL_ID" \
+  --outfile "$SHOVILL_OUT/mlst.tsv" \
+  "$SHOVILL_GENOME"
 ```
 
-`--full` produces the detailed tabular output; `--scheme` forces the known *E. faecium* scheme; `--label` replaces the input path with the sample identifier; `--threads` sets the number of BLAST threads (default: 1); and `--outfile` saves the results.
+### 4.3 Run on the complete genome
 
-`--scheme` is not generally required for `--full`, but is useful when the organism is known and consistent scheme selection is desired. It is required for `--legacy`.
-
-Alternatively, save standard output using shell redirection:
+Run this separately from the Shovill command so that a failure in one analysis does not prevent starting the other.
 
 ```bash
-mlst --full --scheme efaecium --label "$BASE" "$FNA" > results/mlst.tsv
+mlst \
+  --full \
+  --scheme efaecium \
+  --label "$COMPLETE_ID" \
+  --outfile "$COMPLETE_OUT/mlst.tsv" \
+  "$COMPLETE_GENOME"
 ```
 
-Use `--quiet` to suppress messages written to stderr.
+Both commands use the same scheme and default identity, coverage and scheme-selection thresholds. `--full` requests the detailed tabular output, `--scheme` selects *E. faecium*, `--label` gives the sample a concise identifier and `--outfile` saves the result. See [Other commands and options](#other-commands-and-options) for alternatives.
 
-Use `--csv` or `--json` to produce other output formats.
+## 5. Compare and inspect the results
 
-### 4.3 Other output formats and batch processing
+### 5.1 Interpreting profiles across assemblies
 
-**Automatic scheme detection**
+Compare the two rows, focusing on `ST`, `STATUS` and the seven-locus `ALLELES` profile:
+
+- **Same ST and alleles:** both assemblies support the same MLST profile.
+- **Same alleles but no registered ST:** the profile may be new to the PubMLST database; inspect `STATUS` and any allele symbols.
+- **A partial (`?`) or missing (`-`) allele in only one assembly:** fragmentation or sequence quality may have affected locus recovery. Check the contigs and the input sequences before drawing a biological conclusion.
+- **Different alleles or multiple alleles at a locus:** investigate the sequence and assembly. Possible explanations include a fragmented locus, mixed sample, duplicated homologous sequence or other assembly issue; the output alone does not distinguish these causes.
+
+An identical ST does not mean that the two assemblies are identical across the genome. MLST compares only the scheme loci. See [Output formats and interpretation](#output-formats-and-interpretation) for allele symbols and `STATUS` definitions.
+
+### 5.2 Inspecting the results
 
 ```bash
-mlst --full --label "$BASE" "$FNA" --outfile results/mlst_auto.tsv
+column -t -s $'\t' "/home/biouser3/course/users/juse/results/mlst/shovill_contigs.fa/mlst.tsv"
 ```
 
-`mlst` searches the available schemes and selects the best match according to the allelic matching score. The default minimum score for accepting an automatically selected scheme is 50. This is useful when the species or scheme is unknown; otherwise, specify `--scheme`.
-
-**Legacy table**
-
-```bash
-mlst --legacy --scheme efaecium --label "$BASE" "$FNA" --outfile results/mlst_legacy.tsv 
+```text
+FILE        SCHEME    ST  STATUS   SCORE  ALLELES
+contigs.fa  efaecium  80  PERFECT  100    atpA(9);ddl(1);gdh(1);purK(1);gyd(12);pstS(1);adk(1)
 ```
 
-Produces a header and one separate column per locus instead of combining locus and allele as `gene(allele)`. Requires `--scheme`.
-
-**Same genome in GenBank format**
-
 ```bash
-GBFF="${FNA%.fna}.gbff"
-
-mlst --full --scheme efaecium --label "$BASE" "$GBFF" --outfile results/mlst_genbank.tsv 
+# The same for the complete genome results.
+column -t -s $'\t' "/home/biouser3/course/users/juse/results/mlst/complete_GCF_058071585.1/mlst.tsv"
 ```
 
-The FASTA and GenBank files should produce the same MLST profile if they contain exactly the same nucleotide sequences. GenBank annotations are not used.
-
-**Multiple genomes (batch processing)**
-
-```bash
-mlst --full --scheme efaecium --nopath /path/to/genomes/*.fna --outfile results/mlst_all.tsv
+```text
+FILE             SCHEME    ST  STATUS   SCORE  ALLELES
+GCF_058071585.1  efaecium  80  PERFECT  100    atpA(9);ddl(1);gdh(1);purK(1);gyd(12);pstS(1);adk(1)
 ```
 
-Each genome produces one row. Omit `--label`, which is only valid for a single input file. `--nopath` retains filenames without directory paths.
+For each run, check:
 
-### 4.4 Example with sequencing data (optional)
+- `ST` and `STATUS` are recorded for the sample.
+- Any symbols such as `~`, `?`, `-` or comma-separated allele calls are understood before interpreting the result.
+  
+#### Interpretation of `mlst` Results (`mlst.tsv`)
 
-`mlst` requires an assembly. With Illumina *paired-end* reads, assemble them first using a separate assembler such as SPAdes (available through Bioconda; **not part of mlst**).
+When comparing the MLST profiles obtained from the short-read assembly (**Shovill**, `contigs.fa`) and the **closed reference genome** (`GCF_058071585.1`), both assemblies yield **100% concordant results**:
+
+* **1. Scheme and Sequence Type (`SCHEME` and `ST`):**
+  * Both assemblies are assigned to the **`efaecium`** (*Enterococcus faecium*) MLST scheme and belong to **Sequence Type 80 (`ST80`)**, a well-known hospital-adapted lineage often associated with vancomycin resistance (VRE).
+  * Both runs show `STATUS = PERFECT` and `SCORE = 100`, with no partial (`?`), novel (`~`), or missing (`-`) allele symbols.
+  * All **7 housekeeping loci** are recovered identically in both assemblies: `atpA(9);ddl(1);gdh(1);purK(1);gyd(12);pstS(1);adk(1)`.
+
+* **2. Impact of Assembly Quality on MLST:**
+  * Unlike plasmid reconstruction (where short-read fragmentation split large mobile elements), **Shovill fragmentation did not affect MLST typing**. Because the 7 housekeeping genes are chromosomal, conserved, and relatively short, every locus was completely and accurately assembled within individual contigs, providing the same typing resolution as the closed reference genome.
+
+### 5.2 Inspecting your own the results
 
 ```bash
-# Install SPAdes separately if necessary.
+column -t -s $'\t' "$SHOVILL_OUT/mlst.tsv"
+column -t -s $'\t' "$COMPLETE_OUT/mlst.tsv"
+```
+
+Try to answer the following questions:
+
+1. **Scheme and Sequence Type (`SCHEME` and `ST`):** Are both assemblies assigned to the same MLST scheme and Sequence Type (`ST`), or is either reported as untyped (`-`)?
+2. **Quality and Completeness (`STATUS` and `SCORE`):** Do both runs achieve a `PERFECT` status with a score of `100`, or is there a drop in confidence in the short-read assembly?
+3. **Allelic Profile Consistency (`ALLELES`):** Are all seven housekeeping loci recovered with identical allele numbers in both files?
+4. **Assembly Artifacts:** Do any allele symbols appear in the Shovill output, such as partial matches (`?`), novel alleles (`~`), missing loci (`-`), or multiple alleles (`,`), that are absent in the closed genome?
+5. **Biological vs. Technical Conclusions:** Based on these results, did contig fragmentation in the Shovill assembly affect core-genome MLST typing, and does an identical `ST` guarantee that both assemblies are identical outside these seven loci?
+
+## 6. Citation and reproducibility
+
+When using `mlst`, cite the software and PubMLST:
+
+> Seemann T. *mlst.* GitHub: <https://github.com/tseemann/mlst>
+
+> Jolley KA, Bray JE, Maiden MCJ. *Open-access bacterial population genomics: BIGSdb software, the PubMLST.org website and their applications.* Wellcome Open Res. 2018;3:124. doi:10.12688/wellcomeopenres.14826.1
+
+For the *E. faecium* scheme:
+
+> Homan WL, Tribe D, Poznanski S, et al. *Multilocus sequence typing scheme for Enterococcus faecium.* J Clin Microbiol. 2002;40(6):1963–1971.
+
+Report the `mlst` version (`mlst --version`) and PubMLST snapshot/database date (`mlst --info`).
+
+Repository: <https://github.com/tseemann/mlst> · Database: <https://pubmlst.org/efaecium>
+
+## More Information
+
+### Installation on another machine
+
+`mlst` is available through Bioconda and installs its dependencies, including BLAST and Perl modules. On a new Linux or macOS machine, create the environment with:
+
+```bash
+conda create -y -c conda-forge -c bioconda -n mlst mlst
+conda activate mlst
+```
+
+On Windows, use WSL2 (Ubuntu). The PubMLST schemes are bundled with the Conda package, so no separate database download is required. The database snapshot depends on the package version.
+
+### Other input formats and data types
+
+`mlst` accepts assembled nucleotide sequences in FASTA, GenBank or EMBL format, including gzip-, bzip2- or zip-compressed files.
+
+| File             | Usable? | Notes                                                             |
+| ---------------- | ------- | ----------------------------------------------------------------- |
+| `.fna`, `.fasta` | Yes     | Assembled nucleotide sequences; recommended for this comparison.  |
+| `.gbff`          | Yes     | GenBank sequence file; annotations are not used for allele calls. |
+| `.faa`           | No      | Protein sequences, not nucleotide input.                          |
+| `.gff3`          | No      | Standalone annotation file, not a genome sequence.                |
+| FASTQ reads      | No      | Assemble the reads first.                                         |
+
+GenBank and EMBL files are converted internally to FASTA using `any2fasta`. The tool searches all sequences supplied, including plasmid records; use a chromosome-only FASTA if chromosome-only analysis is required.
+
+Example using a Bakta GenBank file for the same complete genome:
+
+```bash
+GBFF="${COMPLETE_GENOME%.fna}.gbff"
+mlst --full --scheme efaecium --label "$COMPLETE_ID" \
+  --outfile "$COMPLETE_OUT/mlst_genbank.tsv" "$GBFF"
+```
+
+The GenBank and FASTA results should match if they contain exactly the same nucleotide sequences.
+
+For Illumina paired-end reads, assemble them first using a separate assembler such as SPAdes; SPAdes is not part of `mlst`.
+
+```bash
+# Example only: install SPAdes separately if it is not available.
 conda install -n mlst -c conda-forge -c bioconda spades
 
-# Assemble paired-end reads.
 spades.py --isolate \
-    -1 reads_R1.fastq.gz \
-    -2 reads_R2.fastq.gz \
-    -o spades_out
+  -1 reads_R1.fastq.gz \
+  -2 reads_R2.fastq.gz \
+  -o spades_out
 
-# Run MLST on the assembled contigs.
 mlst --full --scheme efaecium --label sample \
-    --outfile results/mlst_reads.tsv \
-    spades_out/contigs.fasta
+  --outfile "$RESULTS_DIR/mlst_reads.tsv" \
+  spades_out/contigs.fasta
 ```
 
-SPAdes recommends `--isolate` for high-coverage bacterial isolate Illumina data and read trimming before assembly.
+Fragmented assemblies may split a locus between contigs, resulting in a partial match or missing allele.
 
-> Fragmented assemblies may split a locus between contigs, resulting in a partial match (`n?`) or a missing allele (`-`).
+### Other commands and options
 
-### 4.5 Useful options
+The practical uses a fixed scheme and detailed output. Other options include:
 
-| Option                 | Function                                                                                                                                     |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--scheme`             | Forces a specific PubMLST scheme.                                                                                                            |
-| `--info`               | Reports available schemes, loci, allele and ST counts, and database dates.                                                                   |
-| `--list`, `--longlist` | Lists available schemes and, with `--longlist`, their loci.                                                                                  |
-| `--full`               | Detailed output with `FILE`, `SCHEME`, `ST`, `STATUS`, `SCORE` and `ALLELES`. Recommended.                                                   |
-| `--legacy`             | Older table with a header and one column per locus; requires `--scheme`.                                                                     |
-| `--label`              | Custom sample identifier instead of the input path; single input only.                                                                       |
-| `--nopath`             | Removes directory paths from filenames in the output.                                                                                        |
-| `--outfile`            | Writes tabular output to a specified file instead of stdout.                                                                                 |
-| `--csv`                | Produces comma-separated output; compatible with `--full` and `--legacy`.                                                                    |
-| `--json`               | Additionally writes results to a JSON file.                                                                                                  |
-| `--novel`              | Saves identified novel full-length allele sequences to FASTA for submission to PubMLST.                                                      |
-| `--threads`            | Number of BLAST threads (default: 1).                                                                                                        |
-| `--quiet`              | Suppresses messages written to stderr.                                                                                                       |
-| `--fofn`               | Reads input genome paths from a file, one per line.                                                                                          |
-| `--minid`              | Minimum nucleotide identity for reporting similar novel or partial alleles (default: 95-->95%).                                              |
-| `--mincov`             | Minimum percentage of the reference allele covered to report a partial allele (default: 50-->50%).                                           |
-| `--minscore`           | Minimum score (0–100) for automatic scheme selection (default: 50). Does not filter scheme selection when `--scheme` is explicitly supplied. |
+| Option                 | Function                                                                                        |
+| ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `--scheme`             | Forces a specific PubMLST scheme.                                                               |
+| `--info`               | Reports available scheme information, including loci, allele and ST counts, and database dates. |
+| `--list`, `--longlist` | Lists available schemes; `--longlist` also lists their loci.                                    |
+| `--full`               | Reports `FILE`, `SCHEME`, `ST`, `STATUS`, `SCORE` and `ALLELES`.                                |
+| `--legacy`             | Produces a header and one column per locus; requires `--scheme`.                                |
+| `--label`              | Uses a custom sample identifier instead of the input path; single input only.                   |
+| `--nopath`             | Removes directory paths from filenames in the output.                                           |
+| `--outfile`            | Writes the tabular output to a file instead of standard output.                                 |
+| `--csv`                | Produces comma-separated output; compatible with `--full` and `--legacy`.                       |
+| `--json`               | Writes results in JSON format.                                                                  |
+| `--novel`              | Saves identified novel full-length allele sequences to FASTA.                                   |
+| `--threads`            | Number of BLAST threads; default is 1.                                                          |
+| `--quiet`              | Suppresses messages written to stderr.                                                          |
+| `--fofn`               | Reads input genome paths from a file, one path per line.                                        |
+| `--minid`              | Minimum nucleotide identity for reporting similar novel or partial alleles; default is 95%.     |
+| `--mincov`             | Minimum reference-allele coverage for reporting a partial allele; default is 50%.               |
+| `--minscore`           | Minimum score (0–100) for automatic scheme selection; default is 50.                            |
 
-Keep `--minid`, `--mincov` and `--minscore` at their defaults unless there is a specific justification for changing them. Check the installed version's complete options with `mlst --help`.
+Automatic scheme detection selects the best match according to the allelic matching score. When the organism is known, specifying `--scheme efaecium` makes the scheme explicit. Keep thresholds at their defaults unless there is a specific justification for changing them; check `mlst --help` for the installed version.
 
----
+Examples:
 
-## 5. Output and interpretation
+```bash
+# Automatic scheme detection
+mlst --full --label "$COMPLETE_ID" \
+  --outfile "$COMPLETE_OUT/mlst_auto.tsv" "$COMPLETE_GENOME"
 
-### 5.1 Output formats
+# Legacy output (requires an explicit scheme)
+mlst --legacy --scheme efaecium --label "$COMPLETE_ID" \
+  --outfile "$COMPLETE_OUT/mlst_legacy.tsv" "$COMPLETE_GENOME"
 
-The default output is a headerless TSV table with one row per genome:
-
-```text
-FILE    SCHEME    ST    locus1(allele)    locus2(allele)    ...    locus7(allele)
+# Batch processing; one output row per input genome
+mlst --full --scheme efaecium --nopath \
+  /path/to/genomes/*.fna \
+  --outfile "$RESULTS_DIR/mlst_all.tsv"
 ```
 
-For `efaecium`, the seven loci are `adk`, `atpA`, `ddl`, `gdh`, `gyd`, `purK` and `pstS`.
+### Output formats and interpretation
 
-The recommended `--full` output adds a header and reports six columns:
-
-```text
-FILE    SCHEME    ST    STATUS    SCORE    ALLELES
-```
+The default output is a headerless TSV row per genome, with the file, scheme, ST and one allele column per locus. The recommended `--full` format has six columns:
 
 | Column    | Meaning                                                                            |
 | --------- | ---------------------------------------------------------------------------------- |
@@ -250,121 +311,63 @@ FILE    SCHEME    ST    STATUS    SCORE    ALLELES
 | `ST`      | Sequence Type; `-` if no registered ST can be assigned.                            |
 | `STATUS`  | Classification of the allelic profile.                                             |
 | `SCORE`   | Algorithmic matching score (0–100), not genome identity or statistical confidence. |
-| `ALLELES` | Locus-allele combinations, separated by semicolons.                                |
+| `ALLELES` | Locus-allele combinations separated by semicolons.                                 |
 
-Example (schematic):
+#### `STATUS`
 
-```text
-sample_001    efaecium    <ST>    <STATUS>    <SCORE>    adk(1);atpA(1);ddl(1);gdh(1);gyd(1);purK(1);pstS(1)
-```
-
-The scoring system assigns:
-
-| Points  | Match type                     |
-| ------- | ------------------------------ |
-| `+90/N` | Exact allele match             |
-| `+63/N` | Novel full-length allele match |
-| `+18/N` | Partial allele match           |
-| `0`     | Missing allele                 |
-| `+10`   | Match to a known ST profile    |
-
-Here, `N` is the number of loci in the scheme.
-
-### 5.2 STATUS interpretation
-
-| STATUS    | Meaning                                                                         |
+| Status    | Meaning                                                                         |
 | --------- | ------------------------------------------------------------------------------- |
 | `PERFECT` | Exact matches to a known ST profile.                                            |
-| `NOVEL`   | Alleles are identified, but the profile does not correspond to a registered ST. |
+| `NOVEL`   | Alleles are identified, but the profile is not a registered ST.                 |
 | `NONE`    | No allele matches were found.                                                   |
 | `MIXED`   | At least one locus has multiple alleles.                                        |
 | `MISSING` | At least one locus is missing.                                                  |
 | `BAD`     | None of the preceding categories apply and the score is below 70.               |
 | `OK`      | None of the preceding categories apply and the profile is otherwise acceptable. |
 
-Some STATUS categories are still under development and may change between software versions; `PERFECT`, `NOVEL`, `NONE` and `MIXED` are documented as stable categories.
+Some status categories may change between software versions; check the documentation for the installed release.
 
-### 5.3 Allele symbols and thresholds
+#### Allele symbols
 
-| Symbol | Meaning                                                | Length       | Identity    |
-| ------ | ------------------------------------------------------ | ------------ | ----------- |
-| `n`    | Exact match to known allele `n`.                       | 100%         | 100%        |
-| `~n`   | Full-length novel allele similar to known allele `n`.  | 100%         | ≥ `--minid` |
-| `n?`   | Partial match to known allele `n`.                     | ≥ `--mincov` | ≥ `--minid` |
-| `-`    | Allele not detected or below the reporting thresholds. | < `--mincov` | < `--minid` |
-| `n,m`  | Multiple alleles detected for the same locus.          | —            | —           |
+| Symbol | Meaning                                                |
+| ------ | ------------------------------------------------------ |
+| `n`    | Exact match to known allele `n`.                       |
+| `~n`   | Full-length novel allele similar to known allele `n`.  |
+| `n?`   | Partial match to known allele `n`.                     |
+| `-`    | Allele not detected or below the reporting thresholds. |
+| `n,m`  | Multiple alleles detected for the same locus.          |
 
-### 5.4 Interpreting an MLST profile
+The partial-allele and novel-allele calls depend on the `--mincov` and `--minid` thresholds.
 
-- **ST is a seven-locus profile label, not a phylogeny.** Isolates with the same ST share the same alleles at these loci, but this does not establish close whole-genome relatedness.
-- **A complete profile may have no registered ST.** Seven identified alleles can form a combination not yet registered in PubMLST; the ST may therefore be `-` and the status `NOVEL`.
-- **Inspect `~`, `?` and `-`.** They indicate novel full-length alleles, partial matches and missing alleles, respectively. Investigate these before interpreting an ST assignment.
-- **Missing `pstS`.** This locus is part of the standard *E. faecium* scheme. Deletions have been reported in some strains, but a missing call can also result from assembly fragmentation or sequence problems. Check the assembly and underlying sequence before concluding that the isolate lacks the locus.
-- **Multiple alleles (`n,m`).** These may indicate a mixed or contaminated sample, duplicated regions or multiple copies of a homologous sequence; investigate rather than assuming contamination.
-- **Novel alleles.** Submit new alleles to PubMLST for allele number assignment. Extract their sequences with:
+#### Interpreting a profile
 
-```bash
-mlst --scheme efaecium --novel results/novel_alleles.fasta "$FNA"
-```
+- An ST is a seven-locus profile label, not a phylogeny.
+- A complete allele profile may not correspond to a registered ST; inspect the `STATUS` and allele calls.
+- The `pstS` locus is part of the standard *E. faecium* scheme. If it is missing, check for a genuine deletion, assembly fragmentation or a sequence issue.
+- Multiple alleles at a locus may indicate a mixed sample, duplicated region or multiple copies of a homologous sequence. Investigate rather than assuming contamination.
+- Submit novel alleles to PubMLST for allele-number assignment. The `--novel` option can save full-length novel allele sequences.
 
-### 5.5 Inspecting the results
+For the full output, extract columns with:
 
 ```bash
-# Display the full table.
-column -t -s $'\t' results/mlst.tsv
+# Sample, ST and STATUS
+cut -f1-4 "$SHOVILL_OUT/mlst.tsv"
 
-# Extract ST and sample identifier from the recommended --full output.
-cut -f1,3 results/mlst.tsv
-
-# Extract sample name, ST and STATUS.
-cut -f1-4 results/mlst.tsv
-
-# Extract the allelic profiles (sixth column with --full).
-cut -f6 results/mlst.tsv
+# Allelic profile
+cut -f6 "$SHOVILL_OUT/mlst.tsv"
 ```
 
-For the headerless default output, use `cut -f3` for ST and `cut -f4-` for the allele columns.
+For headerless default output, use `cut -f3` for the ST and `cut -f4-` for allele columns.
 
----
+### Common problems
 
-## 6. Common problems
+| Problem                             | Cause or solution                                                                                                            |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `mlst: command not found`           | The environment is not active; run `conda activate mlst`.                                                                    |
+| Scheme is `-` and no ST appears     | Try `--scheme efaecium` and check the organism and assembly.                                                                 |
+| ST is `-` but alleles are present   | The profile may contain novel, partial or missing alleles, or may not match a registered ST. Inspect `ALLELES` and `STATUS`. |
+| `pstS` is missing                   | Check for a true deletion, assembly fragmentation or sequence problem.                                                       |
+| `--legacy` gives an error           | `--legacy` requires `--scheme`.                                                                                              |
+| Output file is empty                | Check the input path and output path; verify the genome file exists.                                                         |
+| `.faa` or `.gff3` supplied as input | Use assembled nucleotide FASTA (`.fna`) or a GenBank/EMBL sequence file.                                                     |
 
-| Problem                             | Cause and solution                                                                                                                             |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mlst: command not found`           | Environment is not active. Run `conda activate mlst`.                                                                                          |
-| Scheme is `-` and no ST appears     | No scheme matched. Try `--scheme efaecium` and check the organism and assembly.                                                                |
-| ST is `-` but alleles are present   | The profile may contain novel (`~`), partial (`?`) or missing (`-`) alleles, or may not match a registered ST. Inspect the profile and STATUS. |
-| `pstS` is missing                   | Check for a genuine deletion, assembly fragmentation or a sequence problem before interpreting it biologically.                                |
-| `--legacy` gives an error           | `--legacy` requires `--scheme`.                                                                                                                |
-| Output file is empty                | Check the output path and input variable. Use `--outfile` or redirect stdout with `>`, and verify `$FNA`.                                      |
-| `.faa` or `.gff3` supplied as input | These are not valid input formats. Use assembled nucleotide FASTA (`.fna`) or GenBank (`.gbff`).                                               |
-
----
-
-## 7. Citation
-
-When using `mlst`, cite the software and the PubMLST database:
-
-> Seemann T. *mlst.* GitHub: https://github.com/tseemann/mlst
-
-> Jolley KA, Bray JE, Maiden MCJ. *Open-access bacterial population genomics: BIGSdb software, the PubMLST.org website and their applications.* Wellcome Open Res. 2018;3:124. doi:10.12688/wellcomeopenres.14826.1
-
-For the *E. faecium* scheme:
-
-> Homan WL, Tribe D, Poznanski S, et al. *Multilocus sequence typing scheme for Enterococcus faecium.* J Clin Microbiol. 2002;40(6):1963–1971.
-
-Also report the software version (`mlst --version`) and PubMLST snapshot date.
-
-Repository: https://github.com/tseemann/mlst  
-Database: https://pubmlst.org/efaecium
-
----
-
-**Verify before the class (run the complete workflow once):**
-
-- [ ] `mlst --list` includes `efaecium`.
-- [ ] The Bakta `.fna` and `.gbff` files give the same result.
-- [ ] The actual ST and alleles have been checked for the example genome, including any `~`, `?` or `-` symbols. Replace schematic output with real results if appropriate.
-- [ ] Default `--minid`, `--mincov` and `--minscore` values and option names have been checked using `mlst --help`.
-- [ ] `--legacy`, `--csv` and `--json` have been tested with the installed version.
-- [ ] The SPAdes assembly example has been tested or adapted to the assembler used.

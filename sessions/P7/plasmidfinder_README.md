@@ -4,47 +4,53 @@ Practical guide for the bioinformatics course. Goal: run the preinstalled Plasmi
 
 ## Contents
 
-- [PlasmidFinder: plasmid detection in closed *Enterococcus faecium* genomes](#plasmidfinder-plasmid-detection-in-closed-enterococcus-faecium-genomes)  
-  - [Contents](#contents)  
-  - [1\. What does PlasmidFinder do?](#1-what-does-plasmidfinder-do)  
-  - [2\. Activate the preinstalled environment](#2-activate-the-preinstalled-environment)  
-  - [3\. Basic use: one genome](#3-basic-use-one-genome)  
-    - [3.1 Which Bakta file should you use?](#31-which-bakta-file-should-you-use)  
-    - [3.2 Run](#32-run)  
-  - [4\. Citation](#4-citation)  
-  - [5\. Exercise: compare shovill and complete genomes](#5-exercise-compare-shovill-and-complete-genomes)  
-    - [Interpretation and Key Differences](#interpretation-and-key-differences)  
-      - [1\. Identical Replicon Detection Across Both Assemblies](#1-identical-replicon-detection-across-both-assemblies)  
-      - [2\. Plasmid Fragmentation in Short-Read Assemblies](#2-plasmid-fragmentation-in-short-read-assemblies)  
-      - [3\. Differences in Sequencing Coverage (`cov=`)](#3-differences-in-sequencing-coverage-cov)  
-      - [4\. Why Small Plasmids Are Fully Assembled and Detected](#4-why-small-plasmids-are-fully-assembled-and-detected)  
-  - [6\. Exercise: inspect your own results](#6-exercise-inspect-your-own-results)  
-  - [7\. Exercise: reproduce web results (Optional)](#7-exercise-reproduce-web-results-optional)  
-  - [More Information](#more-information)  
-    - [Database](#database)  
-    - [Useful options](#useful-options)  
-    - [Example using sequencing reads (not used in the course)](#example-using-sequencing-reads-not-used-in-the-course)  
-    - [Expected output](#expected-output)  
-      - [`results_tab.tsv` columns](#results_tabtsv-columns)  
+- [PlasmidFinder: plasmid detection in closed *Enterococcus faecium* genomes](#plasmidfinder-plasmid-detection-in-closed-enterococcus-faecium-genomes)
+  - [Contents](#contents)
+  - [1. What does PlasmidFinder do?](#1-what-does-plasmidfinder-do)
+    - [Before starting... Remember your genome files](#before-starting-remember-your-genome-files)
+  - [2. Activate the preinstalled environment](#2-activate-the-preinstalled-environment)
+  - [3. Basic use: one genome](#3-basic-use-one-genome)
+    - [3.1 Which Bakta file should you use?](#31-which-bakta-file-should-you-use)
+    - [3.2 Run](#32-run)
+    - [3.3 Run the analysis on shovill and complete genomes](#33-run-the-analysis-on-shovill-and-complete-genomes)
+  - [4. Comparing the results obtained from a referenfe genome and its shovill assembly](#4-comparing-the-results-obtained-from-a-referenfe-genome-and-its-shovill-assembly)
+    - [Interpretation and Key Differences](#interpretation-and-key-differences)
+      - [1. Identical Replicon Detection Across Both Assemblies](#1-identical-replicon-detection-across-both-assemblies)
+      - [2. Plasmid Fragmentation in Short-Read Assemblies](#2-plasmid-fragmentation-in-short-read-assemblies)
+      - [3. Differences in Sequencing Coverage (`cov=`)](#3-differences-in-sequencing-coverage-cov)
+      - [4. Why Small Plasmids Are Fully Assembled and Detected](#4-why-small-plasmids-are-fully-assembled-and-detected)
+  - [5. Exercise: inspect your own results](#5-exercise-inspect-your-own-results)
+    - [Optional exercise: reproduce web results](#optional-exercise-reproduce-web-results)
+  - [6. Citation](#6-citation)
+  - [More Information](#more-information)
+    - [Database](#database)
+    - [Useful options](#useful-options)
+    - [Example using sequencing reads (not used in the course)](#example-using-sequencing-reads-not-used-in-the-course)
+    - [Expected output](#expected-output)
+      - [`results_tab.tsv` columns](#results_tabtsv-columns)
       - [Interpreting results in a closed genome](#interpreting-results-in-a-closed-genome)
-
+  
 ---
 
-## 1\. What does PlasmidFinder do?
+## 1. What does PlasmidFinder do?
 
 PlasmidFinder searches a DNA sequence (complete genome, draft assembly, or reads in FASTQ format) for **replication genes (*rep*)**, which are used to identify and classify plasmids by their **replicon / incompatibility group**.
 
 It compares your sequence against a database of known replicons and reports which replicons are present, their identity and coverage, and **which contig** they are on.
 
-> In a closed genome (chromosome \+ circularized plasmids), this lets you see **which replicon each plasmid carries**.
+> In a closed genome (chromosome + circularized plasmids), this lets you see **which replicon each plasmid carries**.
+
+### Before starting... Remember your genome files
+
+<a href="https://docs.google.com/spreadsheets/d/1g90DSIxnXKAhxLUkkhcUFDC1QgYH6moRIi0QYjiAXFE/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">Open the class sheet for identifying your shovill assemblies and complete genomes</a>.
 
 ---
 
-## 2\. Activate the preinstalled environment
+## 2. Activate the preinstalled environment
 
 The `plasmidfinder` environment and database are already prepared on the course machine. Database details are in [More Information](#more-information).
 
-```sh
+```bash
 # Only if creating the environment on a new machine:
 # conda create -n plasmidfinder -c conda-forge -c bioconda plasmidfinder git
 conda activate plasmidfinder
@@ -52,40 +58,42 @@ conda activate plasmidfinder
 
 You can also check the options and version of the installed tool:
 
-```sh
-plasmidfinder -h # Or plasmidfinder --help
-plasmidfinder -v # Or plasmidfinder --version
+```bash
+plasmidfinder -h # or plasmidfinder --help
+plasmidfinder -v # or plasmidfinder --version
 ```
 
 ---
 
-## 3\. Basic use: one genome
+## 3. Basic use: one genome
 
 ### 3.1 Which Bakta file should you use?
 
 PlasmidFinder **only accepts FASTA (nucleotide) or FASTQ files**. Of the files generated by Bakta:
 
-| File | Usable? | Reason |
-| :---- | :---- | :---- |
-| **`.fna`** | **Yes** | Genome nucleotide sequence (FASTA) |
-| **`.fastq`** | **Yes** | Short-read data (FASTQ) |
-| `.faa` | No | Contains proteins |
-| `.gbff`, `.gff3` | No | Annotation files, not FASTA sequences |
+| File             | Usable? | Reason                                |
+| ---------------- | ------- | ------------------------------------- |
+| **`.fna`**       | **Yes** | Genome nucleotide sequence (FASTA)    |
+| **`.fastq`**     | **Yes** | Short-read data (FASTQ)               |
+| `.faa`           | No      | Contains proteins                     |
+| `.gbff`, `.gff3` | No      | Annotation files, not FASTA sequences |
 
 ### 3.2 Run
 
 We need to set the working directory, input genome, database path, and output directory. Then we run `plasmidfinder` with the desired parameters.
 
-> Your shovill genome is saved, for example, as "DRR427953\_shovill.fasta", but you only need to use the basename at the top of the page, "DRR427953".
+> Your shovill genome is saved, for example, as "DRR427953_shovill.fasta", so you only need to use the basename at the top of the page, "DRR427953".
 
-> Also, you must not include the extension ".fna" for your complete genome, for example, "GCF\_040372185.1".
+> Also, you must not include the extension ".fna" for your complete genome, for example, "GCF_040372185.1".
 
-```sh
+```bash
 # The string "your-folder" will be replaced with your folder name if you specify it at the top of the page.
 # The string "your-shovill" will be replaced with the name of your shovill genome, and "your-complete" with the name of your complete genome.
 
 # Set the input complete genome.
 COMPLETED_GENOME="/home/biouser3/course/shared/data/p7/complete_genomes/your-complete/your-complete.fna"
+ls -lh "$COMPLETE_GENOME" # Check that the file exists.
+
 PLASMID_DB="/home/biouser3/course/shared/data/p7/plasmidfinder_db/" # Path to the preinstalled PlasmidFinder database.
 
 # Set the output directory for the results.
@@ -118,38 +126,30 @@ plasmidfinder \
 rm -f "$RESULTS_DIR/data.json"
 ```
 
-- `-i`: input genome (`.fna`).  
-- `-o`: output directory (create it beforehand with `mkdir`).  
-- `-p`: path to the prepared local database (see [More Information](#more-information)).  
-- `-d`: restrict the search to selected database files (omit it to use all available databases).  
-- `-l`: minimum coverage (default `0.60`).  
-- `-t`: minimum identity (default `0.90`).  
-- `-x`: include alignment files and tabulated results.  
-- `--legacy`: include a file in LEGACY JSON format.  
-- `-j`: include a file in JSON format.  
+- `-i`: input genome (`.fna`).
+- `-o`: output directory (create it beforehand with `mkdir`).
+- `-p`: path to the prepared local database (see [More Information](#more-information)).
+- `-d`: restrict the search to selected database files (omit it to use all available databases).
+- `-l`: minimum coverage (default `0.60`).
+- `-t`: minimum identity (default `0.90`).
+- `-x`: include alignment files and tabulated results.
+- `--legacy`: include a file in LEGACY JSON format.
+- `-j`: include a file in JSON format.
 - `-q`: quiet mode (suppress progress messages).
-
+  
 **Note**: PlasmidFinder documentation recommends not specifying a database (`-d`), but for full reproducibility with the web server, we will use only the *Gram-positive* databases.
 
 ---
 
-## 4\. Citation
-
-If you use PlasmidFinder in a publication, cite:
-
-> Carattoli A, Zankari E, García-Fernández A, Voldby Larsen M, Lund O, Villa L, Møller Aarestrup F, Hasman H. *In silico detection and typing of plasmids using PlasmidFinder and plasmid multilocus sequence typing.* Antimicrob Agents Chemother. 2014\. doi:10.1128/AAC.02412-14
-
-Repository: [https\://github.com/genomicepidemiology/plasmidfinder](https://github.com/genomicepidemiology/plasmidfinder) · Web server: [https\://cge.food.dtu.dk/services/PlasmidFinder/](https://cge.food.dtu.dk/services/PlasmidFinder/)
-
----
-
-## 5\. Exercise: compare shovill and complete genomes
+### 3.3 Run the analysis on shovill and complete genomes
 
 Compare the results obtained from a choosen strain in the shovill assembly and the complete genome assembly.
 
-```sh
+```bash
 # Set the input shovill assembly genome.
 SHOVILL_GENOME="/home/biouser3/course/shared/data/p7/shovill_genomes/your-shovill_shovill.fasta"
+ls -lh "$SHOVILL_GENOME" # Check that the file exists and is not empty.
+
 PLASMID_DB="/home/biouser3/course/shared/data/p7/plasmidfinder_db/" # Path to the preinstalled PlasmidFinder database.
 
 # Set the output directory for the results.
@@ -172,7 +172,7 @@ plasmidfinder \
   -t 0.95 \
   -x --legacy -q && \
 plasmidfinder \
-  -i "$COMPLETED_GENOME" \
+  -i "$SHOVILL_GENOME" \
   -o "$RESULTS_DIR" \
   -p "$PLASMID_DB" \
   -d Inc18,NT_Rep,Rep1,Rep2,Rep3,RepA_N,RepL,Rep_trans \
@@ -182,82 +182,73 @@ plasmidfinder \
 rm -f "$RESULTS_DIR/data.json"
 ```
 
-When comparing the results, we can check the following on a choosen genome (for example: `GCF_058071585.1.fna` and it's corresponding Illumina assembly `contigs.fa`):
+## 4. Comparing the results obtained from a referenfe genome and its shovill assembly
 
-```sh
-# Note that you are inspecting the results in the "juse" folder.
-# This is just an example choosen to teach how to compare results.
-RESULTSR="/home/biouser3/course/users/juse/results/plasmidfinder/"
+When comparing the results, we can check the following on a choosen genome: `GCF_058071585.1.fna` and it's corresponding Illumina assembly.
 
-cat "$RESULTSR/shovill_contigs.fa/results_tab.tsv"
+
+```bash
+column -t -s $'\t' "/home/biouser3/course/users/juse/results/plasmidfinder/shovill_contigs.fa/results_tab.tsv"
 ```
 
-&nbsp;
+```text
+Plasmid  Identity (%)  Query / Template length  Contig                                                                                                                          Position in contig
+repUS7   99.75         1602 / 1602              contig00019 len=52965 cov=39.3 corr=0 origname=NODE_19_length_52965_cov_39.295617_pilon sw=shovill-spades/1.1.0 date=20261207    25491..27092
+repUS7   99.75         1602 / 1602              contig00019 len=52965 cov=39.3 corr=0 origname=NODE_19_length_52965_cov_39.295617_pilon sw=shovill-spades/1.1.0 date=20261207    25491..27092
+rep11a   100.0         945 / 945                contig00093 len=6169 cov=267.5 corr=0 origname=NODE_93_length_6169_cov_267.533990_pilon sw=shovill-spades/1.1.0 date=20261207    930..1874
+rep18b   95.76         968 / 969                contig00099 len=5333 cov=297.9 corr=0 origname=NODE_99_length_5333_cov_297.852113_pilon sw=shovill-spades/1.1.0 date=20261207    3247..4211
+repUS15  100.0         1041 / 1041              contig00036 len=25529 cov=34.6 corr=0 origname=NODE_36_length_25529_cov_34.629352_pilon sw=shovill-spades/1.1.0 date=20261207    3422..4462
+```
 
-| Plasmid | Identity (%) | Query / Template length | Contig | Position in contig |
-| :---- | :---: | :---: | :---- | :---: |
-| `repUS7` | 99.75 | 1602 / 1602 | `contig00019 len=52965 cov=39.3 corr=0 origname=NODE_19_length_52965_cov_39.295617_pilon sw=shovill-spades/1.1.0 date=20261207` | 25491..27092 |
-| `repUS7` | 99.75 | 1602 / 1602 | `contig00019 len=52965 cov=39.3 corr=0 origname=NODE_19_length_52965_cov_39.295617_pilon sw=shovill-spades/1.1.0 date=20261207` | 25491..27092 |
-| `rep11a` | 100.0 | 945 / 945 | `contig00093 len=6169 cov=267.5 corr=0 origname=NODE_93_length_6169_cov_267.533990_pilon sw=shovill-spades/1.1.0 date=20261207` | 930..1874 |
-| `rep18b` | 95.76 | 968 / 969 | `contig00099 len=5333 cov=297.9 corr=0 origname=NODE_99_length_5333_cov_297.852113_pilon sw=shovill-spades/1.1.0 date=20261207` | 3247..4211 |
-| `repUS15` | 100.0 | 1041 / 1041 | `contig00036 len=25529 cov=34.6 corr=0 origname=NODE_36_length_25529_cov_34.629352_pilon sw=shovill-spades/1.1.0 date=20261207` | 3422..4462 |
-
-&nbsp;
-
-```sh
+```bash
 # The same for the complete genome results.
-cat "$RESULTSR/complete_GCF_058071585.1/results_tab.tsv"
+column -t -s $'\t' "/home/biouser3/course/users/juse/results/plasmidfinder/complete_GCF_058071585.1/results_tab.tsv"
 ```
 
-&nbsp;
-
-| Plasmid | Identity (%) | Query / Template length | Contig | Position in contig |
-| :---- | :---: | :---: | :---- | :---: |
-| `repUS7` | 99.75 | 1602 / 1602 | `NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence` | 50571..52172 |
-| `repUS7` | 99.75 | 1602 / 1602 | `NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence` | 50571..52172 |
-| `rep11a` | 100.0 | 945 / 945 | `NZ_JBYRGH010000003.1 Enterococcus faecium strain VREN1631 plasmid unnamed2, whole genome shotgun sequence` | 1..945 |
-| `rep18b` | 95.76 | 968 / 969 | `NZ_JBYRGH010000004.1 Enterococcus faecium strain VREN1631 plasmid unnamed3, whole genome shotgun sequence` | 2557..3521 |
-| `repUS15` | 100.0 | 1041 / 1041 | `NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence` | 1..1041 |
-
----
+```text
+Plasmid  Identity (%)  Query / Template length  Contig                                                                                                      Position in contig
+repUS7   99.75         1602 / 1602              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence   50571..52172
+repUS7   99.75         1602 / 1602              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence   50571..52172
+rep11a   100.0         945 / 945                NZ_JBYRGH010000003.1 Enterococcus faecium strain VREN1631 plasmid unnamed2, whole genome shotgun sequence   1..945
+rep18b   95.76         968 / 969                NZ_JBYRGH010000004.1 Enterococcus faecium strain VREN1631 plasmid unnamed3, whole genome shotgun sequence   2557..3521
+repUS15  100.0         1041 / 1041              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence   1..1041
+```
 
 ### Interpretation and Key Differences
 
-#### 1\. Identical Replicon Detection Across Both Assemblies
+#### 1. Identical Replicon Detection Across Both Assemblies
 
-PlasmidFinder does not search for full plasmid sequences; instead, it detects specific replication initiation (`rep`) marker genes, which are typically short (\~900–1,600 bp). Because these genes are short and lack internal repetitive elements, short-read assemblers like **Shovill** reconstruct them with 100% base-level accuracy. Consequently, both assemblies yield the exact same sequence identities (`99.75%`, `100.0%`, `95.76%`) and alignment lengths.
+PlasmidFinder does not search for full plasmid sequences; instead, it detects specific replication initiation (`rep`) marker genes, which are typically short (~900–1,600 bp). Because these genes are short and lack internal repetitive elements, short-read assemblers like **Shovill** reconstruct them with 100% base-level accuracy. Consequently, both assemblies yield the exact same sequence identities (`99.75%`, `100.0%`, `95.76%`) and alignment lengths.
 
 > **Note:** `repUS7` appears twice at the exact same coordinates in both tables because a single `rep` gene in our sample ties at 99.75% identity against two different reference variants in the PlasmidFinder database: `rep(pHTbeta)` (`AB183714`) and `rep(pMG1)` (`AB206333`).
 
-#### 2\. Plasmid Fragmentation in Short-Read Assemblies
+#### 2. Plasmid Fragmentation in Short-Read Assemblies
 
 The main difference between the two runs lies in structural contiguity (`Contig` and `Position in contig` columns):
 
-* **Complete Genome (3 physical plasmids):** The closed assembly reveals that `NZ_JBYRGH010000002.1` (`plasmid unnamed1`) is a **multi-replicon megaplasmid** carrying both `repUS7` (positions `50571..52172`) and `repUS15` (positions `1..1041`) on the same DNA molecule, alongside two smaller independent plasmids (`unnamed2` and `unnamed3`).  
-* **Shovill Assembly (4 separate contigs):** Large plasmids frequently harbor mobile genetic elements and repetitive sequences (such as insertion sequences, *IS*, or transposons) that are longer than Illumina short reads. When the assembler encounters these repeats, the assembly graph breaks, splitting `plasmid unnamed1` into at least two separate fragments: `contig00019` (first/second row, 52.9 kb, carrying `repUS7`) and `contig00036` (fifth row, 25.5 kb, carrying `repUS15`). Without the complete reference genome, it would be impossible to tell from PlasmidFinder alone whether these two replicons belong to one shared plasmid or two distinct plasmids.  
+* **Complete Genome (3 physical plasmids):** The closed assembly reveals that `NZ_JBYRGH010000002.1` (`plasmid unnamed1`) is a **multi-replicon megaplasmid** carrying both `repUS7` (positions `50571..52172`) and `repUS15` (positions `1..1041`) on the same DNA molecule, alongside two smaller independent plasmids (`unnamed2` and `unnamed3`).
+* **Shovill Assembly (4 separate contigs):** Large plasmids frequently harbor mobile genetic elements and repetitive sequences (such as insertion sequences, *IS*, or transposons) that are longer than Illumina short reads. When the assembler encounters these repeats, the assembly graph breaks, splitting `plasmid unnamed1` into at least two separate fragments: `contig00019` (first/second row, 52.9 kb, carrying `repUS7`) and `contig00036` (fifth row, 25.5 kb, carrying `repUS15`). Without the complete reference genome, it would be impossible to tell from PlasmidFinder alone whether these two replicons belong to one shared plasmid or two distinct plasmids.
 * **Shifted Coordinates:** In complete genomes, circular plasmids are typically linearized starting at nucleotide `1` of the `rep` gene (`1..945` for `rep11a` and `1..1041` for `repUS15`). In Shovill, contigs break at arbitrary points determined by the assembly graph, shifting the relative coordinates (`930..1874` and `3422..4462`).
 
-#### 3\. Differences in Sequencing Coverage (`cov=`)
+#### 3. Differences in Sequencing Coverage (`cov=`)
 
 The Shovill headers display k-mer/read coverage (`cov=`), which directly reflects **plasmid copy number** relative to the bacterial chromosome:
+* **Low Coverage (`cov=39.3` in `contig00019` and `cov=34.6` in `contig00036`):** Large conjugative plasmids impose a higher metabolic burden on the host cell and therefore replicate under stringent control at a **low copy number** (typically 1–2 copies per chromosome). Notably, the fact that both `contig00019` and `contig00036` share virtually identical sequencing depth (~35–39x) is a strong bioinformatic clue that they originate from the same physical plasmid.
+* **High Coverage (`cov=267.5` in `contig00093` and `cov=297.9` in `contig00099`):** Small plasmids (`unnamed2` and `unnamed3`) replicate via relaxed control mechanisms, maintaining a **high copy number** (dozens of copies per cell). This multiplies the number of sequencing reads generated, resulting in ~7–8 times higher coverage than the large plasmid contigs.
 
-* **Low Coverage (`cov=39.3` in `contig00019` and `cov=34.6` in `contig00036`):** Large conjugative plasmids impose a higher metabolic burden on the host cell and therefore replicate under stringent control at a **low copy number** (typically 1–2 copies per chromosome). Notably, the fact that both `contig00019` and `contig00036` share virtually identical sequencing depth (\~35–39x) is a strong bioinformatic clue that they originate from the same physical plasmid.  
-* **High Coverage (`cov=267.5` in `contig00093` and `cov=297.9` in `contig00099`):** Small plasmids (`unnamed2` and `unnamed3`) replicate via relaxed control mechanisms, maintaining a **high copy number** (dozens of copies per cell). This multiplies the number of sequencing reads generated, resulting in \~7–8 times higher coverage than the large plasmid contigs.
+#### 4. Why Small Plasmids Are Fully Assembled and Detected
 
-#### 4\. Why Small Plasmids Are Fully Assembled and Detected
-
-Unlike `plasmid unnamed1`, the two small plasmids (`unnamed2` at \~6.2 kb and `unnamed3` at \~5.3 kb) are reconstructed as complete, single contigs in Shovill (`contig00093` and `contig00099`). This occurs because:
-
-1. **Compact structure:** Small plasmids rarely contain long repetitive elements that disrupt short-read assembly graphs.  
-2. **High sequencing depth:** Their high copy number (\~270–300x coverage) ensures complete, gap-free reconstruction across the entire circular molecule.
+Unlike `plasmid unnamed1`, the two small plasmids (`unnamed2` at ~6.2 kb and `unnamed3` at ~5.3 kb) are reconstructed as complete, single contigs in Shovill (`contig00093` and `contig00099`). This occurs because:
+1. **Compact structure:** Small plasmids rarely contain long repetitive elements that disrupt short-read assembly graphs.
+2. **High sequencing depth:** Their high copy number (~270–300x coverage) ensures complete, gap-free reconstruction across the entire circular molecule.
 
 *(Note: PlasmidFinder detection always depends on the presence of a known `rep` gene in its database above the selected identity threshold—`95%` in this run. Any plasmid lacking a characterized `rep` family, or carrying a divergent variant below `95%` identity, would remain undetected even if fully assembled).*
 
-## 6\. Exercise: inspect your own results
+## 5. Exercise: inspect your own results
 
 We aim you to inspect your own results using the previous commands and other files obtained if you feel confident.
 
-```sh
+```bash
 # Note that you are inspecting the results in the "juse" folder.
 # This is just an example choosen to teach how to compare results.
 RESULTSR="/home/biouser3/course/users/your-folder/results/plasmidfinder/"
@@ -266,11 +257,23 @@ cat "$RESULTSR/shovill_your-shovill/results_tab.tsv"
 cat "$RESULTSR/complete_your-complete/results_tab.tsv"
 ```
 
-## 7\. Exercise: reproduce web results (Optional)
+### Optional exercise: reproduce web results
 
-To obtain the results from the web server, upload your genome to the PlasmidFinder web interface ([https\://cge.food.dtu.dk/services/PlasmidFinder/](https://cge.food.dtu.dk/services/PlasmidFinder/)) and select the same parameters as in the command-line execution. Download the results as a ZIP file and extract it to a folder named `web_results`.
+To obtain the results from the web server, upload your genome to the PlasmidFinder web interface (https://cge.food.dtu.dk/services/PlasmidFinder/) and select the same parameters as in the command-line execution. Download the results as a ZIP file and extract it to a folder named `web_results`.
 
 - [ ] Check that the command-line results match those obtained from the web server (using the same parameters).
+
+---
+
+## 6. Citation
+
+If you use PlasmidFinder in a publication, cite:
+
+> Carattoli A, Zankari E, García-Fernández A, Voldby Larsen M, Lund O, Villa L, Møller Aarestrup F, Hasman H. *In silico detection and typing of plasmids using PlasmidFinder and plasmid multilocus sequence typing.* Antimicrob Agents Chemother. 2014. doi:10.1128/AAC.02412-14
+
+Repository: <https://github.com/genomicepidemiology/plasmidfinder> · Web server: <https://cge.food.dtu.dk/services/PlasmidFinder/>
+
+---
 
 ## More Information
 
@@ -278,7 +281,7 @@ To obtain the results from the web server, upload your genome to the PlasmidFind
 
 The course machine already has the PlasmidFinder database downloaded and indexed at:
 
-```sh
+```bash
 /home/usuario/juan/WCSCourses/plasmidfinder/plasmidfinder_db
 ```
 
@@ -286,7 +289,7 @@ The practical sets `PLASMID_DB` to this directory in section 3.2. No database in
 
 For reference, the database can be prepared manually on a different machine:
 
-```sh
+```bash
 DB_DIR="/home/biouser3/course/shared/data/p7/"
 cd "$DB_DIR"
 git clone https://bitbucket.org/genomicepidemiology/plasmidfinder_db.git
@@ -299,15 +302,15 @@ python3 INSTALL.py kma_index
 
 ### Useful options
 
-| Option | Function |
-| :---- | :---- |
-| `-d` | Restrict the search to selected database files. Omit it to use all available databases. |
-| `-l` | Minimum coverage (default `0.60`). |
-| `-t` | Minimum identity (default `0.90`). |
+| Option | Function                                                                                |
+| ------ | --------------------------------------------------------------------------------------- |
+| `-d`   | Restrict the search to selected database files. Omit it to use all available databases. |
+| `-l`   | Minimum coverage (default `0.60`).                                                      |
+| `-t`   | Minimum identity (default `0.90`).                                                      |
 
 The defaults can be checked in the installed environment:
 
-```sh
+```bash
 which plasmidfinder
 grep -A 5 -E "mincov|threshold" \
   "$(dirname "$(dirname "$(which plasmidfinder)")")/lib/python3.15/site-packages/plasmidfinder/__main__.py"
@@ -315,11 +318,11 @@ grep -A 5 -E "mincov|threshold" \
 
 In this local database, Gram-positive replicons are grouped into eight replication-initiation families shared across genera, including *Enterococcus*, *Staphylococcus* and *Streptococcus*:
 
-| Bacterial group | `-d` value | Notes |
-| :---- | :---- | :---- |
+| Bacterial group                    | `-d` value                                          | Notes                                                           |
+| ---------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
 | Gram-positive (*E. faecium*, etc.) | `Inc18,NT_Rep,Rep1,Rep2,Rep3,RepA_N,RepL,Rep_trans` | Equivalent to the Gram Positive selection in the web interface. |
-| Gram-negative (*Enterobacterales*) | `enterobacteriales` | One database file contains the Inc/rep catalog. |
-| Unrestricted | Omit `-d` | Searches all nine databases. |
+| Gram-negative (*Enterobacterales*) | `enterobacteriales`                                 | One database file contains the Inc/rep catalog.                 |
+| Unrestricted                       | Omit `-d`                                           | Searches all nine databases.                                    |
 
 For *E. faecium*, omit `-d` in the standard analysis so no replicon family is excluded.
 
@@ -327,7 +330,7 @@ For *E. faecium*, omit `-d` in the standard analysis so no replicon family is ex
 
 PlasmidFinder accepts one FASTQ file (single-end) or two files (paired-end). Reactivate the environment if it was deactivated after the main exercise:
 
-```sh
+```bash
 conda activate plasmidfinder
 RESULTS_DIR="reads_results"
 mkdir -p "$RESULTS_DIR"
@@ -347,32 +350,33 @@ Read analysis requires the KMA indexes described under [Database](#database).
 
 The output directory specified by `-o` contains the following files, among others:
 
-| File | Contents |
-| :---- | :---- |
-| `results_tab.tsv` | Main tab-separated table; one detected replicon per row. |
-| `results.txt` | Human-readable summary. |
-| `Hit_in_genome_seq.fsa` | Matching sequences from the input genome. |
-| `Plasmid_seqs.fsa` | Matching sequences from the reference database. |
-| `data.json` | JSON results, when requested. |
-| `tmp/` | Intermediate files. |
+| File                    | Contents                                                 |
+| ----------------------- | -------------------------------------------------------- |
+| `results_tab.tsv`       | Main tab-separated table; one detected replicon per row. |
+| `results.txt`           | Human-readable summary.                                  |
+| `Hit_in_genome_seq.fsa` | Matching sequences from the input genome.                |
+| `Plasmid_seqs.fsa`      | Matching sequences from the reference database.          |
+| `data.json`             | JSON results, when requested.                            |
+| `tmp/`                  | Intermediate files.                                      |
 
 #### `results_tab.tsv` columns
 
-| Column | Meaning |
-| :---- | :---- |
-| Database | Database in which the hit was found. |
-| Plasmid | Detected replicon / incompatibility group. |
-| Identity | Percentage identity to the reference. |
+| Column                  | Meaning                                             |
+| ----------------------- | --------------------------------------------------- |
+| Database                | Database in which the hit was found.                |
+| Plasmid                 | Detected replicon / incompatibility group.          |
+| Identity                | Percentage identity to the reference.               |
 | Query / Template length | Length of the matching region / reference sequence. |
-| Contig | Input sequence record where the hit is located. |
-| Position in contig | Coordinates of the replicon hit. |
-| Note | Additional hit information. |
-| Accession number | GenBank accession of the reference. |
+| Contig                  | Input sequence record where the hit is located.     |
+| Position in contig      | Coordinates of the replicon hit.                    |
+| Note                    | Additional hit information.                         |
+| Accession number        | GenBank accession of the reference.                 |
 
 #### Interpreting results in a closed genome
 
-- Check `Contig` to determine whether a hit is on a plasmid or chromosome sequence.  
-- A genome with multiple plasmids can produce several rows; one plasmid may carry more than one replicon.  
-- High identity and coverage support a stronger assignment; interpret low values cautiously.  
-- No hit means that no known database replicon was detected, not that the genome has no plasmids.  
+- Check `Contig` to determine whether a hit is on a plasmid or chromosome sequence.
+- A genome with multiple plasmids can produce several rows; one plasmid may carry more than one replicon.
+- High identity and coverage support a stronger assignment; interpret low values cautiously.
+- No hit means that no known database replicon was detected, not that the genome has no plasmids.
 - Contig names can be cross-referenced with Bakta `.gff3` or `.gbff` files to inspect nearby genes, such as resistance genes.
+
