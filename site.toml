@@ -42,6 +42,8 @@ footer = "ONE-BAG 2026, funded by the European One Health Association. Hosted at
 hold = [
   "P2/*.pptx",
   "T4/*results*",
+  # chewBBACA results of every course genome, on 15 December: no guide links them
+  "P7/allele_calls_all_samples/*",
   # the step-by-step slides of 13 December, which the shared folder still has:
   # on 14 December the proofread ones replaced them here
   "P5/ONE-BAG_P5_step_by_step_v7.*",
@@ -144,7 +146,7 @@ tools = ["Mauve", "MUMmer", "SKA2", "wfmash"]
 n = 7
 day = 4
 art = "typing"
-tools = ["mlst", "chewBBACA", "AMRFinderPlus", "ABRicate", "PlasmidFinder", "MOB-suite"]
+tools = ["mlst", "chewBBACA", "AMRFinderPlus", "ResFinder", "PlasmidFinder", "MOB-suite"]
 
 [[stop]]
 n = 8

@@ -156,25 +156,33 @@ chewBBACA.py AlleleCall \
 
 ### 4.3 Optional: evaluate the schema and allele calls
 
-`SchemaEvaluator` reports properties of the schema, such as locus size and diversity:
+chewBBACA provides two separate evaluation tools depending on whether you want to inspect the reference schema itself or the allele-calling results of a specific dataset:
+
+* **`SchemaEvaluator` (run once per static schema):** Evaluates only the reference schema (`$SCHEMA`), independently of any analyzed genomes. Because the course schema is static, and `--no-inferred` in `AlleleCall` prevents new alleles from being added to it, you only need to run this command **once** (or skip it if it has already been generated for the course). Re-running it for different genomes would produce identical results.
+  * **Information provided:** Generates an interactive HTML report summarizing global schema properties, including locus sequence length distributions, allele length statistics (mode, minimum, maximum, and length outliers), allele diversity per locus, and counts of conserved versus variable loci.
 
 ```bash
-# NOT NECCESARY TO EXECUTE FOR THIS PRACTICAL.
+# NOT NECESSARY TO EXECUTE FOR THIS PRACTICAL (only needed once per static schema).
 chewBBACA.py SchemaEvaluator \
   -g "$SCHEMA" \
   -o "$RESULTS_DIR/schema_evaluator" \
   --cpu 4
 ```
 
-`AlleleCallEvaluator` creates an interactive HTML report with classification counts and, for multiple genomes, profile comparison outputs:
+* **`AlleleCallEvaluator` (run per dataset with a unique identifier):** Evaluates the output directory of a specific `AlleleCall` run (`$RUN_OUT`) against `$SCHEMA`. Because each run analyzes different genomes or assembly combinations, you must append a unique run identifier to the output path (`$EVAL_OUT`, such as `allele_call_evaluator_${SHOVILL_ID}_${COMPLETE_ID}`) so that previous reports are not overwritten and each dataset keeps its own evaluation directory.
+  * **Information provided:** Creates an interactive HTML report detailing allele classification counts per genome—such as exact matches (`EXC`), inferred alleles (`INF`), paralogous loci (`NIPH`/`NIPHEM`), loci truncated at contig boundaries (`PLOT3`/`PLOT5`/`LOTSC`), length anomalies (`ALM`/`ASM`), and missing loci (`LNF`). When multiple genomes are included, it also provides profile comparison metrics (such as shared loci and core-genome completeness across samples), which is particularly useful for comparing fragmented `Shovill` drafts against `complete` assemblies.
 
 ```bash
+EVAL_OUT="$RESULTS_DIR/allele_call_evaluator_${SHOVILL_ID}_${COMPLETE_ID}"
+
 chewBBACA.py AlleleCallEvaluator \
   -i "$RUN_OUT" \
   -g "$SCHEMA" \
-  -o "$RESULTS_DIR/allele_call_evaluator" \
+  -o "$EVAL_OUT" \
   --cpu 4
 ```
+
+> **Tip for multi-genome or mixed-assembly lists:** If you pass an input list containing many genomes or a mix of `Shovill` and `complete` assemblies, replace individual sample IDs in both `$RUN_OUT` and `$EVAL_OUT` with a descriptive batch label—for example, `BATCH_ID="all_samples"` (`$RESULTS_DIR/allele_calls_all_samples` and `$RESULTS_DIR/allele_call_evaluator_all_samples`)—to keep directory names clean and prevent overwriting single-pair runs.
 
 Open `allelecall_report.html` in a browser. With only one genome, add `--light` to skip the presence/absence matrix, distance matrix and tree.
 
@@ -183,6 +191,8 @@ Open `allelecall_report.html` in a browser. With only one genome, add `--light` 
 ## 5. Compare and inspect the results of a given example
 
 The main comparison is in `results_alleles.tsv`: each row is a genome and each locus is a column. The sample identifiers will normally come from the input filenames. You will notice that this files are impossible to read in a terminal because they are wide tables. **Imaigine that you will have two rows, one for shovill assembly and one for the complete genome, but you will have 1423 columns, one for each locus**.
+
+We will inspect the results for the reference genome `GCF_058071585.1` and its Shovill assembly.
 
 ```bash
 # Probably you will need to use a spreadsheet software to open the file and compare the two rows.:
@@ -231,14 +241,14 @@ You can explore the full interactive evaluation report locally by opening [`alle
 ```bash
 # Use "q" lo exit `less` and return to the command prompt.
 # Probably you will need to use a spreadsheet software to open the file and compare the two rows.:
-column -t -s $'\t' "$RESULTS_DIR/results_alleles.tsv" | less -S
-column -t -s $'\t' "$RESULTS_DIR/results_contigsInfo.tsv" | less -S
+column -t -s $'\t' "$RUN_OUT/results_alleles.tsv" | less -S
+column -t -s $'\t' "$RUN_OUT/results_contigsInfo.tsv" | less -S
 ```
 
 For more compact statistics, check `results_statistics.tsv`:
 
 ```bash
-column -t -s $'\t' "$RESULTS_DIR/results_statistics.tsv"
+column -t -s $'\t' "$RUN_OUT/results_statistics.tsv"
 ```
 
 ## 6. Citation and reproducibility
@@ -389,6 +399,29 @@ grapetree # "Load Data" > select cgMLST95.tsv > method MSTreeV2
 > With two genomes, the visualization is trivial: the MSTreeV2 will show a single branch connecting the two profiles.
 
 ![GrapeTree Visualization for Shovill and Complete Genomes](./grapetree.png)
+
+> We also performed the analysis for all the genomes in the course folder. If you want the folder please download it from: 
+
+```bash
+scp -r biouser3@bioroom.uv.es:/home/biouser3/course/users/juse/results/chewbbaca/allele_calls_all_samples your/path/to/local/machine
+
+# You will need to install chewBBACA in your local machine to run the following command:
+# conda create -y -c conda-forge -c bioconda -n chewbbaca chewbbaca
+
+conda activate chewbbaca
+
+chewBBACA.py ExtractCgMLST \
+    -i ./allele_calls_all_samples/results_alleles.tsv \
+    -o ./allele_calls_all_samples/cgmlst_matrix
+```
+
+```bash
+# conda install -n chewbbaca -c bioconda grapetree
+# Outside of the virtual machine, in your local machine, run
+grapetree # "Load Data" > select cgMLST95.tsv > method MSTreeV2
+```
+
+![GrapeTree Visualization for ALL Shovill and Complete Genomes](./full_grapetree.png)
 
 #### Useful `AlleleCall` options
 

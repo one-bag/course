@@ -122,6 +122,8 @@ Both commands use the same scheme and default identity, coverage and scheme-sele
 
 ## 5. Compare and inspect the results
 
+First, we will interpret the results for the reference genome `GCF_058071585.1` and its Shovill assembly.
+
 ### 5.1 Interpreting profiles across assemblies
 
 Compare the two rows, focusing on `ST`, `STATUS` and the seven-locus `ALLELES` profile:

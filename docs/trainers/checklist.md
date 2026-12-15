@@ -126,7 +126,7 @@ Theory sessions owe items 1 and 5. Practicals owe all five.
 - [ ] Exercise sheet
 - [ ] Dataset listed and frozen
 - [ ] Expected output
-- [ ] Tools installed and pinned: mlst, chewBBACA, AMRFinderPlus, ABRicate, PlasmidFinder, MOB-suite
+- [ ] Tools installed and pinned: mlst, chewBBACA, AMRFinderPlus, ResFinder, PlasmidFinder, MOB-suite
 - [ ] Databases downloaded and their versions written down
 - [ ] Dry run, timed
 

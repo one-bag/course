@@ -50,7 +50,7 @@ a different database, can give a different answer.
 | `mlst` | Sequence typing against PubMLST schemes | to add |
 | `chewBBACA` | cgMLST scheme creation and calling | to add |
 | `AMRFinderPlus` | Resistance genes and point mutations | to add |
-| `ABRicate` | Screening against several AMR databases | to add |
+| `ResFinder` | Acquired resistance genes, point mutations (PointFinder) and predicted phenotypes | to add |
 | `PlasmidFinder` | Plasmid replicon detection | to add |
 | `MOB-suite` | Plasmid reconstruction and typing | to add |
 | `RAxML-NG` | Maximum likelihood phylogenies | 2.0.4 |
@@ -66,5 +66,6 @@ A database changes over time, so its version belongs next to the result.
 | --- | --- | --- |
 | Bakta database | `Bakta` | the light database, `db-light` |
 | AMRFinderPlus database | `AMRFinderPlus` | to add |
-| PlasmidFinder database | `PlasmidFinder`, `ABRicate` | to add |
+| ResFinder, PointFinder and DisinFinder databases | `ResFinder` | to add |
+| PlasmidFinder database | `PlasmidFinder` | to add |
 | PubMLST schemes | `mlst` | to add |
