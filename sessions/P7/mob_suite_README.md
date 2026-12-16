@@ -228,6 +228,7 @@ You can use the previous commands or the following to inspect the results:
 
 ```bash
 column -t -s $'\t' "/home/biouser3/course/users/juse/results/mob_suite/shovill_contigs.fa/mobtyper_results.txt"
+tail -n +2 "/home/biouser3/course/users/juse/results/mob_suite/shovill_contigs.fa/mobtyper_results.txt" | cut -f1 | cut -d: -f2 | paste -sd,
 ```
 
 ```text
@@ -239,10 +240,15 @@ contigs:AB616  1            5333    0.3257078567410463   0520b8aa09dbeabdd16b9f9
 contigs:AA890  1            4460    0.31928251121076234  6258a0e2451a055dc1a7cde3170defd8  rep_cluster_1291  000609__KY595964_00004  -                 -                                      -         -                      -             -                  non-mobilizable     KY595964               0.0024636               Enterococcus faecium          AA890               AJ329                 genus                              Enterococcus                       genus                          Enterococcus                   -                             -                             -
 ```
 
+```text
+AB977,AC733,AA893,AB616,AA890
+```
+
 Then inspect the complete genome results:
 
 ```bash
 column -t -s $'\t' "/home/biouser3/course/users/juse/results/mob_suite/complete_GCF_058071585.1/mobtyper_results.txt" 
+tail -n +2 "/home/biouser3/course/users/juse/results/mob_suite/complete_GCF_058071585.1/mobtyper_results.txt" | cut -f1 | cut -d: -f2 | paste -sd,
 ```
 
 ```text
@@ -250,6 +256,10 @@ sample_id                  num_contigs  size  gc                   md5          
 GCF_058071585.1.fna:AA893  1            6173  0.35525676332415357  e97884a088269619f204560a92c2168f  rep_cluster_1197  000484__AB570326_00006  MOBP              CP003585_00012              -         -                      -             -                  mobilizable         CP041274               0.000239895             Enterococcus faecium          AA893               AJ333                 genus                              Enterococcus                       genus                          Enterococcus                   -                             -                             -
 GCF_058071585.1.fna:AB616  1            5254  0.325656642558051    37223811c885a46d2bc94fcc7ced3d49  rep_cluster_1093  000346__KY595969_00008  -                 -                           -         -                      -             -                  non-mobilizable     CP012452               0.00322742              Enterococcus faecium          AB616               AK467                 genus                              Enterococcus                       genus                          Enterococcus                   -                             -                             -
 GCF_058071585.1.fna:AA890  1            4464  0.31899641577060933  e7451443fa51d37936554a8ca4669078  rep_cluster_1291  000609__KY595964_00004  -                 -                           -         -                      -             -                  non-mobilizable     KY595964               0.00249129              Enterococcus faecium          AA890               AJ329                 genus                              Enterococcus                       genus                          Enterococcus                   -                             -                             -
+```
+
+```text
+AA893,AB616,AA890
 ```
 
 Comparing both assemblies reveals how draft fragmentation affects plasmid clustering and mobility prediction:
