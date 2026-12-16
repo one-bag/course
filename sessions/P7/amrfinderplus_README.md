@@ -220,6 +220,12 @@ column -t -s $'\t' "$RESULTS_DIR/complete_${COMPLETE_ID}.tsv"
 
 Summarize the shared and differing genes or mutations, their `Method`, coverage and identity, and their contig locations. Distinguish an assembly-related partial hit from evidence of a true biological difference; AMRFinderPlus results alone do not establish clinical susceptibility.
 
+You can use the following command to obtain all the values in the column `Element symbol`:
+
+```bash
+tail -n +2 "$RESULTS_DIR/shovill_${SHOVILL_ID}.tsv" | cut -f7 | paste -sd,
+tail -n +2 "$RESULTS_DIR/complete_${COMPLETE_ID}.tsv" | cut -f7 | paste -sd,
+```
 
 ## 6. Citation
 
