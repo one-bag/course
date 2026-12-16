@@ -7,7 +7,7 @@ Connect to the course VM by SSH (**Terminal 1**). On Windows, you can use **Moba
 <details markdown="1">
 <summary><strong>Find your assigned samples</strong></summary>
 
-Your Illumina run ID appears below your name. Enter your results in your row of the <a href="https://docs.google.com/spreadsheets/d/1ZuWC61z_UA6x96hCbZiARBgGHX4nXh6wsIY-KS1wdeM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">class sheet</a>.
+Your Illumina run ID appears below your name.
 
 | Name and run ID | Illumina FASTQ (R1 and R2) | Hybrid assembly FASTA |
 | --- | --- | --- |
@@ -108,9 +108,7 @@ Today we’ll assemble genomes of *Enterococcus faecium*. This bacterium can liv
 
 In Practical 1 you used Illumina reads from the TB panel and explored *E. faecium* with Nanopore long reads. For this practical, everyone receives a pair of **filtered Illumina FASTQ files** from an *E. faecium* isolate, whether or not you did the optional QC exercise. R1 and R2 contain reads from opposite ends of the same DNA fragments. You’ll use both files to assemble your isolate with Shovill.
 
-Find your name in the class sheet. **R1 filename** and **R2 filename** identify your Illumina pair. **Hybrid assembly FASTA filename** gives the published assembly from that same isolate. You’ll collect it in section 4.2.
-
-<a href="https://docs.google.com/spreadsheets/d/1ZuWC61z_UA6x96hCbZiARBgGHX4nXh6wsIY-KS1wdeM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">Open the class sheet for FASTQ assignments and assembly results</a>.
+Open **Find your assigned samples** above and find your name. **Illumina FASTQ (R1 and R2)** lists your two read files. **Hybrid assembly FASTA** lists the published assembly from that same isolate. You’ll collect it in section 4.2.
 
 The worked example uses Carlos’s isolate **VREN1631** (Illumina run `ERR1557082`). On the course site, leave **Illumina run** at its default for sections 2 and 3. Then enter your own run ID and repeat both sections. In the downloaded guide, change the ID in the filenames and output folder yourself. You’ll use both Shovill assemblies in the quality checks.
 
@@ -329,7 +327,7 @@ unicycler -1 assembly3/reads/ERR1557082_1_filt.fastq.gz \
 
 ### 4.2 Copy and inspect your assigned FASTA
 
-Use **Terminal 1**. You’ll now work with the **complete hybrid assembly** listed in your row of the class sheet. It comes from the same isolate as your assigned Illumina pair.
+Use **Terminal 1**. You’ll now work with the **complete hybrid assembly** listed in your row under **Find your assigned samples**. It comes from the same isolate as your assigned Illumina pair.
 
 ```bash
 cd ~/course/users/casebe/work
@@ -339,7 +337,7 @@ cd ~/course/users/casebe/work
 pwd
 ```
 
-Find the filename from the **Hybrid assembly FASTA filename** column in the shared folder.
+Find the filename from the **Hybrid assembly FASTA** column in the shared folder.
 
 ```bash
 ls ../shared/data/p3/prepared_assemblies
@@ -454,7 +452,7 @@ The table below explains some of the most widely used measures of assembly quali
 
 *Figure 5. The first four contigs span 53 of the 100 bp shown. The fourth contig is 8 bp long, so N50 is 8 bp and L50 is 4.* [Original N50 illustration](https://github.com/WCSCourses/AMR_2026/blob/f69e39b100fc73b813e644e7ec1e29c9008aa1cb/course_modules_2026/GA7.png)
 
-Record the six measurements for **your Shovill** and **your hybrid assembly** in the corresponding columns of your class row. Carlos’s draft is the shared comparison in the report. For your isolate, how do N50 and L50 differ between the Shovill draft and the published assembly? [QUAST manual](https://quast.sourceforge.net/docs/manual.html)
+Record the six measurements for **your Shovill** and **your hybrid assembly** in separate columns in your notes. Carlos’s draft is the shared comparison in the report. For your isolate, how do N50 and L50 differ between the Shovill draft and the published assembly? [QUAST manual](https://quast.sourceforge.net/docs/manual.html)
 
 ## Check completeness and contamination
 
@@ -510,7 +508,7 @@ VREN1631_Flye.fasta       bacteria_odb12.2  98.3      96.6    1.7         1.7   
 ERR1557082_Shovill.fasta  bacteria_odb12.2  98.3      96.6    1.7         1.7         0.0      116        11                 40799         40799        0.000%        388
 ```
 
-In Carlos’s example, BUSCO found **114 of 116 marker groups complete (98.3%)** in each assembly. Of the 116 groups, 112 were complete in a single copy and two were complete and duplicated. The remaining two were fragmented. Both assemblies therefore recovered the same proportion of complete markers, even though their contig counts differ. Enter the **Complete** percentage for each of your own FASTAs in the class sheet. [BUSCO user guide](https://busco.ezlab.org/busco_userguide.html)
+In Carlos’s example, BUSCO found **114 of 116 marker groups complete (98.3%)** in each assembly. Of the 116 groups, 112 were complete in a single copy and two were complete and duplicated. The remaining two were fragmented. Both assemblies therefore recovered the same proportion of complete markers, even though their contig counts differ. Record the **Complete** percentage for each of your own FASTAs in your notes. [BUSCO user guide](https://busco.ezlab.org/busco_userguide.html)
 
 ### 6.2 Estimate genome quality with CheckM2
 
@@ -551,7 +549,7 @@ checkm2 predict --input assembly3/assemblies -x fasta \
 | `--threads 2`, `--lowmem` | Use two threads and reduce memory use during the database search. |
 | `--output-directory` | Write this run’s predictions and working files here. |
 
-Allow a few minutes for CheckM2. While it runs, you can fill in the QUAST measurements in the class sheet. When the shell prompt returns, display the first three columns of the report.
+Allow a few minutes for CheckM2. While it runs, you can record the QUAST measurements in your notes. When the shell prompt returns, display the first three columns of the report.
 
 ```bash
 cut -f 1-3 ../results/assembly3/checkm2/quality_report.tsv
@@ -565,7 +563,7 @@ ERR1557082_Shovill 100.0         1.56
 VREN1631_Flye      100.0         1.66
 ```
 
-CheckM2 estimates completeness and contamination independently. A completeness estimate of 100% can therefore appear alongside a small contamination estimate. Enter both percentages from your own report in the matching columns. [CheckM2 documentation](https://github.com/chklovski/CheckM2)
+CheckM2 estimates completeness and contamination independently. A completeness estimate of 100% can therefore appear alongside a small contamination estimate. Add both percentages from your own report to the corresponding columns in your notes. [CheckM2 documentation](https://github.com/chklovski/CheckM2)
 
 <a name="optional-species-check-with-sylph"></a>
 
@@ -627,11 +625,11 @@ Taxonomic_abundance	Adjusted_ANI	Contig_name
 100.0000	99.44	NZ_CP118955.1 Enterococcus faecium strain DSM 20477 chromosome, complete genome
 ```
 
-For VREN1631 the description names *Enterococcus faecium* DSM 20477 and the adjusted ANI is **99.44%**. The taxonomic abundance is **100%** because this is the only reported match. The match supports the species recorded for the Illumina library. DSM 20477 is the strain name of the reference. If you run this optional check, enter the species name and adjusted ANI of the most abundant reported hit in the two **Illumina sylph** columns of your row. If sylph reports no hits, enter `No hit` and leave ANI blank. [sylph documentation](https://sylph-docs.github.io/sylph-cookbook/)
+For VREN1631 the description names *Enterococcus faecium* DSM 20477 and the adjusted ANI is **99.44%**. The taxonomic abundance is **100%** because this is the only reported match. The match supports the species recorded for the Illumina library. DSM 20477 is the strain name of the reference. If you run this optional check, record the species name and adjusted ANI of the most abundant reported hit under **Illumina sylph** in your notes. If sylph reports no hits, enter `No hit` and leave ANI blank. [sylph documentation](https://sylph-docs.github.io/sylph-cookbook/)
 
 ## Review your assembly
 
-Check the names above the values you entered in your class row. The Shovill and hybrid columns should each contain the QUAST, BUSCO and CheckM2 results for that assembly of your assigned isolate.
+Check the column headings in your notes. The Shovill and hybrid columns should each contain the QUAST, BUSCO and CheckM2 results for that assembly of your assigned isolate.
 
 When you finish, close the active course environment.
 

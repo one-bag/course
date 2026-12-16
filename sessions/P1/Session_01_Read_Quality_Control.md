@@ -586,7 +586,7 @@ Open the <a href="https://docs.google.com/spreadsheets/d/1xKomLbSfIX74CS-pohMn5C
 
 ### 6.1 Optional exercise with your Practical 3 reads
 
-If you finish early, try the Illumina QC workflow with the *Enterococcus faecium* isolate you’ll assemble in Practical 3. Find your R1 and R2 filenames in the <a href="https://docs.google.com/spreadsheets/d/1ZuWC61z_UA6x96hCbZiARBgGHX4nXh6wsIY-KS1wdeM/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer">Practical 3 class sheet</a>. The sheet lists the filtered files. Remove `_filt` from each filename to get the names of the raw reads.
+If you finish early, try the Illumina QC workflow with the *Enterococcus faecium* isolate you’ll assemble in Practical 3. Open **Find your assigned samples** in the Practical 3 guide to find your filtered R1 and R2 filenames. Remove `_filt` from each filename to get the names of the raw reads.
 
 Return to your personal `data` folder on the VM.
 
