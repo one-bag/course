@@ -235,29 +235,39 @@ Now let's study PlasmidFinder results:
 
 ```bash
 column -t -s $'\t' "/home/biouser3/course/users/juse/results/plasmidfinder/shovill_contigs.fa/results_tab.tsv"
+tail -n +2 "/home/biouser3/course/users/juse/results/plasmidfinder/shovill_contigs.fa/results_tab.tsv" | cut -f2 | paste -sd,
 ```
 
 ```text
-Plasmid  Identity (%)  Query / Template length  Contig                                                                                                                          Position in contig
-repUS7   99.75         1602 / 1602              contig00019 len=52965 cov=39.3 corr=0 origname=NODE_19_length_52965_cov_39.295617_pilon sw=shovill-spades/1.1.0 date=20261207    25491..27092
-repUS7   99.75         1602 / 1602              contig00019 len=52965 cov=39.3 corr=0 origname=NODE_19_length_52965_cov_39.295617_pilon sw=shovill-spades/1.1.0 date=20261207    25491..27092
-rep11a   100.0         945 / 945                contig00093 len=6169 cov=267.5 corr=0 origname=NODE_93_length_6169_cov_267.533990_pilon sw=shovill-spades/1.1.0 date=20261207    930..1874
-rep18b   95.76         968 / 969                contig00099 len=5333 cov=297.9 corr=0 origname=NODE_99_length_5333_cov_297.852113_pilon sw=shovill-spades/1.1.0 date=20261207    3247..4211
-repUS15  100.0         1041 / 1041              contig00036 len=25529 cov=34.6 corr=0 origname=NODE_36_length_25529_cov_34.629352_pilon sw=shovill-spades/1.1.0 date=20261207    3422..4462
+Database  Plasmid  Identity  Query / Template length  Contig                                                                                                                        Position in contig  Note                   Accession number
+Inc18     repUS7   99.75     1602 / 1602              contig00019 len=52965 cov=39.3 corr=0 origname=NODE_19_length_52965_cov_39.295617_pilon sw=shovill-spades/1.1.0 date=20261207  25491..27092        rep(pHTbeta)           AB183714
+Inc18     repUS7   99.75     1602 / 1602              contig00019 len=52965 cov=39.3 corr=0 origname=NODE_19_length_52965_cov_39.295617_pilon sw=shovill-spades/1.1.0 date=20261207  25491..27092        rep(pMG1)              AB206333
+Rep3      rep11a   100.0     945 / 945                contig00093 len=6169 cov=267.5 corr=0 origname=NODE_93_length_6169_cov_267.533990_pilon sw=shovill-spades/1.1.0 date=20261207    930..1874           repA(pB82)             AB178871
+Rep3      rep18b   95.76     968 / 969                contig00099 len=5333 cov=297.9 corr=0 origname=NODE_99_length_5333_cov_297.852113_pilon sw=shovill-spades/1.1.0 date=20261207    3247..4211          BO23315710(pE1p13)     CP018068
+RepA_N    repUS15  100.0     1041 / 1041              contig00036 len=25529 cov=34.6 corr=0 origname=NODE_36_length_25529_cov_34.629352_pilon sw=shovill-spades/1.1.0 date=20261207  3422..4462          repA(DO3)              CP003586
+```
+
+```text
+repUS7,repUS7,rep11a,rep18b,repUS15
 ```
 
 ```bash
 # The same for the complete genome results.
 column -t -s $'\t' "/home/biouser3/course/users/juse/results/plasmidfinder/complete_GCF_058071585.1/results_tab.tsv"
+tail -n +2 "/home/biouser3/course/users/juse/results/plasmidfinder/complete_GCF_058071585.1/results_tab.tsv" | cut -f2 | paste -sd,
 ```
 
 ```text
-Plasmid  Identity (%)  Query / Template length  Contig                                                                                                      Position in contig
-repUS7   99.75         1602 / 1602              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence   50571..52172
-repUS7   99.75         1602 / 1602              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence   50571..52172
-rep11a   100.0         945 / 945                NZ_JBYRGH010000003.1 Enterococcus faecium strain VREN1631 plasmid unnamed2, whole genome shotgun sequence   1..945
-rep18b   95.76         968 / 969                NZ_JBYRGH010000004.1 Enterococcus faecium strain VREN1631 plasmid unnamed3, whole genome shotgun sequence   2557..3521
-repUS15  100.0         1041 / 1041              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence   1..1041
+Database  Plasmid  Identity  Query / Template length  Contig                                                                                                     Position in contig  Note                Accession number
+Inc18     repUS7   99.75     1602 / 1602              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence  50571..52172        rep(pHTbeta)        AB183714
+Inc18     repUS7   99.75     1602 / 1602              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence  50571..52172        rep(pMG1)           AB206333
+Rep3      rep11a   100.0     945 / 945                NZ_JBYRGH010000003.1 Enterococcus faecium strain VREN1631 plasmid unnamed2, whole genome shotgun sequence  1..945              repA(pB82)          AB178871
+Rep3      rep18b   95.76     968 / 969                NZ_JBYRGH010000004.1 Enterococcus faecium strain VREN1631 plasmid unnamed3, whole genome shotgun sequence  2557..3521          BO23315710(pE1p13)  CP018068
+RepA_N    repUS15  100.0     1041 / 1041              NZ_JBYRGH010000002.1 Enterococcus faecium strain VREN1631 plasmid unnamed1, whole genome shotgun sequence  1..1041             repA(DO3)           CP003586
+```
+
+```text
+repUS7,repUS7,rep11a,rep18b,repUS15
 ```
 
 ### Interpretation and Key Differences
