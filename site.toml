@@ -44,6 +44,8 @@ hold = [
   "T4/*results*",
   # chewBBACA results of every course genome, on 15 December: no guide links them
   "P7/allele_calls_all_samples/*",
+  # the T5 slides of 12 December: on 16 December Mireia's own version replaced them
+  "T5/ONE-BAG_T5_core_accessory_pangenome.pptx",
   # the step-by-step slides of 13 December, which the shared folder still has:
   # on 14 December the proofread ones replaced them here
   "P5/ONE-BAG_P5_step_by_step_v7.*",
