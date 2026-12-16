@@ -266,8 +266,6 @@ dfrG             100.00    498/498                       100.0     1..498       
 
 ##### 3. Chromosomal Point Mutations (`PointFinder_results.txt`)
 
-#### 3. Chromosomal Point Mutations (`PointFinder_results.txt`)
-
 ```bash
 column -t -s $'\t' "/home/biouser3/course/users/juse/results/resfinder/shovill_contigs.fa/PointFinder_results.txt"
 ```
@@ -361,7 +359,7 @@ pbp5 p.P667S              CCC -> TCG         P -> S             Ampicillin      
 
 Compare which genes and mutations were detected, their identity and coverage, their contig locations, and the predicted phenotypes. See [Expected output and key tables](#expected-output-and-key-tables) and [Interpreting the results](#interpreting-the-results) for field definitions and interpretation notes.
 
-### 5. Inspect your own results
+## 5. Inspect your own results
 
 ```bash
 # Use "q" lo exit `less` and return to the command prompt.
