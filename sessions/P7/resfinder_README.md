@@ -170,6 +170,8 @@ We will use the genome `GCF_058071585.1` and its shovill assembly as the referen
 
 ```bash
 column -t -s $'\t' "/home/biouser3/course/users/juse/results/resfinder/shovill_contigs.fa/pheno_table_enterococcus_faecium.txt"
+# You can also extract which antimicrobial is our assembly predicted to be resistant:
+grep $'	Resistant	' "/home/biouser3/course/users/juse/results/resfinder/shovill_contigs.fa/pheno_table_enterococcus_faecium.txt" | cut -f1 | sort | paste -sd,
 ```
 
 ```text
@@ -190,9 +192,15 @@ quinupristin+dalfopristin  streptogramin a  No resistance            0
 tetracycline               tetracycline     No resistance            0
 ```
 
+```text
+ampicillin,ciprofloxacin,erythromycin,gentamicin
+```
+
 ```bash
 # The same for the complete genome results.
 column -t -s $'\t' "/home/biouser3/course/users/juse/results/resfinder/complete_GCF_058071585.1/pheno_table_enterococcus_faecium.txt"
+# You can also extract which antimicrobial is our assembly predicted to be resistant:
+grep $'	Resistant	' "/home/biouser3/course/users/juse/results/resfinder/complete_GCF_058071585.1/pheno_table_enterococcus_faecium.txt" | cut -f1 | sort | paste -sd,
 ```
 
 ```text
@@ -211,6 +219,10 @@ fosfomycin                 fosfomycin       No resistance            0
 gentamicin                 aminoglycoside   Resistant                2      aac(6')-Ii (aac(6')-Ii_L12710)
 tetracycline               tetracycline     Resistant                3      tet(M) (tet(M)_AM990992), tet(M) (tet(M)_FN433596)
 vancomycin                 glycopeptide     No resistance            0
+```
+
+```text
+ampicillin,ciprofloxacin,erythromycin,gentamicin,tetracycline
 ```
 
 - **Multidrug-Resistant (MDR) Profile:** Both assemblies predict resistance to **ampicillin**, **gentamicin** (and high-level aminoglycoside resistance), **erythromycin**, and **ciprofloxacin**, while remaining susceptible (`No resistance`) to last-line agents such as **vancomycin**, **linezolid**, and **tigecycline**.
@@ -365,7 +377,10 @@ Compare which genes and mutations were detected, their identity and coverage, th
 # Use "q" lo exit `less` and return to the command prompt.
 # If you prefer to print the full tables to the terminal, remove the `| less -S` at the end of each command.
 column -t -s $'\t' "$SHOVILL_OUT/pheno_table_enterococcus_faecium.txt" | less -S
+grep $'	Resistant	' "$SHOVILL_OUT/pheno_table_enterococcus_faecium.txt" | cut -f1 | sort | paste -sd,
+
 column -t -s $'\t' "$COMPLETE_OUT/pheno_table_enterococcus_faecium.txt" | less -S
+grep $'	Resistant	' "$COMPLETE_OUT/pheno_table_enterococcus_faecium.txt" | cut -f1 | sort | paste -sd,
 ```
 
 ```bash
