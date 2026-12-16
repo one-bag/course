@@ -199,6 +199,13 @@ GCF_058071585.1  NA          NZ_JBYRGH010000002.1  280854   281759   -       ant
 GCF_058071585.1  NA          NZ_JBYRGH010000002.1  285021   285755   -       erm(B)          23S rRNA (adenine(2058)-N(6))-methyltransferase Erm(B)       core   AMR   AMR      LINCOSAMIDE/MACROLIDE/STREPTOGRAMIN  CLINDAMYCIN/ERYTHROMYCIN/STREPTOGRAMIN B           EXACTX    245            245                        100.00                   100.00                   245               WP_001038792.1               23S rRNA (adenine(2058)-N(6))-methyltransferase Erm(B)       NA             NA
 ```
 
+You can use the following command to obtain all the values in the column `Element symbol`:
+
+```bash
+tail -n +2 "/home/biouser3/course/users/juse/results/amrfinderplus/shovill_contigs.fa.tsv" | cut -f7 | paste -sd,
+tail -n +2 "/home/biouser3/course/users/juse/results/amrfinderplus/complete_GCF_058071585.1.tsv" | cut -f7 | paste -sd,
+```
+
 #### Summary & Interpretation of AMRFinderPlus Results
 
 - **Unified Output (`AMR` + `POINT` in a Single Table):** Unlike ResFinder and PointFinder, which split acquired genes and point mutations into separate outputs, AMRFinderPlus combines both in a single table (`Subtype = AMR` vs. `Subtype = POINT`), evaluating translated nucleotide sequences (`Method = EXACTX`, `BLASTX`, `POINTX`, and `PARTIALX`) against NCBI's Reference Gene Catalog.
