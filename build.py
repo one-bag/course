@@ -856,6 +856,13 @@ class Builder:
             label = (f"Part {k}" if len(mds) > 1 else "Guide" if page.kind == "practical" else "Notes")
             items.append(self.original(page, f.relative_to(ROOT).as_posix(), label,
                                        f.relative_to(folder).as_posix().replace("/", "_"), source=f))
+        # a data file a trainer left in the folder, which nothing else offers: its own download
+        for f in sorted(p for p in folder.rglob("*") if p.is_file() and not p.name.startswith(".")):
+            if (f.suffix.lower() in DECKS or f.suffix.lower() in PAGES or f.suffix.lower() == ".md"
+                    or f.relative_to(ROOT).as_posix() in self.assets):
+                continue
+            items.append(self.original(page, f.relative_to(ROOT).as_posix(), "File",
+                                       f.relative_to(folder).as_posix().replace("/", "_"), source=f))
         if mds and (linked or len(mds) > 1):
             inside = [f for f in linked if folder in f.parents]
             entries = [(f"{code}/{f.relative_to(folder).as_posix()}", f) for f in [*mds, *inside]]
